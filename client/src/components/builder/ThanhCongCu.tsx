@@ -4,7 +4,6 @@ import axios from 'axios';
 import {
   Palette,
   Printer,
-  ArrowLeft,
   Save,
   Loader2,
   Check,
@@ -15,8 +14,6 @@ import {
   Target,
   Globe,
   Eye,
-  Undo2,
-  Redo2,
 } from 'lucide-react';
 import { useKhoLuuTruCV, type ThongTinCV } from '../../store';
 import { useKhoThongBao } from '../../store/khoThongBao';
@@ -60,11 +57,7 @@ export interface ThanhCongCuProps {
   onMoDangKy?: () => void;
 }
 
-export const ThanhCongCu: React.FC<ThanhCongCuProps> = ({
-  onVeTrangChu,
-  onQuayLai,
-  tieuDeQuayLai = 'Về Quản Lý CV',
-}) => {
+export const ThanhCongCu: React.FC<ThanhCongCuProps> = () => {
   const {
     cv,
     dangDichCV,
@@ -104,18 +97,11 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = ({
   const [moModalSoKhopJD, setMoModalSoKhopJD] = useState(false);
   const [moModalXemTruoc, setMoModalXemTruoc] = useState(false);
 
-  // Hệ thống Hoàn tác / Làm lại (Ctrl + Z / Ctrl + Y giống Word)
+  // Hệ thống Hoàn tác / Làm lại ngầm bằng phím tắt (Ctrl + Z / Ctrl + Y giống Word)
   const pastStackRef = useRef<ThongTinCV[]>([]);
   const futureStackRef = useRef<ThongTinCV[]>([]);
   const lastSnapshotRef = useRef<ThongTinCV>(useKhoLuuTruCV.getState().cv);
   const dangApDungLichSuRef = useRef(false);
-  const [coTheHoanTac, setCoTheHoanTac] = useState(false);
-  const [coTheLamLai, setCoTheLamLai] = useState(false);
-
-  const dongBoTrangThaiNutLichSu = useCallback(() => {
-    setCoTheHoanTac(pastStackRef.current.length > 0);
-    setCoTheLamLai(futureStackRef.current.length > 0);
-  }, []);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -129,14 +115,13 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = ({
         pastStackRef.current = [...pastStackRef.current.slice(-39), snapshotTruocDo];
         futureStackRef.current = [];
         lastSnapshotRef.current = useKhoLuuTruCV.getState().cv;
-        dongBoTrangThaiNutLichSu();
       }, 280);
     });
     return () => {
       if (timer) clearTimeout(timer);
       unsub();
     };
-  }, [dongBoTrangThaiNutLichSu]);
+  }, []);
 
   const handleHoanTac = useCallback(() => {
     if (pastStackRef.current.length === 0) return;
@@ -149,8 +134,7 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = ({
     useKhoLuuTruCV.setState({ cv: prevCV });
     lastSnapshotRef.current = prevCV;
     dangApDungLichSuRef.current = false;
-    dongBoTrangThaiNutLichSu();
-  }, [dongBoTrangThaiNutLichSu]);
+  }, []);
 
   const handleLamLai = useCallback(() => {
     if (futureStackRef.current.length === 0) return;
@@ -163,8 +147,7 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = ({
     useKhoLuuTruCV.setState({ cv: nextCV });
     lastSnapshotRef.current = nextCV;
     dangApDungLichSuRef.current = false;
-    dongBoTrangThaiNutLichSu();
-  }, [dongBoTrangThaiNutLichSu]);
+  }, []);
 
   // Hỗ trợ phím tắt Ctrl+Z và Ctrl+Y (hoặc Ctrl+Shift+Z) giống Word
   useEffect(() => {
@@ -196,8 +179,6 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = ({
   const handleInPDF = () => {
     window.print();
   };
-
-  const handleQuayLai = onQuayLai || onVeTrangChu;
 
   // Lưu bản sao vào LocalStorage để người dùng luôn có thể lấy lại hoặc nhập từ CV cũ
   const luuBanSaoLocal = (id: number | string, tieuDe: string) => {
@@ -305,49 +286,12 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = ({
   };
 
   return (
-    <header className="sticky top-[53px] z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-4 sm:px-6 py-2 print:hidden">
-      <div className="max-w-[1440px] mx-auto flex flex-col gap-2">
+    <header className="sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/85 py-2.5 print:hidden">
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-9 flex flex-col gap-2">
         {/* HÀNG 1: ĐIỀU HƯỚNG TÊN FILE & CÁC CÔNG CỤ CHÍNH */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          {/* Trái: Nút quay lại kiểu trình duyệt Chrome + Undo/Redo (Ctrl+Z) + Tên CV */}
+          {/* Trái: Tên CV */}
           <div className="flex items-center gap-1.5 min-w-0">
-            <button
-              type="button"
-              onClick={handleQuayLai}
-              className="w-8 h-8 rounded-full bg-slate-100/90 hover:bg-slate-200/90 text-slate-700 hover:text-slate-900 flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
-              title={tieuDeQuayLai.replace(/^←\s*/, '') || 'Quay lại trang trước'}
-              aria-label="Quay lại trang trước"
-            >
-              <ArrowLeft size={16} strokeWidth={2} />
-            </button>
-
-            <span className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
-
-            {/* Bộ nút Hoàn tác (Ctrl+Z) & Làm lại (Ctrl+Y) giống Word */}
-            {!laNguoiDanhGiaNgoai && (
-              <div className="flex items-center gap-0.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleHoanTac}
-                  disabled={!coTheHoanTac}
-                  className="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed flex items-center justify-center transition cursor-pointer"
-                  title="Hoàn tác (Ctrl + Z)"
-                >
-                  <Undo2 size={15} strokeWidth={2} />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLamLai}
-                  disabled={!coTheLamLai}
-                  className="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed flex items-center justify-center transition cursor-pointer"
-                  title="Làm lại (Ctrl + Y)"
-                >
-                  <Redo2 size={15} strokeWidth={2} />
-                </button>
-              </div>
-            )}
-
-            <span className="hidden sm:block h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
 
             {/* Ô sửa tên bản CV trực tiếp */}
             <div className="hidden sm:flex items-center group relative">

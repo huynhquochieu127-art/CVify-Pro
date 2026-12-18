@@ -43,16 +43,24 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
     danhDauDocTatCa,
   } = useKhoThongBao();
 
-  const soChuaDoc = useMemo(
-    () => danhSachThongBao.filter((item) => !item.daDoc).length,
+  const danhSachSach = useMemo(
+    () =>
+      danhSachThongBao.filter(
+        (item) => !/vượt qua\s+jev\s+model/i.test(item.tieuDe || '')
+      ),
     [danhSachThongBao]
+  );
+
+  const soChuaDoc = useMemo(
+    () => danhSachSach.filter((item) => !item.daDoc).length,
+    [danhSachSach]
   );
 
   const dangLocThoiGian = locThoiGian !== 'tat-ca';
 
   const danhSachLoc = useMemo(() => {
     const now = Date.now();
-    return danhSachThongBao.filter((item) => {
+    return danhSachSach.filter((item) => {
       // 1. Lọc theo loại tab
       if (tabLoc !== 'tat-ca' && item.loai !== tabLoc) return false;
 
@@ -77,7 +85,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
       }
       return true;
     });
-  }, [danhSachThongBao, tabLoc, locThoiGian, tuNgay, denNgay]);
+  }, [danhSachSach, tabLoc, locThoiGian, tuNgay, denNgay]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {

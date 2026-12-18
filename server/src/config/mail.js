@@ -81,4 +81,118 @@ export const guiMailOTP = async (toEmail, otp) => {
   return transporter.sendMail(mailOptions);
 };
 
+/**
+ * Hàm gửi email thông báo từ Quản trị viên CVify Pro (duyệt bài / thông báo hệ thống)
+ */
+export const guiMailThongBao = async ({ toEmail, tieuDe, noiDung, nhanTrangThai = '' }) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !toEmail) return null;
+
+  const badgeHtml = nhanTrangThai
+    ? `<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#eff6ff;color:#1a91f0;font-size:12px;font-weight:700;margin-bottom:14px;">${nhanTrangThai}</div>`
+    : '';
+
+  const mailOptions = {
+    from: `"CVify Pro Admin" <${process.env.EMAIL_USER}>`,
+    to: toEmail,
+    subject: `[CVify Pro] ${tieuDe}`,
+    html: `
+      <!DOCTYPE html>
+      <html lang="vi">
+      <head><meta charset="UTF-8" /></head>
+      <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#f8fafc;margin:0;padding:20px;color:#1e293b;">
+        <div style="max-width:540px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;">
+          <div style="background:linear-gradient(135deg,#1a91f0 0%,#016fd0 100%);padding:24px;text-align:center;">
+            <h1 style="color:#ffffff;margin:0;font-size:22px;font-weight:800;">CVify Pro</h1>
+            <p style="color:#dbeafe;margin:6px 0 0;font-size:12px;">Thông báo từ Quản trị viên hệ thống</p>
+          </div>
+          <div style="padding:28px;">
+            ${badgeHtml}
+            <h2 style="margin:0 0 12px;font-size:17px;color:#0f172a;">${tieuDe}</h2>
+            <p style="font-size:14px;color:#475569;line-height:1.65;margin:0 0 20px;white-space:pre-line;">${noiDung}</p>
+            <div style="padding-top:16px;border-top:1px solid #f1f5f9;font-size:12px;color:#94a3b8;">
+              Trân trọng,<br/><strong>Đội ngũ Quản trị CVify Pro</strong>
+            </div>
+          </div>
+        </div>
+      </body>
+      </html>
+    `,
+  };
+
+  return transporter.sendMail(mailOptions);
+};
+
+/**
+ * Hàm gửi email thông báo khi có bài tuyển dụng mới phù hợp với CV người dùng
+ */
+export const guiMailViecLamPhuHop = async ({
+  toEmail,
+  tenNguoiDung = 'bạn',
+  tenCV = 'CV của bạn',
+  viTriMucTieu = '',
+  danhSachViec = [],
+}) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !toEmail || !danhSachViec.length) {
+    return null;
+  }
+
+  const cardsHtml = danhSachViec
+    .slice(0, 5)
+    .map((job) => {
+      const skillsHtml = (job.kyNangKhop || [])
+        .slice(0, 4)
+        .map(
+          (sk) =>
+            `<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:600;margin:0 4px 4px 0;">${sk}</span>`
+        )
+        .join('');
+
+      return `
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:12px;background:#ffffff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:11px;font-weight:700;">Phù hợp ${job.diemPhuHop}% với CV</span>
+            <span style="font-size:11px;color:#64748b;font-weight:600;">Nguồn: ${job.nguon}</span>
+          </div>
+          <h3 style="margin:6px 0 4px;font-size:15px;color:#0f172a;line-height:1.4;">${job.tieuDe}</h3>
+          <p style="margin:0 0 8px;font-size:13px;color:#475569;"><strong>${job.congTy}</strong> • ${job.diaDiem || 'Việt Nam'} • ${job.mucLuong || 'Thỏa thuận'}</p>
+          ${skillsHtml ? `<div style="margin-bottom:10px;">${skillsHtml}</div>` : ''}
+          <a href="${job.urlGoc}" target="_blank" style="display:inline-block;padding:8px 16px;border-radius:8px;background:#1d4ed8;color:#ffffff;font-size:12px;font-weight:700;text-decoration:none;">Xem tin tuyển dụng &amp; Ứng tuyển →</a>
+        </div>
+      `;
+    })
+    .join('');
+
+  const mailOptions = {
+    from: `"CVify Pro Tuyển Dụng" <${process.env.EMAIL_USER}>`,
+    to: toEmail,
+    subject: `[CVify Pro] Có ${danhSachViec.length} tin tuyển dụng mới phù hợp với ${tenCV}`,
+    html: `
+      <!DOCTYPE html>
+      <html lang="vi">
+      <head><meta charset="UTF-8" /></head>
+      <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#f8fafc;margin:0;padding:20px;color:#1e293b;">
+        <div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;">
+          <div style="background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);padding:24px;text-align:center;">
+            <h1 style="color:#ffffff;margin:0;font-size:21px;font-weight:800;">CVify Pro</h1>
+            <p style="color:#bfdbfe;margin:6px 0 0;font-size:12.5px;">Thông báo việc làm phù hợp theo hồ sơ của bạn</p>
+          </div>
+          <div style="padding:24px;">
+            <p style="margin:0 0 10px;font-size:14px;color:#0f172a;">Xin chào <strong>${tenNguoiDung}</strong>,</p>
+            <p style="margin:0 0 18px;font-size:13.5px;color:#475569;line-height:1.6;">
+              Hệ thống vừa ghi nhận <strong>${danhSachViec.length} cơ hội việc làm mới</strong> khớp với hồ sơ <strong>"${tenCV}"</strong>${viTriMucTieu ? ` (vị trí: <strong>${viTriMucTieu}</strong>)` : ''}:
+            </p>
+            ${cardsHtml}
+            <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #f1f5f9;font-size:12px;color:#94a3b8;line-height:1.6;">
+              Bạn có thể bật/tắt hoặc thay đổi CV theo dõi bất kỳ lúc nào tại mục <strong>Tìm việc theo CV</strong> trên Bảng Tin Cộng Đồng CVify Pro.
+            </p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `,
+  };
+
+  return transporter.sendMail(mailOptions);
+};
+
 export default transporter;

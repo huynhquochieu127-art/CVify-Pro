@@ -210,18 +210,20 @@ export const TrinhThietKeCV: React.FC = () => {
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-53px)] bg-[#f4f6fa] overflow-hidden print:overflow-visible print:min-h-0 print:h-auto print:block">
-        {/* =================================================================== */}
-        {/* CỘT TRÁI: SIDEBAR DANH SÁCH KHỐI & QUẢN LÝ CẤU TRÚC                 */}
-        {/* =================================================================== */}
-        <SidebarKhoi />
+      <div className="flex-1 bg-[#f4f6fa] min-h-[calc(100vh-64px)] print:bg-white print:min-h-0 print:h-auto print:block">
+        <div className="max-w-[1400px] mx-auto w-full px-5 sm:px-9 py-5 flex flex-col lg:flex-row items-start gap-6 xl:gap-8 print:max-w-none print:p-0 print:m-0 print:block">
+          {/* =================================================================== */}
+          {/* CỘT TRÁI: SIDEBAR DANH SÁCH KHỐI & QUẢN LÝ CẤU TRÚC                 */}
+          {/* =================================================================== */}
+          <SidebarKhoi />
 
-        {/* =================================================================== */}
-        {/* CỘT PHẢI: TỜ GIẤY A4 KÍCH THƯỚC CHUẨN                               */}
-        {/* =================================================================== */}
-        <main className="flex-1 h-auto lg:h-[calc(100vh-53px)] overflow-y-auto p-4 sm:p-8 flex justify-center items-start print:p-0 print:m-0 print:overflow-visible print:block print:w-full">
-          <ToGiayA4 />
-        </main>
+          {/* =================================================================== */}
+          {/* CỘT PHẢI: TỜ GIẤY A4 KÍCH THƯỚC CHUẨN                               */}
+          {/* =================================================================== */}
+          <main className="flex-1 min-w-0 w-full flex justify-center items-start print:p-0 print:m-0 print:overflow-visible print:block print:w-full">
+            <ToGiayA4 />
+          </main>
+        </div>
       </div>
 
       {/* Hiệu ứng kéo thả 3D mượt mà với DragOverlay */}

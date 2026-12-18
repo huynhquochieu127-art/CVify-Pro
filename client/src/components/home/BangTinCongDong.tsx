@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useKhoThongBao } from '../../store/khoThongBao';
+import { TroLyAIRadar } from './TroLyAIRadar';
 import {
   Heart,
   MessageSquare,
@@ -59,82 +60,8 @@ export interface BangTinCongDongProps {
   avatarNguoiDung?: string;
   daDangNhap?: boolean;
   onYeuCauDangNhap?: () => void;
+  onApDungMauCV?: (mauId: string) => void;
 }
-
-// 3 bài viết mẫu thực tế
-const BAI_DANG_MAU: BaiDangType[] = [
-  {
-    id: 'post-1',
-    tacGia: {
-      ten: 'Trần Minh Quang',
-      chucDanh: 'Senior Tech Recruiter @ VinAI • Cựu HR Shopee',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-      isVip: true,
-    },
-    thoiGian: '2 giờ trước',
-    noiDung:
-      '🚀 Chia sẻ thật lòng: 70% CV ngành Tech bị hệ thống ATS tự động loại trước khi HR kịp mở file!\n\n3 nguyên tắc vàng để CV của bạn đạt trên 95% điểm ATS:\n1. Định dạng 1 cột hoặc 2 cột tiêu chuẩn (CVify Pro xuất PDF vector cực chuẩn).\n2. Tuyệt đối không nhét bảng biểu ma trận phức tạp hay icon đồ họa thay cho chữ.\n3. Đưa đúng từ khóa kỹ thuật (ví dụ: React, TypeScript, Docker) khớp với mô tả JD ở phần Kỹ năng & Dự án.\n\nAnh em nào cần review CV cứ comment bên dưới nhé, mình sẽ hỗ trợ góp ý!',
-    hashtags: ['#KinhNghiem', '#ReviewCV', '#TuyenDungIT', '#ChuanATS'],
-    luotThich: 48,
-    daThich: false,
-    binhLuan: [
-      {
-        id: 'c-1',
-        ten: 'Nguyễn Tiến Đạt',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
-        noiDung: 'Bài viết rất hữu ích ạ! Em vừa tối ưu lại CV trên web đạt điểm cao hẳn.',
-        thoiGian: '1 giờ trước',
-      },
-      {
-        id: 'c-2',
-        ten: 'Vũ Hải Yến',
-        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
-        noiDung: 'Anh Quang cho em xin phép gửi CV qua inbox nhờ anh xem giúp với ạ.',
-        thoiGian: '30 phút trước',
-      },
-    ],
-  },
-  {
-    id: 'post-2',
-    tacGia: {
-      ten: 'Lê Thuỳ Linh',
-      chucDanh: 'Frontend Developer @ FPT Software • Top 5 Hackathon 2025',
-      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150',
-      isVip: false,
-    },
-    thoiGian: '5 giờ trước',
-    noiDung:
-      '🎉 Em vừa nhận được Offer Frontend Fresher với mức lương khởi điểm 14M sau 3 vòng phỏng vấn gắt gao!\n\nKinh nghiệm rút ra: Người phỏng vấn dành hơn 15 phút chỉ để hỏi xoay quanh 2 dự án thực tế em liệt kê trong CV. Hãy dùng phương pháp STAR (Situation - Task - Action - Result) để lượng hóa kết quả. Đừng chỉ ghi "Làm website", hãy ghi "Tối ưu tốc độ tải trang tăng 35% bằng Vite & Lazy Loading".\n\nChúc mọi người sớm có công việc ưng ý nhé!',
-    hashtags: ['#PhongVan', '#FresherIT', '#Frontend', '#ChiaSeKinhNghiem'],
-    luotThich: 82,
-    daThich: true,
-    binhLuan: [
-      {
-        id: 'c-3',
-        ten: 'Hoàng Anh Tuấn',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150',
-        noiDung: 'Chúc mừng bạn nha! Tips mô tả dự án bằng STAR quá chuẩn luôn.',
-        thoiGian: '3 giờ trước',
-      },
-    ],
-  },
-  {
-    id: 'post-3',
-    tacGia: {
-      ten: 'Nguyễn Hoàng Nam',
-      chucDanh: 'HR Business Partner @ Techcombank',
-      avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150',
-      isVip: true,
-    },
-    thoiGian: '1 ngày trước',
-    noiDung:
-      '⚠️ 3 lỗi ngớ ngẩn khiến CV của bạn bị loại chỉ sau 6 giây lướt qua:\n\n• Email thiếu chuyên nghiệp: Tránh dùng nickname tuổi teen, hãy dùng họ_ten@gmail.com.\n• Quá dài dòng lan man: Đối với dưới 3 năm kinh nghiệm, CV 1 trang A4 là hoàn hảo nhất.\n• Lỗi chính tả & thụt lề lộn xộn: Thể hiện sự thiếu cẩn thận trước khi phỏng vấn.\n\nHãy dành 10 phút kiểm tra lại CV của bạn trước khi bấm nút Ứng tuyển nhé!',
-    hashtags: ['#LoiThuongGap', '#CVMoiNhat', '#TuVanNgheNghiep'],
-    luotThich: 64,
-    daThich: false,
-    binhLuan: [],
-  },
-];
 
 // Danh sách tin tức tuyển dụng
 const DANH_SACH_TIN_TUC: TinTucType[] = [
@@ -212,9 +139,10 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
   avatarNguoiDung = '',
   daDangNhap = false,
   onYeuCauDangNhap,
+  onApDungMauCV,
 }) => {
-  // Danh sách bài đăng trong state
-  const [danhSachBaiDang, setDanhSachBaiDang] = useState<BaiDangType[]>(BAI_DANG_MAU);
+  // Danh sách bài đăng thật đã được duyệt từ MySQL
+  const [danhSachBaiDang, setDanhSachBaiDang] = useState<BaiDangType[]>([]);
 
   // Danh sách CV đã được người dùng chủ động Push lên Cộng Đồng (từ MySQL)
   const [danhSachCVPush, setDanhSachCVPush] = useState<any[]>([]);
@@ -231,9 +159,14 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
   const [nhanXetInline, setNhanXetInline] = useState('');
   const [dangGuiDanhGiaInline, setDangGuiDanhGiaInline] = useState(false);
 
-  // Ô tạo bài viết
+  // Ô tạo bài viết & trạng thái kiểm duyệt Jev Model
   const [noiDungBaiMoi, setNoiDungBaiMoi] = useState('');
   const [thongBaoDang, setThongBaoDang] = useState<string | null>(null);
+  const [dangKiemDuyetJev, setDangKiemDuyetJev] = useState(false);
+  const [canhBaoJevChan, setCanhBaoJevChan] = useState<{
+    lyDo: string;
+    scores?: { is_career_related?: number; is_spam?: number; toxicity_severity?: number };
+  } | null>(null);
 
   // Quản lý bình luận
   const [moBinhLuanId, setMoBinhLuanId] = useState<string | null>(null);
@@ -277,8 +210,40 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
     }
   };
 
+  // Tải các bài đăng cộng đồng đã được Admin duyệt từ MySQL
+  const taiBaiDangDaDuyet = async () => {
+    try {
+      const res = await axios.get('http://localhost:5000/api/cong-dong/bai-dang');
+      if (res.data?.thanh_cong && Array.isArray(res.data.danh_sach)) {
+        const mapped: BaiDangType[] = res.data.danh_sach.map((b: any) => ({
+          id: `db-post-${b.id}`,
+          tacGia: {
+            ten: b.nguoi_dung?.ho_ten || 'Thành Viên CVify',
+            chucDanh:
+              b.nguoi_dung?.vai_tro === 'admin'
+                ? 'Quản trị viên CVify Pro'
+                : 'Ứng viên • Thành viên CVify Pro',
+            isVip: b.nguoi_dung?.vai_tro === 'admin',
+          },
+          thoiGian: b.ngay_tao
+            ? new Date(b.ngay_tao).toLocaleDateString('vi-VN')
+            : 'Mới đây',
+          noiDung: b.noi_dung,
+          hashtags: Array.isArray(b.hashtags) ? b.hashtags : ['#ChiaSeKinhNghiem'],
+          luotThich: b.luot_thich || 0,
+          daThich: false,
+          binhLuan: [],
+        }));
+        setDanhSachBaiDang(mapped);
+      }
+    } catch {
+      setDanhSachBaiDang([]);
+    }
+  };
+
   useEffect(() => {
     taiDanhSachCVPushCongDong();
+    taiBaiDangDaDuyet();
   }, []);
 
   // Xử lý gắn hashtag nhanh vào ô nhập
@@ -334,35 +299,41 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
       }
     }
 
-    // Tự động phân tích hashtags trong bài
-    const hashtagsTrichXuat = noiDungBaiMoi.match(/#[a-zA-Z0-9_À-ỹ]+/g) || ['#KinhNghiem'];
+    // Gửi bài viết qua Tầng 1 Kiểm duyệt tự động Jev Model -> Tầng 2 Chờ Admin duyệt
+    setDangKiemDuyetJev(true);
+    setCanhBaoJevChan(null);
+    setThongBaoDang(null);
 
-    const baiMoi: BaiDangType = {
-      id: `post-${Date.now()}`,
-      tacGia: {
-        ten: tenNguoiDung || 'Thành Viên CVify',
-        chucDanh: 'Ứng viên tiềm năng • Thành viên CVify Pro',
-        avatar: avatarNguoiDung || undefined,
-        isVip: false,
-      },
-      thoiGian: 'Vừa xong',
-      noiDung: noiDungBaiMoi.trim(),
-      hashtags: hashtagsTrichXuat,
-      luotThich: 1,
-      daThich: true,
-      binhLuan: [],
-    };
+    try {
+      const res = await axios.post(
+        'http://localhost:5000/api/cong-dong/bai-dang',
+        { noi_dung: noiDungBaiMoi.trim() },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
-    setDanhSachBaiDang([baiMoi, ...danhSachBaiDang]);
-    useKhoThongBao.getState().themThongBao({
-      loai: 'cong-dong',
-      tieuDe: 'Bài đăng mới trên Bảng tin cộng đồng',
-      noiDung: `${baiMoi.tacGia.ten}: ${baiMoi.noiDung.slice(0, 85)}${baiMoi.noiDung.length > 85 ? '...' : ''}`,
-      hanhDong: 'mo-cong-dong',
-    });
-    setNoiDungBaiMoi('');
-    setThongBaoDang('🎉 Bài viết của bạn đã được đăng lên cộng đồng!');
-    setTimeout(() => setThongBaoDang(null), 3500);
+      if (res.data?.thanh_cong) {
+        setNoiDungBaiMoi('');
+        setThongBaoDang(
+          res.data.thong_bao ||
+            'Bài viết đã vượt qua kiểm duyệt Jev Model và đang chờ Quản trị viên duyệt!'
+        );
+        useKhoThongBao.getState().dongBoThongBaoTuServer();
+        setTimeout(() => setThongBaoDang(null), 5000);
+      }
+    } catch (err: any) {
+      if (err.response?.status === 422 && err.response?.data?.bi_chan_tu_dong) {
+        // Jev Model đã lập tức chặn & xóa bài không liên quan đến CV / nghề nghiệp
+        setCanhBaoJevChan({
+          lyDo: err.response.data.thong_bao,
+          scores: err.response.data.ket_qua_jev?.scores,
+        });
+        setNoiDungBaiMoi('');
+      } else {
+        alert(err.response?.data?.thong_bao || 'Không thể gửi bài viết lúc này!');
+      }
+    } finally {
+      setDangKiemDuyetJev(false);
+    }
   };
 
   // Gửi đánh giá thật cho 1 CV ngay trên Bản Tin Cộng Đồng (Lưu thẳng vào MySQL)
@@ -487,6 +458,13 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
           {/* CỘT TRÁI (65% - lg:col-span-8): COMMUNITY FEED              */}
           {/* ========================================================== */}
           <div className="lg:col-span-8 space-y-5">
+            {/* 0. CÔNG CỤ TÌM VIỆC THEO CV & THAM KHẢO HỒ SƠ (CAREERLINK / TOPCV / NGUỒN MỞ) */}
+            <TroLyAIRadar
+              daDangNhap={daDangNhap}
+              onYeuCauDangNhap={onYeuCauDangNhap}
+              onApDungMauCV={onApDungMauCV}
+            />
+
             {/* 1. KHUNG TẠO BÀI VIẾT NHANH & PUSH CV LÊN CỘNG ĐỒNG */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs transition hover:shadow-md">
               {thongBaoDang && (
@@ -620,16 +598,45 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
                     </button>
                   </div>
 
-                  {/* Nút bấm Đăng Bài màu xanh LinkedIn */}
+                  {/* Nút bấm Đăng Bài (Chạy kiểm duyệt tự động Jev Model) */}
                   <button
                     type="submit"
-                    disabled={!noiDungBaiMoi.trim() && !cvDinhKemId}
+                    disabled={dangKiemDuyetJev || (!noiDungBaiMoi.trim() && !cvDinhKemId)}
                     className="flex items-center gap-2 bg-[#0a66c2] hover:bg-[#004182] disabled:bg-blue-300 text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-xs transition active:scale-95 cursor-pointer ml-auto"
                   >
                     <Send size={13} />
-                    <span>{cvDinhKemId ? '🚀 Push CV & Đăng Bài' : 'Đăng Bài'}</span>
+                    <span>
+                      {dangKiemDuyetJev
+                        ? 'Đang kiểm duyệt bài viết...'
+                        : cvDinhKemId
+                        ? 'Push CV & Đăng Bài'
+                        : 'Đăng Bài'}
+                    </span>
                   </button>
                 </div>
+
+                {/* Cảnh báo khi Jev Model tự động chặn & xóa bài không liên quan CV / Nghề nghiệp */}
+                {canhBaoJevChan && (
+                  <div className="mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 space-y-1.5 animate-fade-in">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-xs font-extrabold text-rose-700">
+                        ⛔ Bài viết không đáp ứng tiêu chuẩn cộng đồng
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setCanhBaoJevChan(null)}
+                        className="text-rose-400 hover:text-rose-700 cursor-pointer"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                    <p className="text-xs leading-relaxed">
+                      {canhBaoJevChan.lyDo
+                        .replace(/Bài viết bị Jev Model tự động chặn & xóa (do|vì) /i, 'Nội dung ')
+                        .replace(/Jev Model/gi, 'hệ thống')}
+                    </p>
+                  </div>
+                )}
               </form>
             </div>
 
@@ -834,6 +841,16 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
 
             {/* 2. DANH SÁCH CÁC BÀI VIẾT CHIA SẺ KINH NGHIỆM (Feed Posts List) */}
             <div className="space-y-4">
+              {danhSachBaiDang.length === 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200/90 p-8 text-center">
+                  <p className="text-sm font-bold text-slate-700">
+                    Chưa có bài viết nào trên bảng tin cộng đồng
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Hãy chia sẻ kinh nghiệm viết CV hoặc đính kèm hồ sơ của bạn để mọi người cùng góp ý.
+                  </p>
+                </div>
+              )}
               {danhSachBaiDang.map((bai) => {
                 const moBinhLuan = moBinhLuanId === bai.id;
                 const chuCaiTacGia = bai.tacGia.ten.trim().charAt(0).toUpperCase();

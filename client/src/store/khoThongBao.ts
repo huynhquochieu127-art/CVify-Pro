@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import axios from 'axios';
 import type { ThongTinCV } from '../types/cv';
 
 export type LoaiThongBao = 'trang-thai-cv' | 'cong-dong' | 'admin-duyet';
@@ -16,6 +17,7 @@ export interface ThongBaoItem {
 }
 
 export interface ThongTinCVChuaLuu {
+  ownerId?: string | number | null;
   tieuDe: string;
   hoTen: string;
   viTri: string;
@@ -25,6 +27,17 @@ export interface ThongTinCVChuaLuu {
   daAnPopup: boolean;
   banNhapCV?: ThongTinCV;
 }
+
+const layCurrentUserId = (): string | null => {
+  try {
+    const raw = sessionStorage.getItem('nguoiDung');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed?.id ? String(parsed.id) : null;
+  } catch {
+    return null;
+  }
+};
 
 const STORAGE_KEY_THONG_BAO = 'cvify_thong_bao_list_v1';
 const STORAGE_KEY_CV_CHUA_LUU = 'cvify_cv_chua_luu_v1';
@@ -69,49 +82,41 @@ export function dinhDangThoiGianTuongDoi(iso: string): string {
   }
 }
 
-const THONG_BAO_MAC_DINH: ThongBaoItem[] = [
-  {
-    id: 'tb-cong-dong-1',
-    loai: 'cong-dong',
-    tieuDe: 'Bài viết mới trên Bảng tin cộng đồng',
-    noiDung: 'Trần Minh Quang vừa chia sẻ 3 nguyên tắc vàng giúp CV vượt qua hệ thống lọc ATS.',
-    thoiGian: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
-    daDoc: false,
-    hanhDong: 'mo-cong-dong',
-  },
-  {
-    id: 'tb-admin-1',
-    loai: 'admin-duyet',
-    tieuDe: 'Cập nhật từ Quản trị viên CVify Pro',
-    noiDung: 'Hệ thống đã bổ sung bộ lọc Mẫu CV theo vị trí ứng tuyển và 4 ngôn ngữ (VI, EN, JA, ZH).',
-    thoiGian: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
-    daDoc: true,
-    trangThaiDuyet: 'da-duyet',
-    hanhDong: 'mo-kho-mau',
-  },
-];
+const LEGACY_MOCK_IDS = new Set(['tb-cong-dong-1', 'tb-admin-1']);
 
 function docThongBaoTuLocal(): ThongBaoItem[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_THONG_BAO);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed)) {
+        const clean = parsed.filter(
+          (item: ThongBaoItem) => item && !LEGACY_MOCK_IDS.has(item.id)
+        );
+        localStorage.setItem(STORAGE_KEY_THONG_BAO, JSON.stringify(clean));
+        return clean;
+      }
     }
   } catch {
     // fallback
   }
-  return THONG_BAO_MAC_DINH;
+  return [];
 }
 
 function docCVChuaLuuTuLocal(): ThongTinCVChuaLuu | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_CV_CHUA_LUU);
-    if (raw) return JSON.parse(raw);
+    if (!raw) return null;
+    const parsed: ThongTinCVChuaLuu = JSON.parse(raw);
+    const currentUid = layCurrentUserId();
+    // Chỉ hiển thị bản nháp thuộc đúng tài khoản đang đăng nhập
+    if (!currentUid || !parsed.ownerId || String(parsed.ownerId) !== currentUid) {
+      return null;
+    }
+    return parsed;
   } catch {
-    // fallback
+    return null;
   }
-  return null;
 }
 
 interface KhoThongBaoState {
@@ -124,6 +129,8 @@ interface KhoThongBaoState {
   hienLaiPopupNeuCo: () => void;
 
   themThongBao: (tb: Omit<ThongBaoItem, 'id' | 'thoiGian' | 'daDoc'> & { id?: string }) => void;
+  dongBoThongBaoTuServer: () => Promise<void>;
+  datLaiKhiDangXuat: () => void;
   danhDauDaDoc: (id: string) => void;
   danhDauDocTatCa: () => void;
 }
@@ -138,6 +145,7 @@ export const useKhoThongBao = create<KhoThongBaoState>((set, get) => ({
     const truocDo = get().cvChuaLuu;
 
     const banGhiMoi: ThongTinCVChuaLuu = {
+      ownerId: layCurrentUserId(),
       tieuDe: tieuDe?.trim() || 'CV Chưa Đặt Tên',
       hoTen: cv.thongTinCaNhan?.hoTen?.trim() || 'Hồ sơ ứng viên',
       viTri: cv.thongTinCaNhan?.viTriUngTuyen?.trim() || 'Chưa cập nhật vị trí',
@@ -204,8 +212,11 @@ export const useKhoThongBao = create<KhoThongBaoState>((set, get) => ({
   },
 
   hienLaiPopupNeuCo: () => {
-    const hienTai = get().cvChuaLuu;
-    if (!hienTai) return;
+    const hienTai = docCVChuaLuuTuLocal();
+    if (!hienTai) {
+      set({ cvChuaLuu: null });
+      return;
+    }
     const capNhat = { ...hienTai, daAnPopup: false };
     try {
       localStorage.setItem(STORAGE_KEY_CV_CHUA_LUU, JSON.stringify(capNhat));
@@ -229,6 +240,61 @@ export const useKhoThongBao = create<KhoThongBaoState>((set, get) => ({
       // ignore
     }
     set({ danhSachThongBao: danhSachMoi });
+  },
+
+  dongBoThongBaoTuServer: async () => {
+    const token = sessionStorage.getItem('token');
+    if (!token) return;
+    try {
+      const res = await axios.get('http://localhost:5000/api/thong-bao', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.data?.thanh_cong && Array.isArray(res.data.danh_sach)) {
+        const hienTai = get().danhSachThongBao;
+        const daDocMap = new Map(hienTai.map((item) => [item.id, item.daDoc]));
+
+        const tuServer: ThongBaoItem[] = res.data.danh_sach.map((tb: any) => {
+          const id = `srv-tb-${tb.id}`;
+          return {
+            id,
+            loai: (tb.loai || 'admin-duyet') as LoaiThongBao,
+            tieuDe: tb.tieu_de || 'Thông báo từ Quản trị viên',
+            noiDung: tb.noi_dung || '',
+            thoiGian: tb.ngay_tao || new Date().toISOString(),
+            daDoc: daDocMap.has(id) ? Boolean(daDocMap.get(id)) : Boolean(tb.da_doc),
+            trangThaiDuyet: tb.trang_thai_duyet || undefined,
+            hanhDong: tb.hanh_dong || undefined,
+          };
+        });
+
+        const localOnly = hienTai.filter((item) => !item.id.startsWith('srv-tb-'));
+        const gop = [...tuServer, ...localOnly]
+          .sort((a, b) => new Date(b.thoiGian).getTime() - new Date(a.thoiGian).getTime())
+          .slice(0, 35);
+
+        try {
+          localStorage.setItem(STORAGE_KEY_THONG_BAO, JSON.stringify(gop));
+        } catch {
+          // ignore
+        }
+        set({ danhSachThongBao: gop });
+      }
+    } catch {
+      // Bỏ qua nếu server chưa phản hồi
+    }
+  },
+
+  datLaiKhiDangXuat: () => {
+    const hienTai = get().cvChuaLuu;
+    const capNhatCV = hienTai ? { ...hienTai, daAnPopup: true } : null;
+    if (capNhatCV) {
+      try {
+        localStorage.setItem(STORAGE_KEY_CV_CHUA_LUU, JSON.stringify(capNhatCV));
+      } catch {
+        // ignore
+      }
+    }
+    set({ cvChuaLuu: capNhatCV, danhSachThongBao: [] });
   },
 
   danhDauDaDoc: (id) => {

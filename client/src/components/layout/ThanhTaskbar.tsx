@@ -7,6 +7,7 @@ import {
   LayoutTemplate,
   UserCheck,
   LogOut,
+  ShieldCheck,
 } from 'lucide-react';
 import type { NguoiDung } from './index';
 
@@ -16,7 +17,8 @@ export type ManHinhType =
   | 'quan-ly-cv'
   | 'kho-mau'
   | 'trinh-thiet-ke'
-  | 'ho-so-goc';
+  | 'ho-so-goc'
+  | 'quan-tri-admin';
 
 export interface ThanhTaskbarProps {
   manHinhHienTai: ManHinhType;
@@ -82,6 +84,17 @@ export const ThanhTaskbar: React.FC<ThanhTaskbarProps> = ({
       action: () => onChuyenManHinh('ho-so-goc'),
       active: manHinhHienTai === 'ho-so-goc',
     },
+    ...(nguoiDung?.vai_tro === 'admin'
+      ? [
+          {
+            id: 'quan-tri-admin' as ManHinhType,
+            ten: 'Quản Trị Admin',
+            icon: ShieldCheck,
+            action: () => onChuyenManHinh('quan-tri-admin'),
+            active: manHinhHienTai === 'quan-tri-admin',
+          },
+        ]
+      : []),
   ];
 
   return (

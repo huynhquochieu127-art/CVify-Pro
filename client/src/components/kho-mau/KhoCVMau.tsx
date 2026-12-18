@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import axios from 'axios';
 import {
   LayoutTemplate,
   ChevronRight,
-  Check,
   FileText,
   Sparkles,
   Briefcase,
@@ -11,8 +11,24 @@ import {
   RotateCcw,
   Search,
   X,
+  Flame,
+  Users,
+  Star,
+  Eye,
+  Trophy,
 } from 'lucide-react';
 import { useKhoLuuTruCV } from '../../store/khoLuuTruCV';
+import { useKhoMauAdmin } from '../../store/khoMauAdmin';
+import {
+  CVMiniPreview,
+  ModalThamQuanCV,
+  taoDuLieuXemTruocChoMau,
+  type TopCVNoiBatItem,
+} from '../common/CVMiniPreview';
+import {
+  ModalChonCheDoDungMau,
+  apDungMauVoiCheDo,
+} from './ModalChonCheDoDungMau';
 
 export type LoaiPhongCachCV = 'don-gian' | 'an-tuong' | 'chuyen-nghiep';
 export type NgonNguMauCV = 'vi' | 'en' | 'ja' | 'zh';
@@ -76,131 +92,9 @@ export const NHAN_NGON_NGU: Record<NgonNguMauCV, { ma: string; ten: string }> = 
 };
 
 /**
- * Danh sách mẫu CV dùng chung cho:
- * 1. Trang Chủ (Landing Page)
- * 2. Trang Kho Mẫu CV
- * 3. Tab Đổi Mẫu bên trong Trình Thiết Kế
- * (Sau này khi Role Admin thêm mẫu vào DB, chỉ cần nạp vào nguồn chung này là đồng bộ cả 3 nơi)
+ * Danh sách mẫu CV mặc định để trống — toàn bộ mẫu CV được quản lý và tải lên trực tiếp từ Admin (MySQL)
  */
-export const DANH_SACH_MAU_CV: MauCVItem[] = [
-  {
-    id: 'mau-don-gian-vi',
-    mauHeThongId: 'mau-toi-gian',
-    ten: 'Tiêu Chuẩn ATS (Đơn giản)',
-    loaiPhongCach: 'don-gian',
-    ngonNgu: 'vi',
-    viTriUngTuyen: 'Nhân viên kế toán',
-    nganhNghe: 'Kế toán • Tài chính • Hành chính',
-    moTa: 'Bố cục 1 cột tinh gọn, dễ đọc, tối ưu 100% cho hệ thống lọc hồ sơ tự động ATS của doanh nghiệp Việt Nam.',
-    mauChuDao: '#334155',
-    soCot: '1 Cột ATS',
-    kieuCot: '1-cot',
-  },
-  {
-    id: 'mau-chuyen-nghiep-vi',
-    mauHeThongId: 'mau-chuyen-nghiep',
-    ten: 'Chuyên Nghiệp Doanh Nghiệp (Corporate)',
-    loaiPhongCach: 'chuyen-nghiep',
-    ngonNgu: 'vi',
-    viTriUngTuyen: 'Nhân viên kinh doanh',
-    nganhNghe: 'Kinh doanh • Sales • Quản lý',
-    moTa: 'Định dạng 2 cột 35-65 chuyên nghiệp, nổi bật doanh số KPI, kỹ năng đàm phán và kinh nghiệm thực chiến.',
-    mauChuDao: '#059669',
-    soCot: '2 Cột (35-65)',
-    kieuCot: '2-cot',
-  },
-  {
-    id: 'mau-an-tuong-vi',
-    mauHeThongId: 'mau-sang-tao',
-    ten: 'Sáng Tạo Năng Động (Creative)',
-    loaiPhongCach: 'an-tuong',
-    ngonNgu: 'vi',
-    viTriUngTuyen: 'Chuyên viên marketing',
-    nganhNghe: 'Marketing • Content • Truyền thông',
-    moTa: 'Bố cục 2 cột cân đối 50-50 với tông màu nhấn hiện đại, giúp nổi bật chiến dịch, dự án cá nhân và kỹ năng.',
-    mauChuDao: '#7c3aed',
-    soCot: '2 Cột (50-50)',
-    kieuCot: '2-cot-deu',
-  },
-  {
-    id: 'mau-an-tuong-en',
-    mauHeThongId: 'mau-hien-dai',
-    ten: 'Modern Tech ATS (English)',
-    loaiPhongCach: 'an-tuong',
-    ngonNgu: 'en',
-    viTriUngTuyen: 'Lập trình viên',
-    nganhNghe: 'Software Engineer • Frontend • Backend',
-    moTa: 'Thiết kế hiện đại tối ưu cho ngành Công nghệ thông tin, làm nổi bật Tech Stack, GitHub và dự án thực tế.',
-    mauChuDao: '#1a91f0',
-    soCot: '2 Cột (35-65)',
-    kieuCot: '2-cot',
-  },
-  {
-    id: 'mau-don-gian-en',
-    mauHeThongId: 'mau-co-dien',
-    ten: 'Harvard Minimalist (English)',
-    loaiPhongCach: 'don-gian',
-    ngonNgu: 'en',
-    viTriUngTuyen: 'Nhân viên kế toán',
-    nganhNghe: 'Accounting • Finance • Audit',
-    moTa: 'Mẫu CV tiếng Anh tối giản chuẩn quốc tế, tập trung vào chứng chỉ chuyên môn và mốc thời gian sự nghiệp.',
-    mauChuDao: '#1e40af',
-    soCot: '1 Cột ATS',
-    kieuCot: '1-cot',
-  },
-  {
-    id: 'mau-don-gian-ja',
-    mauHeThongId: 'mau-toi-gian',
-    ten: 'Rirekisho Chuẩn Nhật (日本語)',
-    loaiPhongCach: 'don-gian',
-    ngonNgu: 'ja',
-    viTriUngTuyen: 'Lập trình viên',
-    nganhNghe: 'IT Comtor • BrSE • Kỹ sư Nhật Bản',
-    moTa: 'Phong cách trình bày gọn gàng, chỉn chu theo tiêu chuẩn tuyển dụng của các doanh nghiệp công nghệ Nhật Bản.',
-    mauChuDao: '#0f172a',
-    soCot: '1 Cột ATS',
-    kieuCot: '1-cot',
-  },
-  {
-    id: 'mau-chuyen-nghiep-en',
-    mauHeThongId: 'mau-3-cot',
-    ten: 'Executive 3 Columns (English)',
-    loaiPhongCach: 'chuyen-nghiep',
-    ngonNgu: 'en',
-    viTriUngTuyen: 'Lập trình viên',
-    nganhNghe: 'Tech Lead • Senior Engineer • Manager',
-    moTa: 'Bố cục 3 cột cao cấp cho ứng viên nhiều kinh nghiệm, trình bày súc tích hàng loạt kỹ năng và dự án lớn.',
-    mauChuDao: '#0f766e',
-    soCot: '3 Cột (28-44-28)',
-    kieuCot: '3-cot',
-  },
-  {
-    id: 'mau-an-tuong-zh',
-    mauHeThongId: 'mau-sang-tao',
-    ten: 'Ấn Tượng Tiếng Trung (中文简历)',
-    loaiPhongCach: 'an-tuong',
-    ngonNgu: 'zh',
-    viTriUngTuyen: 'Chuyên viên marketing',
-    nganhNghe: 'Marketing • Thương mại điện tử • Hoa ngữ',
-    moTa: 'Mẫu CV tiếng Trung bố cục hiện đại, rõ ràng, phù hợp ứng tuyển vào các công ty, tập đoàn Hoa ngữ.',
-    mauChuDao: '#e11d48',
-    soCot: '2 Cột (50-50)',
-    kieuCot: '2-cot-deu',
-  },
-  {
-    id: 'mau-chuyen-nghiep-zh',
-    mauHeThongId: 'mau-chuyen-nghiep',
-    ten: 'Chuyên Nghiệp Tiếng Trung (标准简历)',
-    loaiPhongCach: 'chuyen-nghiep',
-    ngonNgu: 'zh',
-    viTriUngTuyen: 'Nhân viên kinh doanh',
-    nganhNghe: 'Kinh doanh • Xuất nhập khẩu • Logistics',
-    moTa: 'Mẫu CV tiếng Trung phong cách doanh nghiệp nghiêm túc, đầy đủ mục tiêu nghề nghiệp, học vấn và kinh nghiệm.',
-    mauChuDao: '#0369a1',
-    soCot: '2 Cột (35-65)',
-    kieuCot: '2-cot',
-  },
-];
+export const DANH_SACH_MAU_CV: MauCVItem[] = [];
 
 const chuanHoaTimKiem = (str: string) =>
   str
@@ -255,12 +149,43 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
   onChuyenTrinhThietKe,
   onTaoCVTuViet,
 }) => {
-  const { cv, apDungMauCV, doiNgonNguCV } = useKhoLuuTruCV();
-  const [giuNoiDungCu, setGiuNoiDungCu] = useState(true);
-  const [boLocPhongCach, setBoLocPhongCach] = useState<LoaiPhongCachCV | 'tat-ca'>(loaiMacDinh);
+  const { capNhatDinhDang, chuyenCheDoBoCuc } = useKhoLuuTruCV();
+  const { mauTuServer, luotDungMau, tangLuotDungMau } = useKhoMauAdmin();
+  const [mauDangChonCheDo, setMauDangChonCheDo] = useState<MauCVItem | null>(null);
+  const [boLocPhongCach, setBoLocPhongCach] = useState<
+    LoaiPhongCachCV | 'tat-ca' | 'quan-tam-nhieu' | 'danh-gia-cao'
+  >(loaiMacDinh);
   const [boLocViTri, setBoLocViTri] = useState<string>(viTriMacDinh);
   const [boLocNgonNgu, setBoLocNgonNgu] = useState<NgonNguMauCV | 'tat-ca'>('tat-ca');
   const [tuKhoa, setTuKhoa] = useState('');
+  const [topCVNoiBat, setTopCVNoiBat] = useState<TopCVNoiBatItem[]>([]);
+  const [cvThamQuan, setCvThamQuan] = useState<TopCVNoiBatItem | null>(null);
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:5000/api/cv-noi-bat')
+      .then((res) => {
+        if (res.data?.thanh_cong) {
+          setTopCVNoiBat(res.data.danh_sach || []);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleApDungBoCucTopCV = (item: TopCVNoiBatItem) => {
+    const cheDo = item.noi_dung_cv?.boCuc?.cheDo;
+    if (cheDo === '1-cot' || cheDo === '2-cot' || cheDo === '2-cot-deu' || cheDo === '3-cot') {
+      chuyenCheDoBoCuc(cheDo);
+    }
+    if (item.dinh_dang_cv) {
+      capNhatDinhDang({
+        mauChuDao: item.dinh_dang_cv.mauChuDao || '#1a91f0',
+        fontChu: item.dinh_dang_cv.fontChu || 'Inter',
+        coChu: item.dinh_dang_cv.coChu || '14px',
+      });
+    }
+    onChuyenTrinhThietKe('mau-hien-dai');
+  };
 
   useEffect(() => {
     setBoLocPhongCach(loaiMacDinh);
@@ -270,22 +195,40 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
     setBoLocViTri(viTriMacDinh);
   }, [viTriMacDinh]);
 
-  const danhSachLoc = useMemo(
-    () =>
-      locDanhSachMauCV(DANH_SACH_MAU_CV, {
-        phongCach: boLocPhongCach,
-        viTri: boLocViTri,
-        ngonNgu: boLocNgonNgu,
-        tuKhoa,
-      }),
-    [boLocPhongCach, boLocViTri, boLocNgonNgu, tuKhoa]
-  );
+  const danhSachLoc = useMemo(() => {
+    const ketQua = locDanhSachMauCV([...mauTuServer, ...DANH_SACH_MAU_CV], {
+      phongCach:
+        boLocPhongCach === 'quan-tam-nhieu' || boLocPhongCach === 'danh-gia-cao'
+          ? 'tat-ca'
+          : boLocPhongCach,
+      viTri: boLocViTri,
+      ngonNgu: boLocNgonNgu,
+      tuKhoa,
+    });
+    if (boLocPhongCach === 'quan-tam-nhieu') {
+      return [...ketQua].sort(
+        (a, b) => (luotDungMau[b.id] || 0) - (luotDungMau[a.id] || 0)
+      );
+    }
+    return ketQua;
+  }, [mauTuServer, luotDungMau, boLocPhongCach, boLocViTri, boLocNgonNgu, tuKhoa]);
+
+  const maxLuotDung = useMemo(() => {
+    const vals = Object.values(luotDungMau);
+    return vals.length > 0 ? Math.max(...vals) : 0;
+  }, [luotDungMau]);
 
   const handleChonMau = (mau: MauCVItem) => {
-    apDungMauCV(mau.mauHeThongId, giuNoiDungCu);
-    if ((cv.dinhDang.ngonNgu || 'vi') !== mau.ngonNgu) {
-      doiNgonNguCV(mau.ngonNgu);
-    }
+    setMauDangChonCheDo(mau);
+  };
+
+  const handleXacNhanDungMau = (
+    mau: MauCVItem,
+    cheDo: 'giu-noi-dung-mau' | 'tao-tu-dau'
+  ) => {
+    tangLuotDungMau(mau.id);
+    apDungMauVoiCheDo(mau, cheDo);
+    setMauDangChonCheDo(null);
     onChuyenTrinhThietKe(mau.mauHeThongId);
   };
 
@@ -309,25 +252,6 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={() => setGiuNoiDungCu(!giuNoiDungCu)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
-              giuNoiDungCu
-                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                : 'bg-slate-50 border-slate-200 text-slate-600'
-            }`}
-          >
-            <span
-              className={`w-4 h-4 rounded flex items-center justify-center ${
-                giuNoiDungCu ? 'bg-emerald-600 text-white' : 'border border-slate-300 bg-white'
-              }`}
-            >
-              {giuNoiDungCu && <Check size={11} />}
-            </span>
-            <span>Giữ nội dung CV hiện tại</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => (onTaoCVTuViet ? onTaoCVTuViet() : onChuyenTrinhThietKe())}
             className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs rounded-xl transition cursor-pointer inline-flex items-center gap-1.5"
           >
@@ -344,6 +268,8 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: 'tat-ca' as const, nhan: 'Tất cả mẫu', icon: LayoutTemplate },
+              { id: 'danh-gia-cao' as const, nhan: `Đánh giá cao (${topCVNoiBat.length})`, icon: Trophy },
+              { id: 'quan-tam-nhieu' as const, nhan: 'Quan tâm nhiều nhất', icon: Flame },
               { id: 'don-gian' as const, nhan: 'Đơn giản', icon: FileText },
               { id: 'an-tuong' as const, nhan: 'Ấn tượng', icon: Sparkles },
               { id: 'chuyen-nghiep' as const, nhan: 'Chuyên nghiệp', icon: Briefcase },
@@ -454,8 +380,83 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
         </div>
       </div>
 
-      {/* Lưới các mẫu CV */}
-      {danhSachLoc.length === 0 ? (
+      {/* KHU VỰC THAM QUAN CV ĐÁNH GIÁ CAO NHẤT */}
+      {boLocPhongCach === 'danh-gia-cao' ? (
+        topCVNoiBat.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center space-y-2">
+            <Trophy size={28} className="mx-auto text-amber-400" />
+            <p className="text-sm font-bold text-slate-700">
+              Chưa có hồ sơ CV đánh giá cao nào
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {topCVNoiBat.map((item, idx) => {
+              const viTri =
+                item.noi_dung_cv?.thongTinCaNhan?.viTriUngTuyen || 'Hồ sơ nổi bật';
+              return (
+                <div
+                  key={item.id}
+                  className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-300 transition overflow-hidden flex flex-col group"
+                >
+                  <div
+                    onClick={() => setCvThamQuan(item)}
+                    className="bg-slate-100/80 border-b border-slate-100 p-4 flex items-center justify-center relative cursor-pointer"
+                  >
+                    <span className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[10.5px] font-black shadow-xs">
+                      Top #{idx + 1}
+                    </span>
+                    <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10.5px] font-extrabold shadow-2xs">
+                      <Star size={10} className="fill-amber-400 text-amber-400" />
+                      {item.diem_trung_binh > 0 ? item.diem_trung_binh.toFixed(1) : '5.0'} ({item.so_luot_danh_gia})
+                    </span>
+
+                    <div className="w-[215px] transition-transform duration-200 group-hover:scale-[1.02]">
+                      <CVMiniPreview
+                        noiDung={item.noi_dung_cv}
+                        dinhDang={item.dinh_dang_cv}
+                        tieuDeFallback={item.tieu_de_cv}
+                        size="md"
+                        className="shadow-md"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-900 truncate">
+                        {item.tieu_de_cv}
+                      </h3>
+                      <p className="text-xs text-slate-500 truncate mt-0.5">
+                        {viTri} • Tác giả: <strong className="text-slate-700">{item.tac_gia}</strong>
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setCvThamQuan(item)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
+                      >
+                        <Eye size={13} />
+                        <span>Tham quan</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleApDungBoCucTopCV(item)}
+                        className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-[#1a91f0] hover:bg-[#016fd0] text-white text-xs font-bold transition cursor-pointer"
+                      >
+                        <span>Dùng bố cục</span>
+                        <ChevronRight size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )
+      ) : danhSachLoc.length === 0 ? (
         <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
           <p className="text-sm font-bold text-slate-700">
             Chưa có mẫu CV nào khớp với bộ lọc hiện tại
@@ -479,9 +480,10 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {danhSachLoc.map((mau) => {
+          {danhSachLoc.map((mau, idx) => {
             const infoPhongCach = NHAN_PHONG_CACH[mau.loaiPhongCach];
             const infoNgonNgu = NHAN_NGON_NGU[mau.ngonNgu];
+            const previewData = taoDuLieuXemTruocChoMau(mau);
 
             return (
               <div
@@ -489,104 +491,51 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                 className="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-md hover:border-[#1a91f0]/50 transition-all duration-200 flex flex-col justify-between group"
               >
                 <div>
-                  {/* Khung xem trước mẫu */}
-                  <div className="h-56 bg-slate-50 p-4 flex items-center justify-center relative overflow-hidden border-b border-slate-100">
+                  {/* Khung xem trước giao diện CV thực tế */}
+                  <div className="bg-slate-100/80 p-4 flex items-center justify-center relative overflow-hidden border-b border-slate-100">
+                    {boLocPhongCach === 'quan-tam-nhieu' && (
+                      <span
+                        className={`absolute bottom-3 left-3 z-10 px-2.5 py-0.5 rounded-full text-[10.5px] font-black shadow-xs ${
+                          idx === 0
+                            ? 'bg-amber-400 text-slate-950'
+                            : idx === 1
+                            ? 'bg-slate-300 text-slate-900'
+                            : idx === 2
+                            ? 'bg-amber-700 text-white'
+                            : 'bg-slate-900 text-white'
+                        }`}
+                      >
+                        Top #{idx + 1}
+                      </span>
+                    )}
+
                     {mau.hinhAnhPreview ? (
                       <img
                         src={mau.hinhAnhPreview}
                         alt={mau.ten}
-                        className="h-full w-auto object-contain rounded shadow-sm border border-slate-200 group-hover:scale-105 transition duration-300"
+                        className="w-[215px] aspect-[210/297] object-cover rounded-lg shadow-md border border-slate-200 group-hover:scale-[1.02] transition duration-300"
                       />
                     ) : (
-                      <div className="w-36 h-48 bg-white rounded-sm shadow-sm border border-slate-200 p-2.5 flex flex-col justify-between transform group-hover:scale-105 transition duration-300">
-                        <div>
-                          <div className="flex items-center gap-1.5 mb-2.5">
-                            <div
-                              className="w-5 h-5 rounded-full shrink-0"
-                              style={{
-                                backgroundColor: `${mau.mauChuDao}20`,
-                                border: `1.5px solid ${mau.mauChuDao}`,
-                              }}
-                            />
-                            <div className="flex-1 space-y-1">
-                              <div
-                                className="h-1.5 rounded-xs w-4/5"
-                                style={{ backgroundColor: mau.mauChuDao }}
-                              />
-                              <div className="h-1 bg-slate-300 rounded-xs w-1/2" />
-                            </div>
-                          </div>
-
-                          {mau.kieuCot === '1-cot' ? (
-                            <div className="space-y-1.5">
-                              <div className="h-1 bg-slate-200 rounded w-full" />
-                              <div className="h-1 bg-slate-200 rounded w-5/6" />
-                              <div className="h-1 bg-slate-100 rounded w-4/6" />
-                              <div className="h-1 bg-slate-200 rounded w-full mt-2" />
-                              <div className="h-1 bg-slate-100 rounded w-3/4" />
-                            </div>
-                          ) : mau.kieuCot === '3-cot' ? (
-                            <div className="grid grid-cols-3 gap-1">
-                              <div className="space-y-1">
-                                <div className="h-1 bg-slate-300 rounded w-full" />
-                                <div className="h-1 bg-slate-200 rounded w-4/5" />
-                              </div>
-                              <div className="space-y-1">
-                                <div className="h-1 bg-slate-300 rounded w-full" />
-                                <div className="h-1 bg-slate-200 rounded w-full" />
-                                <div className="h-1 bg-slate-100 rounded w-3/4" />
-                              </div>
-                              <div className="space-y-1">
-                                <div className="h-1 bg-slate-300 rounded w-full" />
-                                <div className="h-1 bg-slate-200 rounded w-4/5" />
-                              </div>
-                            </div>
-                          ) : (
-                            <div
-                              className={`grid gap-1.5 ${
-                                mau.kieuCot === '2-cot-deu' ? 'grid-cols-2' : 'grid-cols-12'
-                              }`}
-                            >
-                              <div
-                                className={`space-y-1 ${
-                                  mau.kieuCot === '2-cot-deu' ? '' : 'col-span-4'
-                                }`}
-                              >
-                                <div className="h-1 bg-slate-300 rounded w-full" />
-                                <div className="h-1 bg-slate-200 rounded w-3/4" />
-                                <div className="h-1 bg-slate-100 rounded w-5/6" />
-                              </div>
-                              <div
-                                className={`space-y-1 ${
-                                  mau.kieuCot === '2-cot-deu' ? '' : 'col-span-8'
-                                }`}
-                              >
-                                <div className="h-1 bg-slate-300 rounded w-4/5" />
-                                <div className="h-1 bg-slate-200 rounded w-full" />
-                                <div className="h-1 bg-slate-200 rounded w-11/12" />
-                                <div className="h-1 bg-slate-100 rounded w-3/4" />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="pt-2 border-t border-slate-100 flex gap-1">
-                          <span className="w-1/3 h-1 bg-slate-200 rounded" />
-                          <span className="w-1/3 h-1 bg-slate-200 rounded" />
-                          <span className="w-1/3 h-1 bg-slate-200 rounded" />
-                        </div>
+                      <div className="w-[215px] transition-transform duration-300 group-hover:scale-[1.02]">
+                        <CVMiniPreview
+                          noiDung={previewData.noiDung}
+                          dinhDang={previewData.dinhDang}
+                          tieuDeFallback={mau.ten}
+                          size="md"
+                          className="shadow-md"
+                        />
                       </div>
                     )}
 
                     {/* Nhãn Ngôn ngữ góc trên trái */}
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/95 text-slate-700 border border-slate-200/90 shadow-2xs">
+                    <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/95 text-slate-700 border border-slate-200/90 shadow-2xs">
                       <span className="text-[#1a91f0]">{infoNgonNgu.ma}</span>
                       <span>{infoNgonNgu.ten}</span>
                     </span>
 
                     {/* Nhãn Loại phong cách góc trên phải */}
                     <span
-                      className={`absolute top-3 right-3 text-[10px] font-bold px-2 py-0.5 rounded-md border shadow-2xs ${infoPhongCach.badgeClass}`}
+                      className={`absolute top-3 right-3 z-10 text-[10px] font-bold px-2 py-0.5 rounded-md border shadow-2xs ${infoPhongCach.badgeClass}`}
                     >
                       {infoPhongCach.ten}
                     </span>
@@ -609,6 +558,20 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                     <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
                       {mau.moTa}
                     </p>
+
+                    {/* Hiển thị lượt chọn giống "Đã bán" trên sàn TMĐT */}
+                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                      <span className="inline-flex items-center gap-1 font-semibold text-slate-600">
+                        <Users size={12} className="text-[#1a91f0]" />
+                        <span>{luotDungMau[mau.id] || 0} lượt chọn</span>
+                      </span>
+                      {maxLuotDung > 0 && (luotDungMau[mau.id] || 0) === maxLuotDung && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 text-orange-600 border border-orange-200/80 text-[10px] font-bold">
+                          <Flame size={10} />
+                          Quan tâm nhiều nhất
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -619,9 +582,7 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                     onClick={() => handleChonMau(mau)}
                     className="w-full flex items-center justify-center gap-1.5 bg-[#1a91f0] hover:bg-[#016fd0] text-white font-bold text-xs py-2.5 rounded-xl transition cursor-pointer shadow-2xs"
                   >
-                    <span>
-                      {giuNoiDungCu ? 'Dùng Mẫu Này (Giữ Nội Dung)' : 'Dùng Mẫu Này'}
-                    </span>
+                    <span>Dùng Mẫu Này</span>
                     <ChevronRight size={14} />
                   </button>
                 </div>
@@ -630,6 +591,18 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
           })}
         </div>
       )}
+
+      <ModalThamQuanCV
+        cvItem={cvThamQuan}
+        onClose={() => setCvThamQuan(null)}
+        onApDungBoCuc={handleApDungBoCucTopCV}
+      />
+
+      <ModalChonCheDoDungMau
+        mauChon={mauDangChonCheDo}
+        onClose={() => setMauDangChonCheDo(null)}
+        onXacNhan={handleXacNhanDungMau}
+      />
     </div>
   );
 };

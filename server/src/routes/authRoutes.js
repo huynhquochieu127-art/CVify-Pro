@@ -6,7 +6,10 @@ import {
   dangNhapGoogle,
   dangKy,
   dangNhap,
+  capNhatHoatDong,
+  danhDauNgoaiTuyen,
 } from '../controllers/authController.js';
+import { xacThucToken } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
 
@@ -28,5 +31,9 @@ router.post('/dang-ky', dangKy);
 
 // POST /api/auth/dang-nhap
 router.post('/dang-nhap', dangNhap);
+
+// 5. Theo dõi trạng thái hoạt động (Online / Offline)
+router.post('/heartbeat', xacThucToken, capNhatHoatDong);
+router.post('/offline', xacThucToken, danhDauNgoaiTuyen);
 
 export default router;

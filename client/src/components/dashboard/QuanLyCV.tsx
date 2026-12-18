@@ -14,27 +14,23 @@ import {
   Briefcase,
   Clock,
   FolderOpen,
+  Star,
 } from 'lucide-react';
 import { useKhoLuuTruCV } from '../../store';
+import { CVMiniPreview } from '../common/CVMiniPreview';
 
 export interface CVData {
   id: number;
   tieu_de_cv: string;
   ngay_tao: string;
   ngay_sua: string;
+  diem_trung_binh?: number;
+  so_luot_danh_gia?: number;
   dinh_dang_cv?: {
     mauChuDao?: string;
     ngonNgu?: string;
   };
-  noi_dung_cv?: {
-    thongTinCaNhan?: {
-      hoTen?: string;
-      viTriUngTuyen?: string;
-    };
-    boCuc?: {
-      cheDo?: string;
-    };
-  };
+  noi_dung_cv?: any;
 }
 
 export interface QuanLyCVProps {
@@ -304,83 +300,49 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
       {!dangTai && !thongBaoLoi && danhSachLoc.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {danhSachLoc.map((cv) => {
-            const mauChuDao = cv.dinh_dang_cv?.mauChuDao || '#1a91f0';
             const ngonNgu = (cv.dinh_dang_cv?.ngonNgu || 'vi').toUpperCase();
-            const hoTen = cv.noi_dung_cv?.thongTinCaNhan?.hoTen || cv.tieu_de_cv;
             const viTri =
               cv.noi_dung_cv?.thongTinCaNhan?.viTriUngTuyen || 'Chưa cập nhật vị trí';
-            const motCot = cv.noi_dung_cv?.boCuc?.cheDo === '1-cot';
 
             return (
               <div
                 key={cv.id}
                 className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#1a91f0]/50 transition-all duration-200 flex flex-col overflow-hidden group"
               >
-                {/* Preview tờ A4 thu nhỏ trực quan */}
+                {/* Preview tờ A4 thực tế (hiển thị ảnh đại diện, màu sắc, bố cục và nội dung thật) */}
                 <div
                   onClick={() => handleSuaCV(cv.id)}
-                  className="h-48 bg-slate-50/90 border-b border-slate-100 p-4 flex items-center justify-center relative cursor-pointer overflow-hidden"
+                  className="bg-slate-100/80 border-b border-slate-100 p-4 flex items-center justify-center relative cursor-pointer overflow-hidden"
                   title="Nhấn để mở chỉnh sửa bản CV này"
                 >
                   {/* Nhãn ngôn ngữ góc trái */}
-                  <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-white/95 border border-slate-200/80 text-[10px] font-bold text-slate-600 shadow-2xs">
+                  <span className="absolute top-3 left-3 z-10 px-2 py-0.5 rounded-md bg-white/95 border border-slate-200/80 text-[10px] font-bold text-slate-600 shadow-2xs">
                     {ngonNgu}
                   </span>
 
-                  {/* Tờ giấy A4 mô phỏng sát dữ liệu thực */}
-                  <div className="w-32 h-40 bg-white rounded shadow-sm border border-slate-200/90 p-2.5 flex flex-col justify-between transition-transform duration-200 group-hover:scale-[1.04]">
-                    <div>
-                      <div
-                        className="h-1.5 w-full rounded-full mb-2"
-                        style={{ backgroundColor: mauChuDao }}
-                      />
-                      <p
-                        className="text-[8px] font-extrabold uppercase truncate leading-tight"
-                        style={{ color: mauChuDao }}
-                      >
-                        {hoTen}
-                      </p>
-                      <p className="text-[6.5px] text-slate-500 truncate mb-2">
-                        {viTri}
-                      </p>
+                  {/* Huy hiệu đánh giá nếu CV đã có lượt chấm điểm */}
+                  {(cv.so_luot_danh_gia || 0) > 0 && (
+                    <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50/95 border border-amber-200 text-amber-700 text-[10.5px] font-extrabold shadow-2xs">
+                      <Star size={10} className="fill-amber-400 text-amber-400" />
+                      {(cv.diem_trung_binh || 0).toFixed(1)} ({cv.so_luot_danh_gia})
+                    </span>
+                  )}
 
-                      {motCot ? (
-                        <div className="space-y-1.5">
-                          <div className="h-1 bg-slate-200 rounded w-full" />
-                          <div className="h-1 bg-slate-100 rounded w-5/6" />
-                          <div className="h-1 bg-slate-200 rounded w-4/6 mt-1.5" />
-                          <div className="h-1 bg-slate-100 rounded w-full" />
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-12 gap-1.5">
-                          <div className="col-span-4 space-y-1">
-                            <div className="h-1 bg-slate-300 rounded w-full" />
-                            <div className="h-1 bg-slate-100 rounded w-4/5" />
-                            <div className="h-1 bg-slate-100 rounded w-full" />
-                          </div>
-                          <div className="col-span-8 space-y-1">
-                            <div className="h-1 bg-slate-300 rounded w-3/4" />
-                            <div className="h-1 bg-slate-100 rounded w-full" />
-                            <div className="h-1 bg-slate-100 rounded w-5/6" />
-                            <div className="h-1 bg-slate-100 rounded w-2/3" />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between">
-                      <span
-                        className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: mauChuDao }}
-                      />
-                      <span className="text-[6px] text-slate-400 font-medium">CVify Pro</span>
-                    </div>
+                  {/* Bản thu nhỏ thực tế của CV */}
+                  <div className="w-[215px] sm:w-[230px] transition-transform duration-200 group-hover:scale-[1.02]">
+                    <CVMiniPreview
+                      noiDung={cv.noi_dung_cv}
+                      dinhDang={cv.dinh_dang_cv}
+                      tieuDeFallback={cv.tieu_de_cv}
+                      size="md"
+                      className="shadow-md"
+                    />
                   </div>
 
                   {/* Overlay nhẹ khi hover */}
-                  <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/10 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <span className="px-3 py-1.5 rounded-lg bg-white/95 text-slate-900 text-[11px] font-bold shadow-sm inline-flex items-center gap-1.5">
-                      <Edit3 size={12} className="text-[#1a91f0]" />
+                  <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/15 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <span className="px-3.5 py-2 rounded-xl bg-white/95 text-slate-900 text-xs font-bold shadow-md inline-flex items-center gap-1.5">
+                      <Edit3 size={13} className="text-[#1a91f0]" />
                       Mở chỉnh sửa
                     </span>
                   </div>

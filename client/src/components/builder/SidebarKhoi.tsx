@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
+import axios from 'axios';
 import {
   User,
   Briefcase,
@@ -13,6 +14,10 @@ import {
   Trash2,
   GripVertical,
   EyeOff,
+  Eye,
+  Star,
+  Trophy,
+  Flame,
   LayoutList,
   LayoutTemplate,
   LayoutGrid,
@@ -47,6 +52,13 @@ import {
   type LoaiPhongCachCV,
   type NgonNguMauCV,
 } from '../kho-mau/KhoCVMau';
+import { useKhoMauAdmin } from '../../store/khoMauAdmin';
+import {
+  CVMiniPreview,
+  ModalThamQuanCV,
+  taoDuLieuXemTruocChoMau,
+  type TopCVNoiBatItem,
+} from '../common/CVMiniPreview';
 
 export interface KhoiConfig {
   id: string;
@@ -194,8 +206,24 @@ export const SidebarKhoi: React.FC = () => {
   const [mucGoiYChon, setMucGoiYChon] = useState<string>('tat-ca');
   const [khoiDangKeo, setKhoiDangKeo] = useState<string | null>(null);
   const [mucDichKeo, setMucDichKeo] = useState<string | null>(null);
-  const [locPhongCachMau, setLocPhongCachMau] = useState<LoaiPhongCachCV | 'tat-ca'>('tat-ca');
+  const [locPhongCachMau, setLocPhongCachMau] = useState<
+    LoaiPhongCachCV | 'tat-ca' | 'danh-gia-cao' | 'nhieu-nguoi-dung'
+  >('tat-ca');
   const [locNgonNguMau, setLocNgonNguMau] = useState<NgonNguMauCV | 'tat-ca'>('tat-ca');
+  const [topCVNoiBat, setTopCVNoiBat] = useState<TopCVNoiBatItem[]>([]);
+  const [cvThamQuan, setCvThamQuan] = useState<TopCVNoiBatItem | null>(null);
+  const { mauTuServer, luotDungMau, tangLuotDungMau } = useKhoMauAdmin();
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:5000/api/cv-noi-bat')
+      .then((res) => {
+        if (res.data?.thanh_cong) {
+          setTopCVNoiBat(res.data.danh_sach || []);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const {
     cv,
@@ -208,6 +236,7 @@ export const SidebarKhoi: React.FC = () => {
     diChuyenKhoiLenXuong,
     chuyenKhoiSangCot,
     chuyenCheDoBoCuc,
+    capNhatDinhDang,
     apDungMauCV,
     themKhoiTuyChinh,
     xoaKhoiTuyChinh,
@@ -319,7 +348,7 @@ export const SidebarKhoi: React.FC = () => {
   };
 
   return (
-    <aside className="w-full lg:w-[350px] xl:w-[372px] shrink-0 bg-white border-r border-slate-200/90 flex flex-col h-auto lg:h-[calc(100vh-53px)] overflow-y-auto select-none print:hidden">
+    <aside className="w-full lg:w-[372px] xl:w-[396px] shrink-0 bg-white border border-slate-200/85 lg:rounded-2xl lg:shadow-xs flex flex-col h-auto lg:sticky lg:top-[176px] lg:max-h-[calc(100vh-196px)] overflow-y-auto select-none print:hidden">
       {/* ========================================================================= */}
       {/* TABS CHUYỂN ĐỔI: THÀNH PHẦN | THIẾT KẾ | ĐỔI MẪU | BỐ CỤC | GỢI Ý         */}
       {/* ========================================================================= */}
@@ -1019,27 +1048,63 @@ export const SidebarKhoi: React.FC = () => {
               </span>
             </div>
 
-            {/* Bộ lọc 3 loại phong cách (đồng bộ Kho Mẫu bên ngoài) */}
-            <div className="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
-              {[
-                { id: 'tat-ca' as const, nhan: 'Tất cả' },
-                { id: 'don-gian' as const, nhan: 'Đơn giản' },
-                { id: 'an-tuong' as const, nhan: 'Ấn tượng' },
-                { id: 'chuyen-nghiep' as const, nhan: 'Ch.nghiệp' },
-              ].map((opt) => (
+            {/* Bộ lọc phong cách + Đánh giá cao (đồng bộ Kho Mẫu bên ngoài) */}
+            <div className="space-y-1.5">
+              <div className="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+                {[
+                  { id: 'tat-ca' as const, nhan: 'Tất cả' },
+                  { id: 'don-gian' as const, nhan: 'Đơn giản' },
+                  { id: 'an-tuong' as const, nhan: 'Ấn tượng' },
+                  { id: 'chuyen-nghiep' as const, nhan: 'Ch.nghiệp' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setLocPhongCachMau(opt.id)}
+                    className={`py-1.5 px-1 text-[10.5px] font-semibold rounded-lg transition cursor-pointer truncate ${
+                      locPhongCachMau === opt.id
+                        ? 'bg-white text-[#1a91f0] shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.nhan}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  key={opt.id}
                   type="button"
-                  onClick={() => setLocPhongCachMau(opt.id)}
-                  className={`py-1.5 px-1 text-[10.5px] font-semibold rounded-lg transition cursor-pointer truncate ${
-                    locPhongCachMau === opt.id
-                      ? 'bg-white text-[#1a91f0] shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                  onClick={() =>
+                    setLocPhongCachMau(locPhongCachMau === 'danh-gia-cao' ? 'tat-ca' : 'danh-gia-cao')
+                  }
+                  className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-[10.5px] font-bold border transition cursor-pointer ${
+                    locPhongCachMau === 'danh-gia-cao'
+                      ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
+                      : 'bg-amber-50/70 hover:bg-amber-100/80 text-amber-800 border-amber-200/80'
                   }`}
                 >
-                  {opt.nhan}
+                  <Trophy size={11} />
+                  <span>Đánh giá cao ({topCVNoiBat.length})</span>
                 </button>
-              ))}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLocPhongCachMau(
+                      locPhongCachMau === 'nhieu-nguoi-dung' ? 'tat-ca' : 'nhieu-nguoi-dung'
+                    )
+                  }
+                  className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-[10.5px] font-bold border transition cursor-pointer ${
+                    locPhongCachMau === 'nhieu-nguoi-dung'
+                      ? 'bg-orange-500 text-white border-orange-500 shadow-2xs'
+                      : 'bg-orange-50/70 hover:bg-orange-100/80 text-orange-700 border-orange-200/80'
+                  }`}
+                >
+                  <Flame size={11} />
+                  <span>Dùng nhiều nhất</span>
+                </button>
+              </div>
             </div>
 
             {/* Bộ lọc ngôn ngữ CV */}
@@ -1061,14 +1126,102 @@ export const SidebarKhoi: React.FC = () => {
               </select>
             </div>
 
-            {(() => {
-              const mauDaLoc = DANH_SACH_MAU_CV.filter((m) => {
-                const khopLoai =
-                  locPhongCachMau === 'tat-ca' || m.loaiPhongCach === locPhongCachMau;
-                const khopNN =
-                  locNgonNguMau === 'tat-ca' || m.ngonNgu === locNgonNguMau;
-                return khopLoai && khopNN;
-              });
+            {locPhongCachMau === 'danh-gia-cao' ? (
+              topCVNoiBat.length === 0 ? (
+                <div className="p-5 text-center bg-slate-50 border border-dashed border-slate-200 rounded-xl space-y-1.5">
+                  <Trophy size={20} className="mx-auto text-amber-400" />
+                  <p className="text-xs font-semibold text-slate-600">
+                    Chưa có CV đánh giá cao nào được trưng bày
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5">
+                  {topCVNoiBat.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      className="rounded-xl border border-slate-200/90 hover:border-amber-400 bg-white p-2 flex flex-col justify-between gap-2 transition group"
+                    >
+                      <div className="relative">
+                        <span className="absolute top-1 left-1 z-10 px-1.5 py-0.5 rounded bg-slate-900/90 text-white text-[9px] font-black">
+                          #{idx + 1}
+                        </span>
+                        <span className="absolute top-1 right-1 z-10 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-50/95 border border-amber-200 text-amber-700 text-[9px] font-extrabold">
+                          <Star size={8} className="fill-amber-400 text-amber-400" />
+                          {item.diem_trung_binh > 0 ? item.diem_trung_binh.toFixed(1) : '5.0'}
+                        </span>
+                        <div
+                          onClick={() => setCvThamQuan(item)}
+                          className="cursor-pointer"
+                          title="Nhấn để tham quan CV này"
+                        >
+                          <CVMiniPreview
+                            noiDung={item.noi_dung_cv}
+                            dinhDang={item.dinh_dang_cv}
+                            tieuDeFallback={item.tieu_de_cv}
+                            size="sm"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="text-[11px] font-bold text-slate-900 truncate">
+                          {item.tieu_de_cv}
+                        </p>
+                        <div className="flex items-center gap-1 mt-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setCvThamQuan(item)}
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition"
+                            title="Tham quan CV"
+                          >
+                            <Eye size={11} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const cheDo = item.noi_dung_cv?.boCuc?.cheDo;
+                              if (
+                                cheDo === '1-cot' ||
+                                cheDo === '2-cot' ||
+                                cheDo === '2-cot-deu' ||
+                                cheDo === '3-cot'
+                              ) {
+                                chuyenCheDoBoCuc(cheDo);
+                              }
+                              if (item.dinh_dang_cv) {
+                                capNhatDinhDang({
+                                  mauChuDao: item.dinh_dang_cv.mauChuDao || '#1a91f0',
+                                  fontChu: item.dinh_dang_cv.fontChu || 'Inter',
+                                  coChu: item.dinh_dang_cv.coChu || '14px',
+                                });
+                              }
+                            }}
+                            className="flex-1 py-1 px-2 rounded-lg bg-[#1a91f0] hover:bg-[#016fd0] text-white text-[10px] font-bold cursor-pointer transition"
+                          >
+                            Dùng bố cục
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : (() => {
+              const mauDaLoc = [...mauTuServer, ...DANH_SACH_MAU_CV]
+                .filter((m) => {
+                  const khopLoai =
+                    locPhongCachMau === 'tat-ca' ||
+                    locPhongCachMau === 'nhieu-nguoi-dung' ||
+                    m.loaiPhongCach === locPhongCachMau;
+                  const khopNN =
+                    locNgonNguMau === 'tat-ca' || m.ngonNgu === locNgonNguMau;
+                  return khopLoai && khopNN;
+                })
+                .sort((a, b) =>
+                  locPhongCachMau === 'nhieu-nguoi-dung'
+                    ? (luotDungMau[b.id] || 0) - (luotDungMau[a.id] || 0)
+                    : 0
+                );
 
               if (mauDaLoc.length === 0) {
                 return (
@@ -1092,12 +1245,14 @@ export const SidebarKhoi: React.FC = () => {
 
               return (
                 <div className="grid grid-cols-2 gap-2.5">
-                  {mauDaLoc.map((mau) => {
+                  {mauDaLoc.map((mau, idx) => {
                     const dangDung =
                       mauCVHienTai === mau.mauHeThongId &&
                       (dinhDang.ngonNgu || 'vi') === mau.ngonNgu;
                     const infoNN = NHAN_NGON_NGU[mau.ngonNgu];
                     const infoLoai = NHAN_PHONG_CACH[mau.loaiPhongCach];
+                    const previewData = taoDuLieuXemTruocChoMau(mau);
+                    const soLuot = luotDungMau[mau.id] || 0;
 
                     return (
                       <button
@@ -1105,6 +1260,7 @@ export const SidebarKhoi: React.FC = () => {
                         type="button"
                         disabled={dangDichCV}
                         onClick={() => {
+                          tangLuotDungMau(mau.id);
                           apDungMauCV(mau.mauHeThongId, true);
                           if ((dinhDang.ngonNgu || 'vi') !== mau.ngonNgu) {
                             doiNgonNguCV(mau.ngonNgu);
@@ -1116,89 +1272,30 @@ export const SidebarKhoi: React.FC = () => {
                             : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-2xs'
                         }`}
                       >
-                        {/* Thumbnail (hỗ trợ ảnh thật khi Admin upload hoặc wireframe mặc định) */}
-                        <div className="w-full h-28 rounded-lg bg-slate-50 border border-slate-200/80 p-2 flex flex-col justify-between relative overflow-hidden">
+                        {/* Thumbnail giao diện CV thực tế */}
+                        <div className="w-full rounded-lg bg-slate-100/70 p-1 relative overflow-hidden">
                           {mau.hinhAnhPreview ? (
                             <img
                               src={mau.hinhAnhPreview}
                               alt={mau.ten}
-                              className="w-full h-full object-cover rounded"
+                              className="w-full aspect-[210/297] object-cover rounded"
                             />
                           ) : (
-                            <div className="pt-3">
-                              <div className="flex items-center gap-1.5 mb-2">
-                                <div
-                                  className="w-4 h-4 rounded-full shrink-0"
-                                  style={{
-                                    backgroundColor: `${mau.mauChuDao}25`,
-                                    border: `1.5px solid ${mau.mauChuDao}`,
-                                  }}
-                                />
-                                <div className="flex-1 space-y-1">
-                                  <div
-                                    className="h-1.5 rounded-full w-3/4"
-                                    style={{ backgroundColor: mau.mauChuDao }}
-                                  />
-                                  <div className="h-1 rounded-full bg-slate-300 w-1/2" />
-                                </div>
-                              </div>
-
-                              {mau.kieuCot === '1-cot' ? (
-                                <div className="space-y-1.5">
-                                  <div className="h-1 bg-slate-200 rounded w-full" />
-                                  <div className="h-1 bg-slate-200 rounded w-5/6" />
-                                  <div className="h-1 bg-slate-200 rounded w-4/5" />
-                                </div>
-                              ) : mau.kieuCot === '3-cot' ? (
-                                <div className="grid grid-cols-3 gap-1">
-                                  <div className="space-y-1">
-                                    <div className="h-1 rounded bg-slate-300 w-full" />
-                                    <div className="h-1 rounded bg-slate-200 w-4/5" />
-                                  </div>
-                                  <div className="space-y-1">
-                                    <div className="h-1 rounded bg-slate-300 w-full" />
-                                    <div className="h-1 rounded bg-slate-200 w-full" />
-                                  </div>
-                                  <div className="space-y-1">
-                                    <div className="h-1 rounded bg-slate-300 w-full" />
-                                    <div className="h-1 rounded bg-slate-200 w-4/5" />
-                                  </div>
-                                </div>
-                              ) : (
-                                <div
-                                  className={`grid gap-1.5 ${
-                                    mau.kieuCot === '2-cot-deu' ? 'grid-cols-2' : 'grid-cols-12'
-                                  }`}
-                                >
-                                  <div
-                                    className={`space-y-1 ${
-                                      mau.kieuCot === '2-cot-deu' ? '' : 'col-span-4'
-                                    }`}
-                                  >
-                                    <div className="h-1 rounded bg-slate-300 w-full" />
-                                    <div className="h-1 rounded bg-slate-200 w-3/4" />
-                                  </div>
-                                  <div
-                                    className={`space-y-1 ${
-                                      mau.kieuCot === '2-cot-deu' ? '' : 'col-span-8'
-                                    }`}
-                                  >
-                                    <div className="h-1 rounded bg-slate-300 w-4/5" />
-                                    <div className="h-1 rounded bg-slate-200 w-full" />
-                                    <div className="h-1 rounded bg-slate-200 w-3/4" />
-                                  </div>
-                                </div>
-                              )}
-                            </div>
+                            <CVMiniPreview
+                              noiDung={previewData.noiDung}
+                              dinhDang={previewData.dinhDang}
+                              tieuDeFallback={mau.ten}
+                              size="sm"
+                            />
                           )}
 
-                          {/* Nhãn ngôn ngữ nhỏ góc trên trái */}
-                          <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-white/95 border border-slate-200/80 text-[9px] font-bold text-[#1a91f0] leading-none">
-                            {infoNN.ma}
+                          {/* Nhãn ngôn ngữ hoặc Top # */}
+                          <span className="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded bg-white/95 border border-slate-200/80 text-[9px] font-bold text-[#1a91f0] leading-none">
+                            {locPhongCachMau === 'nhieu-nguoi-dung' ? `#${idx + 1}` : infoNN.ma}
                           </span>
 
                           {dangDung && (
-                            <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xs">
+                            <span className="absolute top-1.5 right-1.5 z-10 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xs">
                               <Check size={9} strokeWidth={3} />
                             </span>
                           )}
@@ -1207,7 +1304,9 @@ export const SidebarKhoi: React.FC = () => {
                         <div className="px-0.5">
                           <p className="text-[11px] font-bold text-slate-800 truncate">{mau.ten}</p>
                           <p className="text-[10px] text-slate-400 truncate mt-0.5">
-                            {infoLoai.ten} • {mau.soCot}
+                            {locPhongCachMau === 'nhieu-nguoi-dung'
+                              ? `${soLuot} lượt dùng • ${mau.soCot}`
+                              : `${infoLoai.ten} • ${mau.soCot}`}
                           </p>
                         </div>
                       </button>
@@ -1563,6 +1662,25 @@ export const SidebarKhoi: React.FC = () => {
       <ModalChecklistLoiCV
         isOpen={moModalChecklist}
         onClose={() => setMoModalChecklist(false)}
+      />
+
+      {/* Modal Tham Quan CV Đánh Giá Cao */}
+      <ModalThamQuanCV
+        cvItem={cvThamQuan}
+        onClose={() => setCvThamQuan(null)}
+        onApDungBoCuc={(item) => {
+          const cheDo = item.noi_dung_cv?.boCuc?.cheDo;
+          if (cheDo === '1-cot' || cheDo === '2-cot' || cheDo === '2-cot-deu' || cheDo === '3-cot') {
+            chuyenCheDoBoCuc(cheDo);
+          }
+          if (item.dinh_dang_cv) {
+            capNhatDinhDang({
+              mauChuDao: item.dinh_dang_cv.mauChuDao || '#1a91f0',
+              fontChu: item.dinh_dang_cv.fontChu || 'Inter',
+              coChu: item.dinh_dang_cv.coChu || '14px',
+            });
+          }
+        }}
       />
     </aside>
   );

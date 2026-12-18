@@ -420,8 +420,10 @@ export const dangNhap = async (req, res) => {
       });
     }
 
+    danhDauDangHoatDong(nguoiDung.id);
+
     const token = jwt.sign(
-      { id: nguoiDung.id, email: nguoiDung.email },
+      { id: nguoiDung.id, email: nguoiDung.email, vai_tro: nguoiDung.vai_tro },
       process.env.JWT_SECRET || 'cv_builder_jwt_secret_key_2026',
       { expiresIn: '7d' }
     );
@@ -446,5 +448,31 @@ export const dangNhap = async (req, res) => {
       thanh_cong: false,
       thong_bao: 'Lỗi máy chủ khi đăng nhập!',
     });
+  }
+};
+
+import {
+  danhDauDangHoatDong,
+  xoaTrangThaiHoatDong,
+} from '../utils/onlineTracker.js';
+
+// ======================================================================
+// 6. CẬP NHẬT TRẠNG THÁI HOẠT ĐỘNG (HEARTBEAT ONLINE / OFFLINE)
+// ======================================================================
+export const capNhatHoatDong = async (req, res) => {
+  try {
+    danhDauDangHoatDong(req.nguoiDung.id);
+    return res.json({ thanh_cong: true });
+  } catch {
+    return res.json({ thanh_cong: false });
+  }
+};
+
+export const danhDauNgoaiTuyen = async (req, res) => {
+  try {
+    xoaTrangThaiHoatDong(req.nguoiDung.id);
+    return res.json({ thanh_cong: true });
+  } catch {
+    return res.json({ thanh_cong: false });
   }
 };

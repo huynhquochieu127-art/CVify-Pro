@@ -1,14 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { Share2 } from 'lucide-react';
 import { TrangChu } from './components/home';
 import { QuanLyCV, HoSoCaNhan } from './components/dashboard';
 import { KhoCVMau, TrangTaoCV, type LoaiPhongCachCV } from './components/kho-mau';
+import { TrangQuanTriAdmin } from './components/admin/TrangQuanTriAdmin';
 import { ThanhCongCu, TrinhThietKeCV } from './components/builder';
 import { ModalDanhGiaCV } from './components/builder/ModalDanhGiaCV';
 import { HopThoaiXacThuc, type NguoiDungAuth } from './components/auth';
 import {
-  ThanhTaskbar,
   ThanhDauTrang,
   NhacNhoCVChuaLuu,
   type ManHinhType,
@@ -16,6 +16,7 @@ import {
 } from './components/layout';
 import { useKhoLuuTruCV } from './store';
 import { useKhoThongBao, type ThongBaoItem } from './store/khoThongBao';
+import { useKhoMauAdmin } from './store/khoMauAdmin';
 
 function App() {
   // 1. Quản lý trạng thái người dùng
@@ -53,6 +54,7 @@ function App() {
       'kho-mau',
       'ho-so-goc',
       'trinh-thiet-ke',
+      'quan-tri-admin',
     ];
     if (daLuuManHinh && hopLe.includes(daLuuManHinh)) {
       const coToken = Boolean(sessionStorage.getItem('token'));
@@ -64,9 +66,56 @@ function App() {
     return 'trang-chu';
   });
 
-  // Lưu màn hình hiện tại vào sessionStorage mỗi khi chuyển trang
+  // Đồng bộ mẫu CV từ Admin và thông báo hệ thống khi khởi động / đăng nhập
+  useEffect(() => {
+    useKhoMauAdmin.getState().taiMauCVTuServer();
+  }, []);
+
+  useEffect(() => {
+    if (!nguoiDung) return;
+    useKhoThongBao.getState().dongBoThongBaoTuServer();
+
+    const guiHeartbeat = () => {
+      const token = sessionStorage.getItem('token');
+      if (!token) return;
+      axios
+        .post('http://localhost:5000/api/auth/heartbeat', {}, { headers: { Authorization: `Bearer ${token}` } })
+        .catch(() => {});
+    };
+
+    guiHeartbeat();
+    const timer = setInterval(guiHeartbeat, 30000);
+    return () => clearInterval(timer);
+  }, [nguoiDung]);
+
+  // Đồng bộ lịch sử chuyển trang với nút Back / Forward của trình duyệt Chrome
+  const dangXuLyPopstateRef = useRef(false);
+  const manHinhTruocRef = useRef<ManHinhType>(manHinh);
+
+  useEffect(() => {
+    window.history.replaceState({ manHinh }, '', window.location.href);
+    const handlePopState = (e: PopStateEvent) => {
+      const target = e.state?.manHinh as ManHinhType | undefined;
+      if (target) {
+        dangXuLyPopstateRef.current = true;
+        setManHinh(target);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Lưu màn hình hiện tại vào sessionStorage & đẩy vào Browser History mỗi khi chuyển trang
   useEffect(() => {
     sessionStorage.setItem('cvify_man_hinh_hien_tai', manHinh);
+    if (dangXuLyPopstateRef.current) {
+      dangXuLyPopstateRef.current = false;
+    } else if (manHinhTruocRef.current !== manHinh) {
+      window.history.pushState({ manHinh }, '', `#${manHinh}`);
+    }
+    manHinhTruocRef.current = manHinh;
+
     // Khi thoát khỏi trình thiết kế sang trang khác, nếu đang có CV chưa lưu thì bật lại popup nhắc
     if (manHinh !== 'trinh-thiet-ke') {
       useKhoThongBao.getState().hienLaiPopupNeuCo();
@@ -151,29 +200,42 @@ function App() {
     };
     setNguoiDung(userMoi);
     setMoXacThuc(false);
-    useKhoThongBao.getState().hienLaiPopupNeuCo();
-    setManHinh('quan-ly-cv');
+    if (userMoi.vai_tro === 'admin') {
+      setManHinh('quan-tri-admin');
+    } else {
+      useKhoThongBao.getState().hienLaiPopupNeuCo();
+      setManHinh('trang-chu');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Xử lý khi ĐĂNG XUẤT
   const handleDangXuat = () => {
+    const token = sessionStorage.getItem('token');
+    if (token) {
+      axios
+        .post('http://localhost:5000/api/auth/offline', {}, { headers: { Authorization: `Bearer ${token}` } })
+        .catch(() => {});
+    }
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('nguoiDung');
     localStorage.removeItem('token');
     localStorage.removeItem('nguoiDung');
+    useKhoThongBao.getState().datLaiKhiDangXuat();
     setNguoiDung(null);
     setManHinh('trang-chu');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Bộ lọc loại mẫu mặc định khi chuyển từ màn hình Tạo CV sang Kho Mẫu
+  // Bộ lọc loại mẫu & vị trí mặc định khi chuyển từ Header Dropdown / Tạo CV sang Kho Mẫu
   const [loaiMauMacDinh, setLoaiMauMacDinh] = useState<LoaiPhongCachCV | 'tat-ca'>('tat-ca');
+  const [viTriMauMacDinh, setViTriMauMacDinh] = useState<string>('tat-ca');
 
   // Chuyển màn hình và cuộn lên đầu trang
   const chuyenManHinh = (manHinhMoi: ManHinhType) => {
     if (manHinhMoi === 'kho-mau') {
       setLoaiMauMacDinh('tat-ca');
+      setViTriMauMacDinh('tat-ca');
     }
     setManHinh(manHinhMoi);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -243,43 +305,49 @@ function App() {
   };
 
   const daDangNhap = Boolean(nguoiDung);
+  const dangOTrangAdmin = manHinh === 'quan-tri-admin' && nguoiDung?.vai_tro === 'admin';
+
+  // Nếu đang ở Cổng Quản Trị Admin: hiển thị không gian Admin Console tách biệt hoàn toàn
+  if (dangOTrangAdmin) {
+    return (
+      <TrangQuanTriAdmin
+        nguoiDung={nguoiDung}
+        onXemGiaoDienNguoiDung={() => chuyenManHinh('trang-chu')}
+        onDangXuat={handleDangXuat}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f4f2ee] font-sans flex flex-col text-slate-800">
       {/* ========================================================= */}
-      {/* 1. THANH TASKBAR ĐỨNG BÊN TRÁI (CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP) */}
-      {/* ========================================================= */}
-      {daDangNhap && (
-        <div className="print:hidden">
-          <ThanhTaskbar
-            manHinhHienTai={manHinh}
-            onChuyenManHinh={chuyenManHinh}
-            onTaoCVMoi={handleTaoCVMoi}
-            nguoiDung={nguoiDung}
-            onDangXuat={handleDangXuat}
-          />
-        </div>
-      )}
-
-      {/* ========================================================= */}
-      {/* 2. THANH HEADER NGANG TRÊN CÙNG                           */}
+      {/* 1. THANH HEADER NGANG CÓ DROPDOWN TRÊN CÙNG               */}
       {/* ========================================================= */}
       <div className="print:hidden">
         <ThanhDauTrang
           nguoiDung={nguoiDung}
+          manHinhHienTai={manHinh}
+          onChuyenManHinh={chuyenManHinh}
+          onTaoCVMoi={handleTaoCVMoi}
+          onTaoCVTuViet={handleTaoCVTuViet}
+          onChonKhoMauFilter={(loai, viTri) => {
+            setLoaiMauMacDinh(loai || 'tat-ca');
+            setViTriMauMacDinh(viTri || 'tat-ca');
+            setManHinh('kho-mau');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           onMoDangNhap={handleMoDangNhap}
           onMoDangKy={handleMoDangKy}
           onDangXuat={handleDangXuat}
           onVeTrangChu={() => chuyenManHinh('trang-chu')}
           onChonHanhDongThongBao={handleChonHanhDongThongBao}
-          coTaskbar={daDangNhap}
         />
       </div>
 
       {/* ========================================================= */}
-      {/* 3. VÙNG NỘI DUNG CHÍNH                                     */}
+      {/* 2. VÙNG NỘI DUNG CHÍNH (FULL 100% CHIỀU NGANG)            */}
       {/* ========================================================= */}
-      <div className={`flex-1 flex flex-col pt-[53px] transition-all ${daDangNhap ? 'pl-18 print:pl-0' : ''} print:p-0 print:m-0`}>
+      <div className="flex-1 flex flex-col pt-16 transition-all print:p-0 print:m-0">
         {/* BANNER KHI NGƯỜI KHÁC BẤM VÀO LINK CHIA SẺ CV (?shareId=...) */}
         {thongTinShareCV && manHinh === 'trinh-thiet-ke' && (
           <div className="bg-gradient-to-r from-blue-900 to-[#1a91f0] text-white px-4 py-2 flex items-center justify-center gap-2 shadow-sm print:hidden">
@@ -344,6 +412,7 @@ function App() {
         {manHinh === 'kho-mau' && (
           <KhoCVMau
             loaiMacDinh={loaiMauMacDinh}
+            viTriMacDinh={viTriMauMacDinh}
             onTaoCVTuViet={handleTaoCVTuViet}
             onChuyenTrinhThietKe={(mauId) => {
               if (mauId) {
@@ -363,6 +432,11 @@ function App() {
           />
         )}
 
+        {/* Màn hình Quản Trị Admin (Role Admin) */}
+        {manHinh === 'quan-tri-admin' && nguoiDung?.vai_tro === 'admin' && (
+          <TrangQuanTriAdmin />
+        )}
+
         {/* Màn hình 5: Trình Thiết Kế CV */}
         {manHinh === 'trinh-thiet-ke' && (
           <div className="flex-1 flex flex-col min-h-screen">
@@ -378,8 +452,8 @@ function App() {
         )}
       </div>
 
-      {/* Popup nhắc bản nháp CV chưa lưu (chỉ hiện khi ở ngoài Trình thiết kế) */}
-      {manHinh !== 'trinh-thiet-ke' && (
+      {/* Popup nhắc bản nháp CV chưa lưu (chỉ hiện khi ĐÃ ĐĂNG NHẬP và ở ngoài Trình thiết kế) */}
+      {daDangNhap && manHinh !== 'trinh-thiet-ke' && (
         <NhacNhoCVChuaLuu onTiepTucChinhSua={handleTiepTucCVChuaLuu} />
       )}
 

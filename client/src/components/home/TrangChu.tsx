@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, type ReactNode } from "react";
-import { Search, X, Globe, Briefcase, RotateCcw } from "lucide-react";
+import { Search, X, Globe, Briefcase, RotateCcw, Flame, Users } from "lucide-react";
 import { BangTinCongDong } from "./BangTinCongDong";
+import { TopCVNoiBatSection } from "./TopCVNoiBatSection";
 import {
   DANH_SACH_MAU_CV,
   VI_TRI_NOI_BAT,
@@ -12,6 +13,7 @@ import {
   type MauCVItem,
 } from "../kho-mau/KhoCVMau";
 import { useKhoLuuTruCV } from "../../store/khoLuuTruCV";
+import { useKhoMauAdmin } from "../../store/khoMauAdmin";
 
 export interface TrangChuProps {
   onChuyenTrinhThietKe: () => void;
@@ -369,21 +371,33 @@ function Templates({
 }: {
   onSelectTemplate: (mau: MauCVItem) => void;
 }) {
-  const [phongCach, setPhongCach] = useState<LoaiPhongCachCV | "tat-ca">("tat-ca");
+  const { mauTuServer, luotDungMau, tangLuotDungMau } = useKhoMauAdmin();
+  const [phongCach, setPhongCach] = useState<
+    LoaiPhongCachCV | "tat-ca" | "quan-tam-nhieu"
+  >("tat-ca");
   const [viTri, setViTri] = useState<string>("tat-ca");
   const [ngonNgu, setNgonNgu] = useState<NgonNguMauCV | "tat-ca">("tat-ca");
   const [tuKhoa, setTuKhoa] = useState("");
 
-  const filtered = useMemo(
-    () =>
-      locDanhSachMauCV(DANH_SACH_MAU_CV, {
-        phongCach,
-        viTri,
-        ngonNgu,
-        tuKhoa,
-      }),
-    [phongCach, viTri, ngonNgu, tuKhoa]
-  );
+  const filtered = useMemo(() => {
+    const kq = locDanhSachMauCV([...mauTuServer, ...DANH_SACH_MAU_CV], {
+      phongCach: phongCach === "quan-tam-nhieu" ? "tat-ca" : phongCach,
+      viTri,
+      ngonNgu,
+      tuKhoa,
+    });
+    if (phongCach === "quan-tam-nhieu") {
+      return [...kq].sort(
+        (a, b) => (luotDungMau[b.id] || 0) - (luotDungMau[a.id] || 0)
+      );
+    }
+    return kq;
+  }, [mauTuServer, luotDungMau, phongCach, viTri, ngonNgu, tuKhoa]);
+
+  const maxLuotDung = useMemo(() => {
+    const vals = Object.values(luotDungMau);
+    return vals.length > 0 ? Math.max(...vals) : 0;
+  }, [luotDungMau]);
 
   return (
     <section
@@ -408,6 +422,7 @@ function Templates({
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc theo dạng mẫu CV">
             {[
               { id: "tat-ca" as const, nhan: "Tất cả mẫu" },
+              { id: "quan-tam-nhieu" as const, nhan: "Quan tâm nhiều nhất" },
               { id: "don-gian" as const, nhan: "Đơn giản" },
               { id: "an-tuong" as const, nhan: "Ấn tượng" },
               { id: "chuyen-nghiep" as const, nhan: "Chuyên nghiệp" },
@@ -570,10 +585,24 @@ function Templates({
                     <p className="truncate">
                       {template.viTriUngTuyen} · {template.soCot}
                     </p>
+                    <div className="flex items-center gap-2 mt-1 text-[11px] font-semibold text-slate-500">
+                      <span className="inline-flex items-center gap-1">
+                        <Users size={11} className="text-[#1a91f0]" />
+                        {luotDungMau[template.id] || 0} lượt chọn
+                      </span>
+                      {maxLuotDung > 0 && (luotDungMau[template.id] || 0) === maxLuotDung && (
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded-full">
+                          <Flame size={10} /> Top chọn
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <Button
                     variant="small"
-                    onClick={() => onSelectTemplate(template)}
+                    onClick={() => {
+                      tangLuotDungMau(template.id);
+                      onSelectTemplate(template);
+                    }}
                   >
                     Dùng Mẫu Này <Icon name="arrow" size={14} />
                   </Button>
@@ -1242,8 +1271,11 @@ export const TrangChu = ({
         {/* 3. Showcase */}
         <Showcase />
 
-        {/* 4. Kho mẫu CV tuyển chọn */}
+        {/* 4. Kho mẫu CV tuyển chọn (có sẵn bộ lọc Quan tâm nhiều nhất) */}
         <Templates onSelectTemplate={handleChonMauTuTrangChu} />
+
+        {/* 4b. Top CV được đánh giá cao nhất để mọi người tham quan */}
+        <TopCVNoiBatSection onChuyenTrinhThietKe={onChuyenTrinhThietKe} />
 
         {/* 5. Tính năng Bento Grid */}
         <Features />
@@ -1280,6 +1312,16 @@ export const TrangChu = ({
             avatarNguoiDung={avatarNguoiDung}
             daDangNhap={daDangNhap}
             onYeuCauDangNhap={onMoDangNhap}
+            onApDungMauCV={(mauId) => {
+              if (onChonMauTrucTiep) {
+                const timThay = DANH_SACH_MAU_CV.find((m) => m.mauHeThongId === mauId) || DANH_SACH_MAU_CV[0];
+                if (timThay) {
+                  onChonMauTrucTiep({ ...timThay, mauHeThongId: mauId });
+                  return;
+                }
+              }
+              onChuyenTrinhThietKe();
+            }}
           />
         </section>
 
