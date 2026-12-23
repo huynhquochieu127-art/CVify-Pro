@@ -13,7 +13,8 @@ import { Layers, GripVertical } from 'lucide-react';
 import { SidebarKhoi, DANH_SACH_KHOI } from './SidebarKhoi';
 import { ToGiayA4 } from './ToGiayA4';
 import { useKhoLuuTruCV, KHOI_COT_TRAI_MAC_DINH } from '../../store/khoLuuTruCV';
-import type { CotTuChinh } from '../../types/cv';
+import { DANH_MUC_WIDGET_MO_RONG } from '../sections/KhoiWidgetMoRong';
+import type { CotTuChinh, LoaiWidgetTuyChinh } from '../../types/cv';
 
 export const TrinhThietKeCV: React.FC = () => {
   const {
@@ -23,6 +24,7 @@ export const TrinhThietKeCV: React.FC = () => {
     sapXepKhoiCot,
     chuyenKhoiSangCot,
     chuyenKhoiSangTrang,
+    themKhoiTuyChinh,
   } = useKhoLuuTruCV();
 
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -93,7 +95,42 @@ export const TrinhThietKeCV: React.FC = () => {
     const cleanOverId = overIdStr.replace('-p2', '');
 
     // =========================================================================
-    // TRƯỜNG HỢP 1: Kéo một khối từ Sidebar thả sang tờ A4
+    // TRƯỜNG HỢP 1A: Kéo một Tiện ích Mở rộng từ Sidebar thả trực tiếp vào tờ A4
+    // =========================================================================
+    if (activeIdStr.startsWith('sidebar-widget-')) {
+      const loaiWidget = activeIdStr.replace('sidebar-widget-', '') as LoaiWidgetTuyChinh;
+      const cauHinh = DANH_MUC_WIDGET_MO_RONG.find((w) => w.loai === loaiWidget);
+      const idMoi = themKhoiTuyChinh(
+        cauHinh?.tieuDeMacDinh || 'Mục Mở Rộng',
+        '',
+        loaiWidget
+      );
+      chuyenKhoiSangTrang(idMoi, laOverTrang2 ? 2 : 1);
+
+      if (laCheDoNhieuCot) {
+        const cotDich = danhSachCot.find(
+          (c) => c.id === cleanOverId || c.khoiIds.includes(cleanOverId)
+        );
+        if (cotDich) {
+          const targetIndex = cotDich.khoiIds.includes(cleanOverId)
+            ? cotDich.khoiIds.indexOf(cleanOverId)
+            : cotDich.khoiIds.length;
+          chuyenKhoiSangCot(idMoi, cotDich.id, targetIndex);
+        }
+      } else if (
+        cleanOverId !== 'a4-canvas' &&
+        danhSachKhoiHienThi.includes(cleanOverId)
+      ) {
+        const overIndex = danhSachKhoiHienThi.indexOf(cleanOverId);
+        const newOrder = [...danhSachKhoiHienThi];
+        newOrder.splice(overIndex, 0, idMoi);
+        sapXepKhoi(newOrder);
+      }
+      return;
+    }
+
+    // =========================================================================
+    // TRƯỜNG HỢP 1B: Kéo một khối chuẩn từ Sidebar thả sang tờ A4
     // =========================================================================
     if (activeIdStr.startsWith('sidebar-khoi-')) {
       const khoiId = activeIdStr.replace('sidebar-khoi-', '');
@@ -186,16 +223,31 @@ export const TrinhThietKeCV: React.FC = () => {
   // Lấy thông tin khối đang kéo để hiển thị trên DragOverlay
   const getActiveKhoiInfo = () => {
     if (!activeId) return null;
+    if (activeId.startsWith('sidebar-widget-')) {
+      const loai = activeId.replace('sidebar-widget-', '');
+      const meta = DANH_MUC_WIDGET_MO_RONG.find((w) => w.loai === loai);
+      if (meta) {
+        return {
+          id: activeId,
+          ten: meta.ten,
+          moTa: meta.moTaNgan,
+          icon: meta.icon,
+        };
+      }
+    }
     const cleanId = activeId.replace('sidebar-khoi-', '');
     const standard = DANH_SACH_KHOI.find((k) => k.id === cleanId);
     if (standard) return standard;
     const custom = cv.khoiTuyChinh?.find((k) => k.id === cleanId);
     if (custom) {
+      const meta = DANH_MUC_WIDGET_MO_RONG.find(
+        (w) => w.loai === (custom.loaiWidget || 'van-ban')
+      );
       return {
         id: custom.id,
-        ten: custom.tieuDe || 'Mục Tùy Chỉnh',
-        moTa: 'Mục tùy chỉnh của người dùng',
-        icon: Layers,
+        ten: custom.tieuDe || meta?.ten || 'Mục Tùy Chỉnh',
+        moTa: meta?.moTaNgan || 'Mục tùy chỉnh của người dùng',
+        icon: meta?.icon || Layers,
       };
     }
     return null;
@@ -210,7 +262,7 @@ export const TrinhThietKeCV: React.FC = () => {
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex-1 bg-[#f4f6fa] min-h-[calc(100vh-64px)] print:bg-white print:min-h-0 print:h-auto print:block">
+      <div className="flex-1 bg-[#F3F1EC] min-h-[calc(100vh-64px)] print:bg-white print:min-h-0 print:h-auto print:block">
         <div className="max-w-[1400px] mx-auto w-full px-5 sm:px-9 py-5 flex flex-col lg:flex-row items-start gap-6 xl:gap-8 print:max-w-none print:p-0 print:m-0 print:block">
           {/* =================================================================== */}
           {/* CỘT TRÁI: SIDEBAR DANH SÁCH KHỐI & QUẢN LÝ CẤU TRÚC                 */}

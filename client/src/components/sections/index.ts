@@ -7,3 +7,4 @@ export { KhoiKyNang } from './KhoiKyNang';
 export { KhoiDuAn } from './KhoiDuAn';
 export { KhoiChungChi } from './KhoiChungChi';
 export { KhoiTuyChinh } from './KhoiTuyChinh';
+export { KhoiWidgetMoRong, DANH_MUC_WIDGET_MO_RONG } from './KhoiWidgetMoRong';

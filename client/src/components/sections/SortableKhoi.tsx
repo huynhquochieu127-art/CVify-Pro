@@ -130,9 +130,23 @@ export const SortableKhoi: React.FC<SortableKhoiProps> = ({
         }`}
       >
       {/* ========================================================================= */}
-      {/* FLOATING ACTION BAR: ĐỊNH DẠNG TIÊU ĐỀ, ĐỔI CỘT & DI CHUYỂN KHỐI          */}
+      {/* FLOATING ACTION BAR: KÉO VỊ TRÍ, ĐỊNH DẠNG TIÊU ĐỀ, ĐỔI CỘT & DI CHUYỂN   */}
       {/* ========================================================================= */}
       <div className="absolute -top-3.5 right-2 opacity-0 group-hover:opacity-100 transition-all duration-150 flex items-center gap-0.5 bg-white border border-slate-200 shadow-md rounded-full px-2 py-0.5 z-20 print:hidden scale-95 group-hover:scale-100">
+        {/* Tay cầm kéo thả trực tiếp ngay trên thanh công cụ */}
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold text-slate-600 hover:text-[#1B499F] hover:bg-blue-50 cursor-grab active:cursor-grabbing select-none"
+          title="Bấm giữ chuột vào đây và kéo để di chuyển vị trí khối"
+        >
+          <GripVertical size={12} />
+          <span>Kéo</span>
+        </button>
+
+        <span className="w-[1px] h-3 bg-slate-200 mx-0.5" />
+
         {/* Định dạng chữ tiêu đề: Đậm */}
         <button
           type="button"
@@ -322,12 +336,12 @@ export const SortableKhoi: React.FC<SortableKhoiProps> = ({
       </div>
 
       {/* ========================================================================= */}
-      {/* TAY CẦM KÉO THẢ TACTILE GRIP (Icon 6 chấm ngoài lề trái)                  */}
+      {/* TAY CẦM KÉO THẢ TACTILE GRIP (Có vùng đệm chuột để không bị mất hover)     */}
       {/* ========================================================================= */}
       <div
         {...attributes}
         {...listeners}
-        className="absolute -left-6 top-3 opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-[#1a91f0] hover:bg-white rounded-md shadow-xs transition-all cursor-grab active:cursor-grabbing z-20 print:hidden"
+        className="absolute -left-5 top-2 pl-1 pr-1.5 py-1 opacity-0 group-hover:opacity-100 text-slate-400 hover:text-[#1B499F] hover:bg-white rounded-md shadow-xs transition-all cursor-grab active:cursor-grabbing z-20 print:hidden"
         title="Bấm giữ và kéo thả để di chuyển khối này"
       >
         <GripVertical size={16} />

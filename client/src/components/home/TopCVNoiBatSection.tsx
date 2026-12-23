@@ -81,34 +81,34 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
   };
 
   return (
-    <section className="section py-14 border-t border-slate-100" id="top-cv-noi-bat">
-      <div className="max-w-6xl mx-auto">
+    <section className="section py-16 border-t border-[#E4E1D9]" id="top-cv-noi-bat">
+      <div>
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold mb-2">
+            <span className="eyebrow mb-2">
               <Trophy size={13} />
-              <span>Bảng Xếp Hạng Nổi Bật</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <span>BẢNG XẾP HẠNG HỒ SƠ &amp; MẪU CV</span>
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Top CV Đánh Giá Cao &amp; Mẫu Nhiều Người Dùng Nhất
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Tham quan các hồ sơ CV được đánh giá cao và những mẫu CV được ứng viên lựa chọn nhiều nhất.
+            <p className="text-xs sm:text-sm text-slate-600 mt-1.5">
+              Tham quan các hồ sơ thực tế được cộng đồng đánh giá cao và những mẫu CV được ứng viên lựa chọn nhiều nhất.
             </p>
           </div>
 
           {/* 2 Tab chuyển đổi Bảng Xếp Hạng */}
-          <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 self-start md:self-auto">
+          <div className="inline-flex items-center gap-1 bg-[#ECE9E1] p-1 rounded-xl border border-[#DEDAD0] self-start md:self-auto">
             <button
               type="button"
               onClick={() => setTabXepHang('danh-gia-cao')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                 tabXepHang === 'danh-gia-cao'
-                  ? 'bg-white text-amber-700 shadow-2xs'
+                  ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Trophy size={13} />
+              <Trophy size={13} className="text-amber-600" />
               <span>Đánh giá cao ({danhSachTopCV.length})</span>
             </button>
             <button
@@ -116,23 +116,22 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
               onClick={() => setTabXepHang('nhieu-nguoi-dung')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                 tabXepHang === 'nhieu-nguoi-dung'
-                  ? 'bg-white text-orange-600 shadow-2xs'
+                  ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Flame size={13} />
+              <Flame size={13} className="text-amber-700" />
               <span>Nhiều người dùng nhất</span>
             </button>
           </div>
         </div>
 
-        {/* TAB 1: TOP CV ĐÁNH GIÁ CAO NHẤT (>= 4.0 SAO) */}
         {tabXepHang === 'danh-gia-cao' ? (
           danhSachTopCV.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-10 text-center space-y-2">
-              <Trophy size={26} className="mx-auto text-amber-400" />
+            <div className="bg-white rounded-2xl border border-[#E4E1D9] p-10 text-center space-y-2">
+              <Trophy size={26} className="mx-auto text-amber-500" />
               <p className="text-sm font-bold text-slate-700">
-                Chưa có hồ sơ CV đánh giá cao nào
+                Chưa có hồ sơ CV đánh giá cao nào được trưng bày
               </p>
             </div>
           ) : (
@@ -152,23 +151,23 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-lg hover:border-amber-300 transition overflow-hidden flex flex-col group"
+                    className="bg-white rounded-2xl border border-[#E4E1D9] shadow-2xs hover:shadow-md hover:border-[#C5C0B4] transition overflow-hidden flex flex-col group"
                   >
                     <div
                       onClick={() => setCvDangXem(item)}
-                      className="bg-slate-100/80 border-b border-slate-100 p-5 flex items-center justify-center relative cursor-pointer"
+                      className="bg-[#EFEDE7] border-b border-[#E4E1D9] p-5 flex items-center justify-center relative cursor-pointer"
                     >
                       <span
-                        className={`absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow-xs ${rankBadge}`}
+                        className={`absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-md text-[11px] font-extrabold shadow-2xs ${rankBadge}`}
                       >
-                        Top #{idx + 1}
+                        Hạng #{idx + 1}
                       </span>
-                      <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50/95 border border-amber-200 text-amber-700 text-[11px] font-extrabold shadow-2xs">
-                        <Star size={11} className="fill-amber-400 text-amber-400" />
+                      <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white border border-amber-200 text-amber-800 text-[11px] font-bold shadow-2xs tabular-nums">
+                        <Star size={11} className="fill-amber-400 text-amber-500" />
                         {item.diem_trung_binh > 0 ? item.diem_trung_binh.toFixed(1) : '5.0'} ({item.so_luot_danh_gia})
                       </span>
 
-                      <div className="w-[220px] transition-transform duration-200 group-hover:scale-[1.03]">
+                      <div className="w-[220px] transition-transform duration-200 group-hover:scale-[1.02]">
                         <CVMiniPreview
                           noiDung={item.noi_dung_cv}
                           dinhDang={item.dinh_dang_cv}
@@ -181,7 +180,7 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
 
                     <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                       <div>
-                        <h3 className="text-sm font-extrabold text-slate-900 truncate">
+                        <h3 className="text-sm font-bold text-slate-900 truncate">
                           {item.tieu_de_cv}
                         </h3>
                         <p className="text-xs text-slate-500 truncate mt-0.5">
@@ -193,7 +192,7 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => setCvDangXem(item)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#F3F1EC] hover:bg-[#E7E4DC] text-slate-800 text-xs font-bold transition cursor-pointer"
                         >
                           <Eye size={13} />
                           <span>Tham quan</span>
@@ -201,7 +200,7 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => handleApDungBoCuc(item)}
-                          className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-[#1a91f0] hover:bg-[#016fd0] text-white text-xs font-bold transition cursor-pointer"
+                          className="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#1B499F] hover:bg-[#14377A] text-white text-xs font-bold transition cursor-pointer"
                         >
                           <span>Dùng bố cục</span>
                           <ChevronRight size={13} />
@@ -214,7 +213,6 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
             </div>
           )
         ) : (
-          /* TAB 2: TOP MẪU CV NHIỀU NGƯỜI SỬ DỤNG NHẤT */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {topMauNhieuNguoiDung.map((mau, idx) => {
               const previewData = taoDuLieuXemTruocChoMau(mau);
@@ -231,19 +229,19 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
               return (
                 <div
                   key={mau.id}
-                  className="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-lg hover:border-blue-300 transition overflow-hidden flex flex-col group"
+                  className="bg-white rounded-2xl border border-[#E4E1D9] shadow-2xs hover:shadow-md hover:border-[#C5C0B4] transition overflow-hidden flex flex-col group"
                 >
                   <div
                     onClick={() => handleChonMau(mau)}
-                    className="bg-slate-100/80 border-b border-slate-100 p-5 flex items-center justify-center relative cursor-pointer"
+                    className="bg-[#EFEDE7] border-b border-[#E4E1D9] p-5 flex items-center justify-center relative cursor-pointer"
                   >
                     <span
-                      className={`absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow-xs ${rankBadge}`}
+                      className={`absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-md text-[11px] font-extrabold shadow-2xs ${rankBadge}`}
                     >
-                      Top #{idx + 1}
+                      Hạng #{idx + 1}
                     </span>
-                    <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-50/95 border border-orange-200 text-orange-700 text-[11px] font-extrabold shadow-2xs">
-                      <Users size={11} />
+                    <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white border border-[#DEDAD0] text-slate-700 text-[11px] font-bold shadow-2xs tabular-nums">
+                      <Users size={11} className="text-[#1B499F]" />
                       {luot} lượt dùng
                     </span>
 
@@ -251,10 +249,11 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
                       <img
                         src={mau.hinhAnhPreview}
                         alt={mau.ten}
-                        className="w-[220px] aspect-[210/297] object-cover rounded-lg shadow-md border border-slate-200 group-hover:scale-[1.03] transition"
+                        loading="lazy"
+                        className="w-[220px] aspect-[210/297] object-cover rounded-lg shadow-md border border-slate-200 group-hover:scale-[1.02] transition"
                       />
                     ) : (
-                      <div className="w-[220px] transition-transform duration-200 group-hover:scale-[1.03]">
+                      <div className="w-[220px] transition-transform duration-200 group-hover:scale-[1.02]">
                         <CVMiniPreview
                           noiDung={previewData.noiDung}
                           dinhDang={previewData.dinhDang}
@@ -268,7 +267,7 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
 
                   <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                     <div>
-                      <h3 className="text-sm font-extrabold text-slate-900 truncate">
+                      <h3 className="text-sm font-bold text-slate-900 truncate">
                         {mau.ten}
                       </h3>
                       <p className="text-xs text-slate-500 truncate mt-0.5">
@@ -279,7 +278,7 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => handleChonMau(mau)}
-                      className="w-full inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#1a91f0] hover:bg-[#016fd0] text-white text-xs font-bold transition cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#1B499F] hover:bg-[#14377A] text-white text-xs font-bold transition cursor-pointer"
                     >
                       <span>Dùng Mẫu Này</span>
                       <ChevronRight size={13} />

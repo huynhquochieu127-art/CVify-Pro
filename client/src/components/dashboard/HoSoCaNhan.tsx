@@ -12,8 +12,12 @@ import {
   CheckCircle2,
   Sparkles,
   Loader2,
+  Mail,
+  Phone,
+  MapPin,
 } from 'lucide-react';
 import { useKhoLuuTruCV } from '../../store';
+import { CVMiniPreview } from '../common/CVMiniPreview';
 
 export interface HoSoCaNhanProps {
   nguoiDung?: {
@@ -395,87 +399,145 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
     }
   };
 
+  const duLieuPreviewHoSo = {
+    thongTinCaNhan: {
+      hoTen: hoTen.trim() || tenMacDinh || 'Họ và Tên',
+      viTriUngTuyen: chucVu.trim() || 'Chuyên viên ứng tuyển',
+      email: email.trim() || emailMacDinh,
+      soDienThoai: soDienThoai.trim(),
+      diaChi: diaChi.trim(),
+      website: website.trim(),
+      avatarUrl: nguoiDung?.avatar || '',
+    },
+    gioiThieu: bio.trim(),
+    hocVan: hocVan.map((h) => ({
+      truong: h.truong || 'Trường Đại học',
+      chuyenNganh: h.nganh,
+      thoiGian: h.thoiGian,
+    })),
+    kinhNghiem: kinhNghiem.map((k) => ({
+      viTri: k.viTri || chucVu,
+      congTy: k.congTy,
+      thoiGian: k.thoiGian,
+      moTa: k.moTa,
+    })),
+    kyNang,
+    boCuc: { cheDo: '2-cot' },
+  };
+
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 animate-fade-in">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-6 animate-fade-in">
       {/* Toast thông báo lưu thành công */}
       {thongBaoLuu && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold animate-fade-in">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#15803D] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold animate-fade-in">
           <CheckCircle2 size={16} />
           <span>{thongBaoLuu}</span>
         </div>
       )}
 
-      {/* Header Hồ Sơ Cá Nhân */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs mb-6">
-        <div className="flex items-center gap-2.5">
-          <span className="p-2 rounded-xl bg-blue-50 text-[#1a91f0]">
-            <UserCheck size={22} />
-          </span>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            Hồ Sơ Cá Nhân (Master Profile)
-          </h1>
+      {/* Header Hồ Sơ Cá Nhân — Thẻ danh thiếp nghề nghiệp nổi bật & tinh gọn */}
+      <div className="relative overflow-hidden bg-white p-6 sm:p-7 rounded-2xl border border-[#E2DED4] shadow-[0_6px_24px_rgba(15,23,42,0.04)]">
+        <div className="h-1.5 w-full bg-[#1B499F] absolute top-0 left-0 right-0" />
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-4">
+            {nguoiDung?.avatar ? (
+              <img
+                src={nguoiDung.avatar}
+                alt={hoTen || 'Ảnh đại diện'}
+                className="w-14 h-14 rounded-2xl object-cover border border-[#DCD7CC] shadow-2xs shrink-0"
+              />
+            ) : (
+              <div className="w-14 h-14 rounded-2xl bg-[#1B499F] text-white font-extrabold text-xl flex items-center justify-center shrink-0 shadow-2xs">
+                {(hoTen || tenMacDinh || 'U').trim().charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#EEF3FB] text-[#1B499F] border border-[#CFDDF4]">
+                  <UserCheck size={12} /> Hồ sơ gốc cá nhân
+                </span>
+                <span className="text-[11px] font-bold text-[#15803D] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md tabular-nums">
+                  Hoàn thiện {doHoanThien}%
+                </span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+                {hoTen.trim() || tenMacDinh || 'Hồ Sơ Nghề Nghiệp Của Bạn'}
+              </h1>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1">
+                {chucVu && <span className="font-semibold text-[#1B499F]">{chucVu}</span>}
+                {(email || emailMacDinh) && (
+                  <span className="inline-flex items-center gap-1">
+                    <Mail size={12} /> {email || emailMacDinh}
+                  </span>
+                )}
+                {soDienThoai && (
+                  <span className="inline-flex items-center gap-1">
+                    <Phone size={12} /> {soDienThoai}
+                  </span>
+                )}
+                {diaChi && (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin size={12} /> {diaChi}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleLuuHoSo}
+              disabled={dangLuu}
+              className="min-h-[42px] flex items-center gap-2 bg-[#1B499F] hover:bg-[#14377A] disabled:opacity-60 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-2xs transition cursor-pointer"
+            >
+              {dangLuu ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Save size={15} />
+              )}
+              <span>{dangLuu ? 'Đang lưu...' : 'Lưu Hồ Sơ'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleTaoCVTuHoSo}
+              disabled={dangTaoCV}
+              className="min-h-[42px] flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-900 bg-[#FAF9F6] hover:bg-[#EEF3FB] hover:text-[#1B499F] border border-[#DCD7CC] hover:border-[#1B499F]/50 disabled:opacity-60 px-4 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              {dangTaoCV ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Sparkles size={15} className="text-[#1B499F]" />
+              )}
+              <span>{dangTaoCV ? 'Đang tạo CV...' : 'Xuất thành Bản CV A4'}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleLuuHoSo}
-            disabled={dangLuu}
-            className="flex items-center gap-2 bg-[#1a91f0] hover:bg-[#004182] disabled:opacity-60 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-xs transition active:scale-95 cursor-pointer"
-          >
-            {dangLuu ? (
-              <Loader2 size={16} className="animate-spin" />
-            ) : (
-              <Save size={16} />
-            )}
-            <span>{dangLuu ? 'Đang lưu...' : 'Lưu Hồ Sơ'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleTaoCVTuHoSo}
-            disabled={dangTaoCV}
-            className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1a91f0] bg-blue-50 hover:bg-blue-100 disabled:opacity-60 px-4 py-2.5 rounded-xl transition cursor-pointer"
-          >
-            {dangTaoCV ? (
-              <Loader2 size={15} className="animate-spin" />
-            ) : (
-              <Sparkles size={15} />
-            )}
-            <span>{dangTaoCV ? 'Đang tạo CV...' : 'Tạo CV Từ Hồ Sơ'}</span>
-          </button>
+        {/* Thanh tiến độ hoàn thiện hồ sơ */}
+        <div className="mt-5 pt-4 border-t border-[#EFECE6]">
+          <div className="w-full h-2 bg-[#EFECE6] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#15803D] rounded-full transition-all duration-500"
+              style={{ width: `${doHoanThien}%` }}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Hộp Tiến trình Hoàn thiện Hồ sơ (Đã bỏ ghi chú thừa) */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs mb-6">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-            <CheckCircle2 size={16} className="text-emerald-600" />
-            Độ hoàn thiện hồ sơ gốc
-          </span>
-          <span className="text-xs font-extrabold text-emerald-600">
-            {doHoanThien}%
-          </span>
-        </div>
-        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
-          <div
-            className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500"
-            style={{ width: `${doHoanThien}%` }}
-          />
-        </div>
-      </div>
+      {/* BỐ CỤC 2 CỘT: BÊN TRÁI NHẬP HỒ SƠ — BÊN PHẢI XEM TRƯỚC TỜ CV THỜI GIAN THỰC */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* CỘT TRÁI (8/12): FORM CHI TIẾT HỒ SƠ GỐC */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* Khối 1: Thông tin cơ bản */}
+          <div className="bg-white rounded-2xl border border-[#E2DED4] p-6 shadow-2xs">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-4 pb-2.5 border-b border-[#EFECE6]">
+              <User size={16} className="text-[#1B499F]" />
+              <span>Thông Tin Liên Hệ Cơ Bản</span>
+            </h2>
 
-      {/* FORM CHI TIẾT HỒ SƠ GỐC */}
-      <div className="space-y-6">
-        {/* Khối 1: Thông tin cơ bản */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs">
-          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
-            <User size={16} className="text-[#1a91f0]" />
-            <span>Thông Tin Liên Hệ Cơ Bản</span>
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Họ và tên
@@ -859,16 +921,74 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
               value={kyNangMoi}
               onChange={(e) => setKyNangMoi(e.target.value)}
               placeholder="VD: Giao tiếp, Tiếng Anh, React, Photoshop..."
-              className="flex-1 text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#1a91f0]"
+              className="flex-1 text-xs p-2.5 bg-[#FAF9F6] border border-[#DEDAD0] rounded-xl focus:bg-white focus:outline-none focus:border-[#1B499F]"
             />
             <button
               type="submit"
-              className="px-4 py-2.5 bg-[#1a91f0] hover:bg-[#004182] text-white text-xs font-bold rounded-xl transition cursor-pointer"
+              className="px-4 py-2.5 bg-[#1B499F] hover:bg-[#14377A] text-white text-xs font-bold rounded-xl transition cursor-pointer"
             >
               Thêm
             </button>
           </form>
         </div>
+        </div>
+
+        {/* CỘT PHẢI (4/12): BẢN XEM TRƯỚC TỜ CV TRỰC QUAN TỪ HỒ SƠ ĐANG NHẬP */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-white rounded-2xl border border-[#E2DED4] shadow-[0_6px_24px_rgba(15,23,42,0.04)] overflow-hidden">
+          <div className="px-4 py-3.5 border-b border-[#EFECE6] flex items-center justify-between">
+            <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wide">
+              Xem trước bản CV của bạn
+            </span>
+            <span className="text-[10.5px] font-bold text-[#1B499F] bg-[#EEF3FB] px-2 py-0.5 rounded">
+              Tự động cập nhật
+            </span>
+          </div>
+
+          <div className="bg-[#EFEDE7] p-5 flex items-center justify-center border-b border-[#E4E1D9]">
+            <div className="w-[235px]">
+              <CVMiniPreview
+                noiDung={duLieuPreviewHoSo}
+                dinhDang={{ mauChuDao: '#1B499F', ngonNgu: 'vi' }}
+                tieuDeFallback={hoTen || 'Hồ sơ cá nhân'}
+                size="md"
+                className="shadow-[0_10px_28px_rgba(15,23,42,0.12)]"
+              />
+            </div>
+          </div>
+
+          <div className="p-4 space-y-3 text-xs text-slate-600">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg bg-[#FAF9F6] border border-[#E4E1D9] py-2">
+                <strong className="block text-sm font-extrabold text-slate-900 tabular-nums">
+                  {hocVan.length}
+                </strong>
+                <span className="text-[10.5px] text-slate-500">Học vấn</span>
+              </div>
+              <div className="rounded-lg bg-[#FAF9F6] border border-[#E4E1D9] py-2">
+                <strong className="block text-sm font-extrabold text-slate-900 tabular-nums">
+                  {kinhNghiem.length}
+                </strong>
+                <span className="text-[10.5px] text-slate-500">Kinh nghiệm</span>
+              </div>
+              <div className="rounded-lg bg-[#FAF9F6] border border-[#E4E1D9] py-2">
+                <strong className="block text-sm font-extrabold text-slate-900 tabular-nums">
+                  {kyNang.length}
+                </strong>
+                <span className="text-[10.5px] text-slate-500">Kỹ năng</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleTaoCVTuHoSo}
+              disabled={dangTaoCV}
+              className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#1B499F] hover:bg-[#14377A] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+            >
+              <Sparkles size={14} />
+              <span>Mở chỉnh sửa trên giấy A4</span>
+            </button>
+          </div>
+        </aside>
       </div>
     </div>
   );

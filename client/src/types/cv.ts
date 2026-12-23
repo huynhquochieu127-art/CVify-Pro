@@ -161,11 +161,108 @@ export interface CotConTuyChinh {
   noiDung: string;
 }
 
+/**
+ * Các loại thành phần / tiện ích mở rộng trên trang CV A4 (chuẩn ATS & in ấn Vector)
+ */
+export type LoaiWidgetTuyChinh =
+  | 'van-ban'
+  | 'chi-so-kpi'
+  | 'thanh-muc-do'
+  | 'nhan-tu-khoa'
+  | 'danh-sach-icon'
+  | 'dong-thoi-gian'
+  | 'hop-diem-nhan'
+  | 'nguoi-tham-chieu'
+  | 'ma-qr-portfolio'
+  | 'thong-tin-ung-tuyen'
+  | 'chu-ky-cam-ket'
+  | 'khoang-nghi-a4';
+
+export interface WidgetKpiItem {
+  id: string;
+  conSo: string;
+  nhan: string;
+}
+
+export interface WidgetMucDoItem {
+  id: string;
+  ten: string;
+  ghiChu?: string;
+  /** Mức độ từ 1 đến 5 */
+  capDo: number;
+}
+
+export interface WidgetTagItem {
+  id: string;
+  ten: string;
+}
+
+export interface WidgetDanhSachIconItem {
+  id: string;
+  noiDung: string;
+}
+
+export interface WidgetMocThoiGianItem {
+  id: string;
+  moc: string;
+  tieuDe: string;
+  moTa: string;
+}
+
+export interface WidgetNguoiThamChieuItem {
+  id: string;
+  hoTen: string;
+  chucVuCongTy: string;
+  lienHe: string;
+}
+
+export interface WidgetThongTinUngTuyenItem {
+  id: string;
+  nhan: string;
+  giaTri: string;
+}
+
+export interface DuLieuWidgetTuyChinh {
+  kpis?: WidgetKpiItem[];
+  soCotKpi?: 2 | 3 | 4;
+  mucDos?: WidgetMucDoItem[];
+  kieuHienThiMucDo?: 'thanh' | 'cham' | 'sao';
+  nhanTags?: WidgetTagItem[];
+  danhSachIcons?: WidgetDanhSachIconItem[];
+  kieuBulletIcon?: 'check' | 'award' | 'arrow' | 'star';
+  mocThoiGians?: WidgetMocThoiGianItem[];
+  hopDiemNhan?: {
+    nhanPhu?: string;
+    noiDung: string;
+  };
+  thamChieus?: WidgetNguoiThamChieuItem[];
+  maQr?: {
+    tieuDe: string;
+    ghiChu: string;
+    url: string;
+  };
+  thongTinUngTuyens?: WidgetThongTinUngTuyenItem[];
+  chuKy?: {
+    loiCamKet: string;
+    diaDiemNgay: string;
+    hoTenKy: string;
+    anhChuKy?: string;
+  };
+  khoangNghi?: {
+    chieuCao: number;
+    hienDuongKe: boolean;
+  };
+}
+
 export interface KhoiTuyChinhItem {
   id: string;
   tieuDe: string;
   noiDung: string;
   iconName?: string;
+  /** Phân loại widget mở rộng (mặc định 'van-ban' nếu để trống để tương thích ngược) */
+  loaiWidget?: LoaiWidgetTuyChinh;
+  /** Dữ liệu có cấu trúc dành cho 10 thành phần mở rộng */
+  duLieuWidget?: DuLieuWidgetTuyChinh;
   /** Cho phép chia nhiều cột ngay bên trong một mục tùy chỉnh */
   danhSachCotCon?: CotConTuyChinh[];
 }

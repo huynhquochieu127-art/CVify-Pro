@@ -1,7 +1,31 @@
-import React, { useState, useEffect, useMemo, type ReactNode } from "react";
-import { Search, X, Globe, Briefcase, RotateCcw, Flame, Users } from "lucide-react";
-import { BangTinCongDong } from "./BangTinCongDong";
-import { TopCVNoiBatSection } from "./TopCVNoiBatSection";
+import { useState, useEffect, useMemo, type ReactNode } from 'react';
+import {
+  Search,
+  X,
+  Globe,
+  Briefcase,
+  RotateCcw,
+  Flame,
+  Users,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  FileText,
+  Layers,
+  ShieldCheck,
+  Printer,
+  TrendingUp,
+  QrCode,
+  UserCheck,
+  Columns2,
+  Menu,
+  Phone,
+  MapPin,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
+import { BangTinCongDong } from './BangTinCongDong';
+import { TopCVNoiBatSection } from './TopCVNoiBatSection';
 import {
   DANH_SACH_MAU_CV,
   VI_TRI_NOI_BAT,
@@ -11,9 +35,13 @@ import {
   type LoaiPhongCachCV,
   type NgonNguMauCV,
   type MauCVItem,
-} from "../kho-mau/KhoCVMau";
-import { useKhoLuuTruCV } from "../../store/khoLuuTruCV";
-import { useKhoMauAdmin } from "../../store/khoMauAdmin";
+} from '../kho-mau/KhoCVMau';
+import {
+  CVMiniPreview,
+  taoDuLieuXemTruocChoMau,
+} from '../common/CVMiniPreview';
+import { useKhoLuuTruCV } from '../../store/khoLuuTruCV';
+import { useKhoMauAdmin } from '../../store/khoMauAdmin';
 
 export interface TrangChuProps {
   onChuyenTrinhThietKe: () => void;
@@ -28,112 +56,14 @@ export interface TrangChuProps {
   anHeader?: boolean;
 }
 
-type IconName =
-  | "arrow"
-  | "check"
-  | "chevron"
-  | "download"
-  | "drag"
-  | "file"
-  | "layers"
-  | "menu"
-  | "shield"
-  | "spark"
-  | "users";
-
-function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
-  const paths: Record<IconName, ReactNode> = {
-    arrow: (
-      <>
-        <path d="M5 12h14" />
-        <path d="m13 6 6 6-6 6" />
-      </>
-    ),
-    check: <path d="m5 12 4 4L19 6" />,
-    chevron: <path d="m6 9 6 6 6-6" />,
-    download: (
-      <>
-        <path d="M12 3v12" />
-        <path d="m7 10 5 5 5-5" />
-        <path d="M5 21h14" />
-      </>
-    ),
-    drag: (
-      <>
-        <circle cx="9" cy="6" r="1" />
-        <circle cx="15" cy="6" r="1" />
-        <circle cx="9" cy="12" r="1" />
-        <circle cx="15" cy="12" r="1" />
-        <circle cx="9" cy="18" r="1" />
-        <circle cx="15" cy="18" r="1" />
-      </>
-    ),
-    file: (
-      <>
-        <path d="M6 2h8l4 4v16H6z" />
-        <path d="M14 2v5h5" />
-        <path d="M9 13h6M9 17h6" />
-      </>
-    ),
-    layers: (
-      <>
-        <path d="m12 2 9 5-9 5-9-5z" />
-        <path d="m3 12 9 5 9-5" />
-        <path d="m3 17 9 5 9-5" />
-      </>
-    ),
-    menu: (
-      <>
-        <path d="M4 7h16M4 12h16M4 17h16" />
-      </>
-    ),
-    shield: (
-      <>
-        <path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z" />
-        <path d="m8.5 12 2.2 2.2 4.8-5" />
-      </>
-    ),
-    spark: (
-      <>
-        <path d="m12 3 1.4 4.1L17.5 8.5l-4.1 1.4L12 14l-1.4-4.1-4.1-1.4 4.1-1.4z" />
-        <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
-      </>
-    ),
-    users: (
-      <>
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-      </>
-    ),
-  };
-
-  return (
-    <svg
-      className="icon"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {paths[name]}
-    </svg>
-  );
-}
-
 const Button = ({
   children,
-  variant = "primary",
+  variant = 'primary',
   href,
   onClick,
 }: {
   children: ReactNode;
-  variant?: "primary" | "secondary" | "small";
+  variant?: 'primary' | 'secondary' | 'small';
   href?: string;
   onClick?: () => void;
 }) => {
@@ -149,7 +79,7 @@ const Button = ({
     );
   }
   return (
-    <a className={`button button-${variant}`} href={href || "#templates"}>
+    <a className={`button button-${variant}`} href={href || '#templates'}>
       {children}
     </a>
   );
@@ -168,200 +98,419 @@ function Logo() {
   );
 }
 
-function MiniResume({
-  accent = "#2563EB",
-  name = "Olivia Martin",
-  role = "Product Designer",
-  compact = false,
-}: {
-  accent?: string;
-  name?: string;
-  role?: string;
-  compact?: boolean;
-}) {
+const HO_SO_TRUNG_BAY_HERO = [
+  {
+    id: 'kinh-doanh',
+    nhanTab: 'Kinh doanh B2B',
+    hoTen: 'Đặng Hoàng Khang',
+    viTri: 'Trưởng nhóm Phát triển Kinh doanh B2B',
+    avatar: '/images/candidates/dang-hoang-khang.jpg',
+    email: 'khang.dang@cvify.vn',
+    dienThoai: '0908 342 819',
+    diaChi: 'Quận 3, TP. Hồ Chí Minh',
+    mauChuDao: '#1B499F',
+    kpiChinh: '+138% Doanh số năm',
+    kpiPhu: '42 Hợp đồng doanh nghiệp',
+    tomTat:
+      'Hơn 4 năm mở rộng khách hàng doanh nghiệp mảng giải pháp số và thương mại B2B tại TP.HCM, duy trì tỷ lệ gia hạn hợp đồng 94%.',
+    congTy: 'Công ty Cổ phần Giải pháp Nam Việt',
+    thoiGian: '2023 — Nay',
+    thanhTuu: [
+      'Xây dựng quy trình tư vấn CRM giúp rút ngắn 25% chu kỳ chốt hợp đồng.',
+      'Đào tạo trực tiếp đội ngũ 7 chuyên viên kinh doanh vượt KPI 4 quý liên tiếp.',
+    ],
+    hocVan: 'Đại học Kinh tế TP.HCM (UEH) • Quản trị Kinh doanh',
+    viecKhop: '28 tin tuyển dụng khớp vị trí',
+  },
+  {
+    id: 'marketing',
+    nhanTab: 'Marketing',
+    hoTen: 'Võ Ngọc Minh Thư',
+    viTri: 'Chuyên viên Truyền thông & Thương hiệu',
+    avatar: '/images/candidates/vo-ngoc-minh-thu.jpg',
+    email: 'minhthu.mkt@cvify.vn',
+    dienThoai: '0932 618 405',
+    diaChi: 'Quận 1, TP. Hồ Chí Minh',
+    mauChuDao: '#881337',
+    kpiChinh: '3.2x Tăng trưởng tự nhiên',
+    kpiPhu: '-28% Chi phí chuyển đổi',
+    tomTat:
+      'Chuyên viên Marketing đa kênh có thế mạnh triển khai chiến dịch ra mắt sản phẩm bán lẻ và tối ưu nội dung chuyển đổi thực tế.',
+    congTy: 'Hệ thống Bán lẻ & Phong cách Sống Minh Tâm',
+    thoiGian: '2022 — Nay',
+    thanhTuu: [
+      'Điều phối 14 chiến dịch truyền thông mùa lễ hội đạt hơn 1,8 triệu lượt tiếp cận.',
+      'Chuẩn hóa bộ nhận diện nội dung giúp tăng 36% lượng khách đăng ký tư vấn.',
+    ],
+    hocVan: 'Đại học Kinh tế — Luật TP.HCM • Marketing',
+    viecKhop: '21 tin tuyển dụng khớp vị trí',
+  },
+  {
+    id: 'cong-nghe',
+    nhanTab: 'Công nghệ IT',
+    hoTen: 'Nguyễn Văn Minh',
+    viTri: 'Kỹ sư Phần mềm Full-Stack (React / Node.js)',
+    avatar: '/images/candidates/nguyen-van-minh.jpg',
+    email: 'minh.nguyen@cvify.vn',
+    dienThoai: '0914 509 276',
+    diaChi: 'Quận Hải Châu, Đà Nẵng',
+    mauChuDao: '#0F766E',
+    kpiChinh: '-38% Độ trễ API',
+    kpiPhu: '12.000+ Người dùng thực',
+    tomTat:
+      'Kỹ sư phần mềm chuyên sâu TypeScript, React và MySQL với kinh nghiệm thiết kế hệ thống quản trị doanh nghiệp ổn định, dễ mở rộng.',
+    congTy: 'Công ty Phần mềm Sao Khuê',
+    thoiGian: '2023 — Nay',
+    thanhTuu: [
+      'Tối ưu chỉ mục cơ sở dữ liệu MySQL và bộ nhớ đệm giúp tăng tốc tải báo cáo.',
+      'Thiết kế kiến trúc giao diện dùng chung cho 5 phân hệ sản phẩm nội bộ.',
+    ],
+    hocVan: 'Đại học Bách Khoa — ĐH Đà Nẵng • Công nghệ Thông tin',
+    viecKhop: '34 tin tuyển dụng khớp vị trí',
+  },
+] as const;
+
+function KhungTrungBayHeroCVify({ onBatDau }: { onBatDau: () => void }) {
+  const [chiSoNganh, setChiSoNganh] = useState(0);
+  const hoSo = HO_SO_TRUNG_BAY_HERO[chiSoNganh];
+
   return (
-    <div
-      className={`mini-resume ${compact ? "compact" : ""}`}
-      style={{ "--accent": accent } as React.CSSProperties}
-    >
-      <div className="resume-top">
-        <div className="resume-avatar" />
-        <div>
-          <b>{name}</b>
-          <span>{role}</span>
-        </div>
-      </div>
-      <div className="resume-body">
-        <div className="resume-side">
-          <i className="line strong" />
-          <i className="line" />
-          <i className="line short" />
-          <small>KỸ NĂNG</small>
-          <div className="tag-lines">
-            <i />
-            <i />
-            <i />
+    <div className="relative w-full max-w-[650px] ml-auto">
+      {/* Khung nền Editorial Bento ấm áp, kết hợp ảnh đời thực + hồ sơ A4 tương tác của riêng CVify Pro */}
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
+        {/* CỘT TRÁI TRONG BENTO (5/12): BỨC ẢNH ĐỜI THỰC ỨNG VIÊN VIỆT NAM + THẺ ĐỐI CHIẾU VIỆC LÀM */}
+        <div className="sm:col-span-5 flex flex-col gap-4">
+          <div className="relative flex-1 min-h-[250px] sm:min-h-[300px] rounded-2xl overflow-hidden border border-[#DED9CE] shadow-[0_14px_34px_rgba(15,23,42,0.08)] bg-[#EAE6DC]">
+            <img
+              src="/images/hero-ung-vien-viet.jpg"
+              alt="Ứng viên Việt Nam chuẩn bị hồ sơ phỏng vấn thực tế"
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent p-3.5 text-white">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/20 backdrop-blur-xs text-[10px] font-bold tracking-wide uppercase">
+                <CheckCircle2 size={11} className="text-emerald-300" />
+                Sẵn sàng phỏng vấn
+              </span>
+              <p className="text-xs font-bold leading-snug mt-1.5">
+                Trình bày rõ thành tựu thật, tự tin ứng tuyển mọi doanh nghiệp.
+              </p>
+            </div>
           </div>
-          <small>HỌC VẤN</small>
-          <i className="line" />
-          <i className="line short" />
+
+          {/* Thẻ trạng thái đối chiếu tuyển dụng mang tính thực dụng */}
+          <div className="rounded-2xl bg-white border border-[#E2DED4] p-3.5 shadow-[0_8px_22px_rgba(15,23,42,0.04)] space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                Chuẩn lọc hồ sơ ATS
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10.5px] font-bold text-[#15803D]">
+                <Check size={11} /> Khổ A4 1:1
+              </span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-xl bg-[#EEF3FB] text-[#1B499F] border border-[#CFDDF4] flex items-center justify-center shrink-0">
+                <Briefcase size={15} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-slate-900 truncate">
+                  {hoSo.viecKhop}
+                </p>
+                <p className="text-[11px] text-slate-500 truncate">
+                  Đối chiếu tự động theo vị trí trong CV
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="resume-main">
-          <small>MỤC TIÊU</small>
-          <i className="line" />
-          <i className="line" />
-          <i className="line short" />
-          <small>KINH NGHIỆM</small>
-          <b className="job-line">Senior {role}</b>
-          <i className="line" />
-          <i className="line" />
-          <i className="line short" />
-          <b className="job-line">Lead {role}</b>
-          <i className="line" />
-          <i className="line short" />
+
+        {/* CỘT PHẢI TRONG BENTO (7/12): TỜ GIẤY HỒ SƠ A4 TƯƠNG TÁC ĐẶC TRƯNG CỦA CVIFY PRO */}
+        <div className="sm:col-span-7 flex flex-col">
+          {/* Thanh chọn nhanh ngành nghề để xem trước hồ sơ thực tế */}
+          <div className="flex items-center justify-between gap-1.5 mb-2.5 bg-[#EFECE5] p-1 rounded-xl border border-[#DFDBD0]">
+            {HO_SO_TRUNG_BAY_HERO.map((item, index) => {
+              const dangChon = index === chiSoNganh;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setChiSoNganh(index)}
+                  className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer truncate ${
+                    dangChon
+                      ? 'bg-white text-slate-900 shadow-2xs border border-[#DEDAD0]'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {item.nhanTab}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tờ hồ sơ A4 thu nhỏ hiển thị rõ tiện ích KPI & QR độc quyền của CVify Pro */}
+          <div
+            onClick={onBatDau}
+            title="Nhấn để mở trình thiết kế A4 với bố cục này"
+            className="flex-1 bg-white rounded-2xl border border-[#DDD8CC] shadow-[0_18px_45px_rgba(15,23,42,0.1)] overflow-hidden cursor-pointer hover:border-[#1B499F]/60 transition-all duration-200 flex flex-col justify-between text-left"
+          >
+            {/* Dải màu tiêu đề mẫu CV */}
+            <div
+              className="h-2 w-full transition-colors duration-300"
+              style={{ backgroundColor: hoSo.mauChuDao }}
+            />
+
+            <div className="p-4 sm:p-5 space-y-3.5 text-[10px] text-slate-600">
+              {/* Phần đầu tờ CV: Ảnh chân dung thật + Thông tin liên hệ + Mã QR Portfolio */}
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200/90">
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src={hoSo.avatar}
+                    alt={`Ảnh hồ sơ ${hoSo.hoTen}`}
+                    className="w-13 h-13 rounded-xl object-cover border border-slate-200 shadow-2xs shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-extrabold text-slate-900 tracking-tight truncate">
+                      {hoSo.hoTen}
+                    </h3>
+                    <p
+                      className="text-[11px] font-bold truncate mt-0.5"
+                      style={{ color: hoSo.mauChuDao }}
+                    >
+                      {hoSo.viTri}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[9.5px] text-slate-500 mt-1">
+                      <span className="inline-flex items-center gap-1">
+                        <Phone size={9} /> {hoSo.dienThoai}
+                      </span>
+                      <span className="inline-flex items-center gap-1 truncate">
+                        <MapPin size={9} /> {hoSo.diaChi}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Khối QR Portfolio đặc trưng của CVify Pro */}
+                <div className="hidden xs:flex flex-col items-center px-2 py-1.5 rounded-lg bg-[#FAF9F6] border border-slate-200/90 shrink-0">
+                  <QrCode size={18} className="text-slate-800" />
+                  <span className="text-[8px] font-bold text-slate-500 mt-0.5">
+                    Portfolio
+                  </span>
+                </div>
+              </div>
+
+              {/* Hai ô tiện ích Chỉ số KPI nổi bật */}
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-[#FAF9F6] border border-[#E6E2D8] px-2.5 py-1.5">
+                  <span className="text-[8.5px] font-bold uppercase tracking-wider text-slate-400 block">
+                    Chỉ số nổi bật
+                  </span>
+                  <strong
+                    className="text-[11px] font-extrabold"
+                    style={{ color: hoSo.mauChuDao }}
+                  >
+                    {hoSo.kpiChinh}
+                  </strong>
+                </div>
+                <div className="rounded-lg bg-[#FAF9F6] border border-[#E6E2D8] px-2.5 py-1.5">
+                  <span className="text-[8.5px] font-bold uppercase tracking-wider text-slate-400 block">
+                    Quy mô thực chiến
+                  </span>
+                  <strong className="text-[11px] font-extrabold text-slate-800">
+                    {hoSo.kpiPhu}
+                  </strong>
+                </div>
+              </div>
+
+              {/* Tóm tắt chuyên môn */}
+              <div>
+                <p
+                  className="text-[9px] font-extrabold uppercase tracking-wider mb-0.5"
+                  style={{ color: hoSo.mauChuDao }}
+                >
+                  Tóm tắt năng lực
+                </p>
+                <p className="text-[10px] leading-relaxed text-slate-600">
+                  {hoSo.tomTat}
+                </p>
+              </div>
+
+              {/* Kinh nghiệm thực tế */}
+              <div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <p
+                    className="text-[9px] font-extrabold uppercase tracking-wider"
+                    style={{ color: hoSo.mauChuDao }}
+                  >
+                    Kinh nghiệm làm việc
+                  </p>
+                  <span className="text-[9px] font-semibold text-slate-400">
+                    {hoSo.thoiGian}
+                  </span>
+                </div>
+                <p className="text-[10.5px] font-bold text-slate-900 mt-0.5">
+                  {hoSo.congTy}
+                </p>
+                <ul className="list-disc pl-3.5 mt-1 space-y-0.5 text-[9.8px] leading-snug text-slate-600">
+                  {hoSo.thanhTuu.map((dong) => (
+                    <li key={dong}>{dong}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Chân tờ giấy A4 */}
+            <div className="px-4 py-2.5 bg-[#FAF9F6] border-t border-slate-200/80 flex items-center justify-between text-[10px]">
+              <span className="font-semibold text-slate-500 truncate">
+                {hoSo.hocVan}
+              </span>
+              <span className="inline-flex items-center gap-1 font-extrabold text-[#1B499F] shrink-0 ml-2">
+                Dùng bố cục này <ArrowRight size={11} />
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function BuilderMockup({ onExport }: { onExport?: () => void }) {
-  const [columns, setColumns] = useState<1 | 2>(2);
-  const sections = [
-    "Thông tin liên hệ",
-    "Kinh nghiệm làm việc",
-    "Học vấn & Bằng cấp",
-    "Kỹ năng chuyên môn",
+function QuyTrinhVaHoSoThucTe({ onBatDau }: { onBatDau: () => void }) {
+  const cacBuoc = [
+    {
+      so: '01',
+      tieuDe: 'Chọn mẫu đúng vị trí ứng tuyển',
+      moTa: '9+ mẫu CV tiếng Việt & đa ngôn ngữ chia sẵn theo phong cách Đơn giản, Chuyên nghiệp và Ấn tượng.',
+    },
+    {
+      so: '02',
+      tieuDe: 'Điền trực tiếp & chèn tiện ích hồ sơ',
+      moTa: 'Bổ sung nhanh ô Chỉ số KPI, Người tham chiếu, Mã QR Portfolio, Chữ ký cam kết và kéo thả đa cột mượt mà.',
+    },
+    {
+      so: '03',
+      tieuDe: 'Xuất PDF khổ A4 & tìm việc phù hợp',
+      moTa: 'Tải file PDF sắc nét không dính hình mờ, đồng thời đối chiếu trực tiếp với tin tuyển dụng mới bên ngoài.',
+    },
+  ];
+
+  const hoSoMauNganh = [
+    {
+      ten: 'Đặng Hoàng Khang',
+      viTri: 'Nhân viên Kinh doanh',
+      mau: '#1B499F',
+      kieuCot: '2-cot',
+      avatar: '/images/candidates/dang-hoang-khang.jpg',
+    },
+    {
+      ten: 'Trần Thu Hà',
+      viTri: 'Nhân viên Kế toán Tổng hợp',
+      mau: '#1E293B',
+      kieuCot: '1-cot',
+      avatar: '/images/candidates/tran-thu-ha.jpg',
+    },
+    {
+      ten: 'Võ Ngọc Minh Thư',
+      viTri: 'Chuyên viên Marketing',
+      mau: '#881337',
+      kieuCot: '2-cot',
+      avatar: '/images/candidates/vo-ngoc-minh-thu.jpg',
+    },
+    {
+      ten: 'Nguyễn Văn Minh',
+      viTri: 'Lập trình viên Phần mềm',
+      mau: '#0F766E',
+      kieuCot: '2-cot',
+      avatar: '/images/candidates/nguyen-van-minh.jpg',
+    },
   ];
 
   return (
-    <div className="builder-shell">
-      <div className="builder-bar">
-        <div className="window-dots">
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className="layout-toggle">
-          <button
-            className={columns === 1 ? "active" : ""}
-            onClick={() => setColumns(1)}
-          >
-            1 Cột
-          </button>
-          <button
-            className={columns === 2 ? "active" : ""}
-            onClick={() => setColumns(2)}
-          >
-            2 Cột
-          </button>
-        </div>
-        <button
-          className="export-button"
-          onClick={onExport}
-          title="Xuất file PDF chuẩn in ấn A4 300 DPI"
-        >
-          <Icon name="download" size={14} /> Xuất PDF <span>300 DPI</span>
-        </button>
-      </div>
-      <div className="builder-content">
-        <div className="section-panel">
-          <div className="panel-heading">
-            <span>CÁC MỤC HỒ SƠ</span>
-            <b>+</b>
-          </div>
-          {sections.map((item, i) => (
+    <section className="bg-[#F3F1EC] border-b border-[#E4E1D9] py-16 reveal-on-scroll">
+      <div className="section space-y-12">
+        {/* Quy trình 3 bước rõ ràng */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {cacBuoc.map((b) => (
             <div
-              className={`section-item ${i === 1 ? "selected" : ""}`}
-              key={item}
+              key={b.so}
+              className="bg-white rounded-2xl border border-[#E4E1D9] p-5 flex items-start gap-4 shadow-2xs"
             >
-              <Icon name="drag" size={16} />
-              <span className="section-icon">{["@", "B", "E", "S"][i]}</span>
-              <b>{item}</b>
-              {i === 1 && <span className="editing">Đang sửa</span>}
-            </div>
-          ))}
-          <div className="ats-score">
-            <div>
-              <Icon name="shield" size={18} />
-              <b>Điểm ATS</b>
-              <strong>96</strong>
-            </div>
-            <div className="score-track">
-              <i />
-            </div>
-            <span>Tương thích xuất sắc</span>
-          </div>
-        </div>
-        <div className="document-stage">
-          <div className={`document-preview columns-${columns}`}>
-            <div className="doc-header">
-              <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80"
-                alt="Chân dung ứng viên Maya Chen"
-              />
+              <span className="w-9 h-9 rounded-xl bg-[#EEF3FB] text-[#1B499F] border border-[#CFDDF4] font-extrabold text-xs flex items-center justify-center shrink-0 tabular-nums">
+                {b.so}
+              </span>
               <div>
-                <h3>Maya Chen</h3>
-                <p>Senior Product Designer</p>
-                <span>maya.chen@email.com · TP. Hồ Chí Minh</span>
+                <h3 className="text-[15px] font-bold text-slate-900 leading-snug">
+                  {b.tieuDe}
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed mt-1.5">
+                  {b.moTa}
+                </p>
               </div>
             </div>
-            <div className="doc-grid">
-              <aside>
-                <DocSection title="KỸ NĂNG">
-                  <p>Product Strategy</p>
-                  <p>Design Systems</p>
-                  <p>Figma & Prototype</p>
-                  <p>User Research</p>
-                </DocSection>
-                <DocSection title="HỌC VẤN">
-                  <b>Cử nhân Thiết kế</b>
-                  <p>ĐH Mỹ Thuật · 2018</p>
-                </DocSection>
-              </aside>
-              <main>
-                <DocSection title="MỤC TIÊU">
-                  <p>
-                    Chuyên gia thiết kế sản phẩm tập trung kiến tạo trải nghiệm
-                    tinh gọn, đột phá cho các sản phẩm công nghệ tăng trưởng
-                    cao.
-                  </p>
-                </DocSection>
-                <DocSection title="KINH NGHIỆM">
-                  <b>Senior Product Designer</b>
-                  <em>Northstar Labs · 2022—Nay</em>
-                  <p>
-                    Dẫn dắt dự án tái cấu trúc UI giúp tăng 34% tỷ lệ kích hoạt
-                    và giảm 40% thời gian làm quen ứng dụng.
-                  </p>
-                  <b>Product Designer</b>
-                  <em>Nova Systems · 2019—2022</em>
-                  <p>
-                    Xây dựng và chuẩn hóa hệ thống Design System dùng chung cho
-                    4 đội ngũ sản phẩm.
-                  </p>
-                </DocSection>
-              </main>
+          ))}
+        </div>
+
+        {/* Bộ hồ sơ mẫu thực tế theo ngành tại Việt Nam */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-4 space-y-3">
+            <span className="eyebrow">HỒ SƠ ỨNG VIÊN THỰC TẾ</span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Trình bày rõ năng lực cho từng nhóm ngành nghề.
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Dù bạn là sinh viên mới ra trường hay chuyên viên nhiều năm kinh nghiệm, cấu trúc đề mục đều được sắp xếp hợp lý để nhà tuyển dụng nắm bắt điểm mạnh chỉ trong vài giây đọc lướt.
+            </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={onBatDau}
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#1B499F] hover:text-[#14377A] cursor-pointer"
+              >
+                <span>Tự thiết kế hồ sơ của bạn</span>
+                <ArrowRight size={16} />
+              </button>
             </div>
           </div>
-          <div className="zoom-pill">Khổ A4 · 84%</div>
+
+          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {hoSoMauNganh.map((item) => {
+              const previewData = taoDuLieuXemTruocChoMau({
+                ten: item.ten,
+                viTriUngTuyen: item.viTri,
+                ngonNgu: 'vi',
+                kieuCot: item.kieuCot,
+                mauChuDao: item.mau,
+              });
+              return (
+                <div
+                  key={item.ten}
+                  onClick={onBatDau}
+                  className="group cursor-pointer bg-white rounded-xl border border-[#E4E1D9] hover:border-[#BDB7AA] p-2.5 shadow-2xs hover:shadow-md transition"
+                >
+                  <CVMiniPreview
+                    noiDung={{
+                      ...previewData.noiDung,
+                      thongTinCaNhan: {
+                        ...previewData.noiDung.thongTinCaNhan,
+                        avatarUrl: item.avatar,
+                      },
+                    }}
+                    dinhDang={previewData.dinhDang}
+                    tieuDeFallback={item.ten}
+                    size="sm"
+                  />
+                  <div className="mt-2.5 px-0.5">
+                    <p className="text-[10.5px] font-bold text-[#1B499F] truncate">
+                      {item.viTri}
+                    </p>
+                    <p className="text-xs font-bold text-slate-900 truncate mt-0.5">
+                      {item.ten}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function DocSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="doc-section">
-      <h4>{title}</h4>
-      {children}
     </section>
   );
 }
@@ -373,20 +522,20 @@ function Templates({
 }) {
   const { mauTuServer, luotDungMau, tangLuotDungMau } = useKhoMauAdmin();
   const [phongCach, setPhongCach] = useState<
-    LoaiPhongCachCV | "tat-ca" | "quan-tam-nhieu"
-  >("tat-ca");
-  const [viTri, setViTri] = useState<string>("tat-ca");
-  const [ngonNgu, setNgonNgu] = useState<NgonNguMauCV | "tat-ca">("tat-ca");
-  const [tuKhoa, setTuKhoa] = useState("");
+    LoaiPhongCachCV | 'tat-ca' | 'quan-tam-nhieu'
+  >('tat-ca');
+  const [viTri, setViTri] = useState<string>('tat-ca');
+  const [ngonNgu, setNgonNgu] = useState<NgonNguMauCV | 'tat-ca'>('tat-ca');
+  const [tuKhoa, setTuKhoa] = useState('');
 
   const filtered = useMemo(() => {
     const kq = locDanhSachMauCV([...mauTuServer, ...DANH_SACH_MAU_CV], {
-      phongCach: phongCach === "quan-tam-nhieu" ? "tat-ca" : phongCach,
+      phongCach: phongCach === 'quan-tam-nhieu' ? 'tat-ca' : phongCach,
       viTri,
       ngonNgu,
       tuKhoa,
     });
-    if (phongCach === "quan-tam-nhieu") {
+    if (phongCach === 'quan-tam-nhieu') {
       return [...kq].sort(
         (a, b) => (luotDungMau[b.id] || 0) - (luotDungMau[a.id] || 0)
       );
@@ -400,32 +549,31 @@ function Templates({
   }, [luotDungMau]);
 
   return (
-    <section
-      className="section templates-section"
-      id="templates"
-    >
+    <section className="section templates-section" id="templates">
       <div className="section-heading split-heading">
         <div>
-          <span className="eyebrow">THIẾT KẾ ĐỂ TỎA SÁNG</span>
-          <h2>Kho Mẫu CV Tuyển Dụng Chuyên Nghiệp</h2>
+          <span className="eyebrow">KHO MẪU CV TUYỂN DỤNG</span>
+          <h2>Mẫu CV Thực Tế Theo Phong Cách &amp; Ngành Nghề</h2>
         </div>
         <p>
-          Đồng bộ đầy đủ theo phong cách thiết kế, vị trí ứng tuyển và ngôn ngữ
-          chuẩn ATS — sẵn sàng dùng ngay và giữ trọn nội dung của bạn.
+          Chọn sử dụng sẵn nội dung gợi ý theo vị trí ứng tuyển để sửa nhanh, hoặc khởi tạo trang trống sạch sẽ với đúng bố cục mẫu.
         </p>
       </div>
 
-      {/* Bộ lọc tổng hợp ngoài Trang Chủ: Dạng mẫu + Vị trí ứng tuyển + Tìm kiếm + Ngôn ngữ */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 mb-8 space-y-3.5">
+      {/* Bộ lọc tổng hợp ngoài Trang Chủ */}
+      <div className="bg-white rounded-2xl border border-[#E4E1D9] shadow-2xs p-4 mb-8 space-y-3.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Lọc theo dạng mẫu (Đơn giản / Ấn tượng / Chuyên nghiệp) */}
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc theo dạng mẫu CV">
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Lọc theo dạng mẫu CV"
+          >
             {[
-              { id: "tat-ca" as const, nhan: "Tất cả mẫu" },
-              { id: "quan-tam-nhieu" as const, nhan: "Quan tâm nhiều nhất" },
-              { id: "don-gian" as const, nhan: "Đơn giản" },
-              { id: "an-tuong" as const, nhan: "Ấn tượng" },
-              { id: "chuyen-nghiep" as const, nhan: "Chuyên nghiệp" },
+              { id: 'tat-ca' as const, nhan: 'Tất cả mẫu' },
+              { id: 'quan-tam-nhieu' as const, nhan: 'Được chọn nhiều nhất' },
+              { id: 'don-gian' as const, nhan: 'Đơn giản' },
+              { id: 'chuyen-nghiep' as const, nhan: 'Chuyên nghiệp' },
+              { id: 'an-tuong' as const, nhan: 'Ấn tượng' },
             ].map((item) => (
               <button
                 key={item.id}
@@ -433,8 +581,8 @@ function Templates({
                 onClick={() => setPhongCach(item.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                   phongCach === item.id
-                    ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
-                    : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200/80"
+                    ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                    : 'bg-[#FAF9F6] hover:bg-[#F1EFE9] text-slate-700 border-[#E4E1D9]'
                 }`}
               >
                 {item.nhan}
@@ -442,9 +590,8 @@ function Templates({
             ))}
           </div>
 
-          {/* Tìm kiếm vị trí bất kỳ + Chọn ngôn ngữ */}
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-            <div className="relative flex-1 sm:w-60">
+            <div className="relative flex-1 sm:w-64">
               <Search
                 size={14}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
@@ -454,13 +601,14 @@ function Templates({
                 value={tuKhoa}
                 onChange={(e) => setTuKhoa(e.target.value)}
                 placeholder="Tìm vị trí ứng tuyển, ngành..."
-                className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1a91f0] rounded-xl pl-8 pr-7 py-2 text-slate-800 focus:outline-none transition"
+                className="w-full text-xs bg-[#FAF9F6] focus:bg-white border border-[#DEDAD0] focus:border-[#1B499F] rounded-xl pl-8 pr-7 py-2.5 text-slate-800 focus:outline-none transition"
               />
               {tuKhoa && (
                 <button
                   type="button"
-                  onClick={() => setTuKhoa("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  onClick={() => setTuKhoa('')}
+                  aria-label="Xóa từ khóa"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
                   <X size={13} />
                 </button>
@@ -468,11 +616,14 @@ function Templates({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <Globe size={14} className="text-[#1a91f0] hidden sm:block" />
+              <Globe size={14} className="text-[#1B499F] hidden sm:block" />
               <select
                 value={ngonNgu}
-                onChange={(e) => setNgonNgu(e.target.value as NgonNguMauCV | "tat-ca")}
-                className="text-xs font-semibold bg-slate-50 hover:bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-[#1a91f0] cursor-pointer"
+                onChange={(e) =>
+                  setNgonNgu(e.target.value as NgonNguMauCV | 'tat-ca')
+                }
+                aria-label="Chọn ngôn ngữ mẫu CV"
+                className="text-xs font-semibold bg-[#FAF9F6] hover:bg-white border border-[#DEDAD0] rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-[#1B499F] cursor-pointer"
               >
                 <option value="tat-ca">Tất cả ngôn ngữ</option>
                 <option value="vi">VI • Tiếng Việt</option>
@@ -484,20 +635,19 @@ function Templates({
           </div>
         </div>
 
-        {/* Lọc theo 4 vị trí ứng tuyển nổi bật */}
-        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div className="pt-3 border-t border-[#EFECE6] flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1 inline-flex items-center gap-1">
-              <Briefcase size={12} className="text-emerald-600" />
-              Vị trí ứng tuyển:
+              <Briefcase size={12} className="text-[#15803D]" />
+              Vị trí phổ biến:
             </span>
             <button
               type="button"
-              onClick={() => setViTri("tat-ca")}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-                viTri === "tat-ca"
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-white hover:bg-slate-50 text-slate-600 border-slate-200"
+              onClick={() => setViTri('tat-ca')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                viTri === 'tat-ca'
+                  ? 'bg-[#1B499F] text-white border-[#1B499F]'
+                  : 'bg-white hover:bg-[#FAF9F6] text-slate-600 border-[#E4E1D9]'
               }`}
             >
               Tất cả vị trí
@@ -507,10 +657,10 @@ function Templates({
                 key={item}
                 type="button"
                 onClick={() => setViTri(item)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                   viTri === item
-                    ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs"
-                    : "bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border-slate-200 hover:border-emerald-300"
+                    ? 'bg-[#15803D] text-white border-[#15803D]'
+                    : 'bg-white hover:bg-emerald-50/70 text-slate-700 hover:text-[#15803D] border-[#E4E1D9]'
                 }`}
               >
                 {item}
@@ -518,27 +668,27 @@ function Templates({
             ))}
           </div>
 
-          <span className="text-[11px] font-semibold text-slate-400">
+          <span className="text-xs font-semibold text-slate-500 tabular-nums">
             {filtered.length} mẫu phù hợp
           </span>
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
-          <p className="text-sm font-bold text-slate-700">
-            Chưa có mẫu CV nào khớp với bộ lọc hiện tại
+        <div className="bg-white rounded-2xl border border-dashed border-[#CFCAC0] p-10 text-center space-y-3">
+          <p className="text-sm font-bold text-slate-800">
+            Chưa có mẫu CV nào khớp với bộ lọc đang chọn
           </p>
           <p className="text-xs text-slate-500">
-            Các vị trí mới sẽ tự động xuất hiện ngay khi Quản trị viên cập nhật thêm mẫu CV.
+            Bạn có thể đặt lại bộ lọc để xem toàn bộ kho mẫu CV hiện có trên hệ thống.
           </p>
           <button
             type="button"
             onClick={() => {
-              setPhongCach("tat-ca");
-              setViTri("tat-ca");
-              setNgonNgu("tat-ca");
-              setTuKhoa("");
+              setPhongCach('tat-ca');
+              setViTri('tat-ca');
+              setNgonNgu('tat-ca');
+              setTuKhoa('');
             }}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
           >
@@ -551,16 +701,23 @@ function Templates({
           {filtered.map((template) => {
             const infoLoai = NHAN_PHONG_CACH[template.loaiPhongCach];
             const infoNN = NHAN_NGON_NGU[template.ngonNgu];
+            const fallbackData = taoDuLieuXemTruocChoMau({
+              ten: template.ten,
+              viTriUngTuyen: template.viTriUngTuyen,
+              ngonNgu: template.ngonNgu,
+              kieuCot: template.soCot?.includes('1') ? '1-cot' : '2-cot',
+              mauChuDao: template.mauChuDao,
+            });
 
             return (
               <article className="template-card" key={template.id}>
                 <div className="template-paper-wrap relative">
-                  <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/95 text-slate-700 border border-slate-200/90 shadow-2xs">
-                    <span className="text-[#1a91f0]">{infoNN.ma}</span>
+                  <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-0.5 rounded-md bg-white text-slate-700 border border-[#E4E1D9] shadow-2xs">
+                    <span className="text-[#1B499F]">{infoNN.ma}</span>
                     <span>{infoNN.ten}</span>
                   </span>
                   <span
-                    className={`absolute top-3 right-3 z-10 text-[10px] font-bold px-2 py-0.5 rounded-md border shadow-2xs ${infoLoai.badgeClass}`}
+                    className={`absolute top-3 right-3 z-10 text-[10.5px] font-bold px-2.5 py-0.5 rounded-md border shadow-2xs ${infoLoai.badgeClass}`}
                   >
                     {infoLoai.ten}
                   </span>
@@ -569,14 +726,18 @@ function Templates({
                     <img
                       src={template.hinhAnhPreview}
                       alt={template.ten}
-                      className="h-52 w-auto object-contain rounded shadow-sm border border-slate-200"
+                      loading="lazy"
+                      className="max-h-[296px] w-auto object-contain rounded bg-white shadow-[0_6px_20px_rgba(15,23,42,0.1)] border border-slate-200"
                     />
                   ) : (
-                    <MiniResume
-                      accent={template.mauChuDao}
-                      name={template.ten}
-                      role={template.viTriUngTuyen}
-                    />
+                    <div className="w-[210px]">
+                      <CVMiniPreview
+                        noiDung={fallbackData.noiDung}
+                        dinhDang={fallbackData.dinhDang}
+                        tieuDeFallback={template.ten}
+                        size="md"
+                      />
+                    </div>
                   )}
                 </div>
                 <div className="template-meta">
@@ -585,16 +746,17 @@ function Templates({
                     <p className="truncate">
                       {template.viTriUngTuyen} · {template.soCot}
                     </p>
-                    <div className="flex items-center gap-2 mt-1 text-[11px] font-semibold text-slate-500">
-                      <span className="inline-flex items-center gap-1">
-                        <Users size={11} className="text-[#1a91f0]" />
+                    <div className="flex items-center gap-2 mt-1.5 text-[11px] font-semibold text-slate-500">
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Users size={11} className="text-[#1B499F]" />
                         {luotDungMau[template.id] || 0} lượt chọn
                       </span>
-                      {maxLuotDung > 0 && (luotDungMau[template.id] || 0) === maxLuotDung && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded-full">
-                          <Flame size={10} /> Top chọn
-                        </span>
-                      )}
+                      {maxLuotDung > 0 &&
+                        (luotDungMau[template.id] || 0) === maxLuotDung && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">
+                            <Flame size={10} /> Được chọn nhiều
+                          </span>
+                        )}
                     </div>
                   </div>
                   <Button
@@ -604,7 +766,8 @@ function Templates({
                       onSelectTemplate(template);
                     }}
                   >
-                    Dùng Mẫu Này <Icon name="arrow" size={14} />
+                    <span>Dùng mẫu</span>
+                    <ArrowRight size={14} className="icon" />
                   </Button>
                 </div>
               </article>
@@ -616,182 +779,182 @@ function Templates({
   );
 }
 
-function Showcase() {
-  const items = [
-    ["Daniel Kim", "Software Engineer", "#2563EB"],
-    ["Olivia Martin", "Product Designer", "#BE185D"],
-    ["Marcus Lee", "Growth Marketing", "#0F766E"],
-    ["Anika Patel", "AI Specialist", "#4F46E5"],
-  ];
-  return (
-    <section className="showcase reveal-on-scroll">
-      <div className="showcase-intro">
-        <span>ĐƯỢC TẠO VỚI CVIFY PRO</span>
-        <h2>
-          Hồ sơ thực tế.
-          <br />
-          Cơ hội thực tế.
-        </h2>
-        <p>
-          Gia nhập cộng đồng ứng viên đang tự tin mở ra chương mới cho sự nghiệp
-          của mình.
-        </p>
-      </div>
-      <div className="showcase-track">
-        {items.map(([name, role, accent], index) => (
-          <div
-            className={`showcase-card card-${index} reveal-on-scroll reveal-delay-${index + 1}`}
-            key={name}
-          >
-            <MiniResume compact name={name} role={role} accent={accent} />
-            <div>
-              <span>{role}</span>
-              <b>{name}</b>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Features() {
   return (
-    <section
-      className="section feature-section reveal-on-scroll"
-      id="features"
-    >
-      <div className="section-heading centered">
-        <span className="eyebrow">HOÀN THIỆN ĐẾN TỪNG CHI TIẾT</span>
-        <h2>Tạo CV chuyên nghiệp chưa bao giờ dễ dàng đến thế.</h2>
-        <p>
-          Công cụ thông minh tự động chuẩn hóa định dạng, để bạn tập trung trọn
-          vẹn vào câu chuyện sự nghiệp của mình.
-        </p>
-      </div>
-      <div className="bento-grid">
-        <article className="bento-card reorder-card reveal-on-scroll reveal-delay-1">
-          <div className="bento-copy">
-            <span className="feature-icon">
-              <Icon name="layers" />
-            </span>
-            <h3>Sắp xếp trong vài giây</h3>
-            <p>
-              Kéo thả bất kỳ mục nào vào vị trí mong muốn. Toàn bộ tài liệu tự
-              động căn chỉnh lại mượt mà.
-            </p>
-          </div>
-          <div className="reorder-demo">
-            {["Kinh nghiệm làm việc", "Dự án thực tế", "Học vấn & Bằng cấp"].map(
-              (item, i) => (
-                <div className={i === 1 ? "floating" : ""} key={item}>
-                  <Icon name="drag" />
-                  <span>{item}</span>
-                  <small>
-                    {i === 0
-                      ? "3 vị trí"
-                      : i === 1
-                      ? "4 dự án"
-                      : "2 bằng cấp"}
-                  </small>
+    <section className="py-20 bg-[#F3F1EC] border-t border-b border-[#E4E1D9] reveal-on-scroll" id="features">
+      <div className="section">
+        <div className="section-heading centered mb-12">
+          <span className="eyebrow">CÔNG CỤ SOẠN THẢO THỰC DỤNG</span>
+          <h2>Mọi thành phần cần thiết cho một bộ hồ sơ chỉn chu.</h2>
+          <p>
+            Không cần căn lề hay kẻ bảng thủ công. Tập trung viết đúng kinh nghiệm và con số thực tế, hệ thống tự động giữ bố cục trang giấy A4 cân đối.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Thẻ 1: Bộ 10+ Thành phần hồ sơ mới */}
+          <article className="bg-white rounded-2xl border border-[#E4E1D9] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-2xs">
+            <div className="space-y-2.5">
+              <span className="w-10 h-10 rounded-xl bg-[#EEF3FB] text-[#1B499F] border border-[#CFDDF4] flex items-center justify-center">
+                <Layers size={19} />
+              </span>
+              <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                Kho tiện ích hồ sơ chuyên sâu &amp; thực tế
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Chèn nhanh ô Chỉ số thành tích (KPI), Người tham chiếu, Bảng thông tin nhận việc, Mã QR Portfolio và Chữ ký xác nhận chỉ với một cú nhấp chuột.
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-[#FAF9F6] border border-[#E4E1D9] p-4 grid grid-cols-2 gap-2.5">
+              {[
+                { icon: TrendingUp, ten: 'Chỉ số Thành tích KPI', moTa: '+138% Doanh số • 42 Dự án' },
+                { icon: UserCheck, ten: 'Người tham chiếu', moTa: 'Họ tên, chức vụ & liên hệ xác thực' },
+                { icon: QrCode, ten: 'Mã QR Portfolio', moTa: 'Quét mở nhanh sản phẩm thực tế' },
+                { icon: CheckCircle2, ten: 'Thông tin nhận việc', moTa: 'Thời gian nhận việc & hình thức' },
+              ].map((w) => {
+                const Ic = w.icon;
+                return (
+                  <div
+                    key={w.ten}
+                    className="bg-white rounded-lg border border-slate-200/80 p-2.5 flex items-start gap-2.5"
+                  >
+                    <span className="w-7 h-7 rounded-md bg-[#EEF3FB] text-[#1B499F] flex items-center justify-center shrink-0">
+                      <Ic size={14} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-800 truncate">{w.ten}</p>
+                      <p className="text-[10.5px] text-slate-500 truncate mt-0.5">{w.moTa}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </article>
+
+          {/* Thẻ 2: Đổi bố cục 1 cột <-> Đa cột */}
+          <article className="bg-white rounded-2xl border border-[#E4E1D9] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-2xs">
+            <div className="space-y-2.5">
+              <span className="w-10 h-10 rounded-xl bg-[#EEF3FB] text-[#1B499F] border border-[#CFDDF4] flex items-center justify-center">
+                <Columns2 size={19} />
+              </span>
+              <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                Chuyển đổi 1 cột &amp; đa cột giữ nguyên nội dung
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Linh hoạt thử nghiệm bố cục 1 cột truyền thống hoặc 2–4 cột hiện đại, tùy chỉnh tỷ lệ độ rộng từng cột mà không mất bất kỳ dòng dữ liệu nào.
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-[#FAF9F6] border border-[#E4E1D9] p-4 flex items-center justify-center gap-3.5">
+              <div className="w-[126px] bg-white rounded-lg border border-slate-200 p-2.5 shadow-2xs text-left text-[7px] text-slate-600 space-y-1">
+                <span className="text-[7.5px] font-extrabold text-slate-500 uppercase block">
+                  1 Cột ATS
+                </span>
+                <p className="font-bold text-slate-900 text-[8px] border-b border-slate-200 pb-0.5 truncate">
+                  Trần Thu Hà
+                </p>
+                <p className="text-[#1B499F] font-semibold truncate">Kế toán Tổng hợp</p>
+                <p className="leading-tight line-clamp-2 text-[6.5px]">
+                  • Báo cáo thuế &amp; quyết toán tài chính doanh nghiệp.
+                </p>
+              </div>
+              <span className="w-8 h-8 rounded-full bg-[#1B499F] text-white flex items-center justify-center shrink-0">
+                <ArrowRight size={14} />
+              </span>
+              <div className="w-[144px] bg-white rounded-lg border border-[#1B499F]/40 p-2.5 shadow-2xs text-left text-[6.8px] text-slate-600">
+                <span className="text-[7.5px] font-extrabold text-[#1B499F] uppercase block">
+                  2 Cột (35% - 65%)
+                </span>
+                <div className="grid grid-cols-12 gap-1.5 mt-1 items-start">
+                  <div className="col-span-4 pr-1 border-r border-slate-100 space-y-1">
+                    <img
+                      src="/images/candidates/tran-thu-ha.jpg"
+                      alt="Ảnh Trần Thu Hà"
+                      loading="lazy"
+                      className="w-6 h-6 rounded-full object-cover border border-slate-200"
+                    />
+                    <p className="text-[6px] font-semibold text-slate-700 leading-tight">
+                      MISA
+                      <br />
+                      SAP ERP
+                    </p>
+                  </div>
+                  <div className="col-span-8 space-y-0.5">
+                    <p className="font-bold text-slate-900 text-[7.5px] truncate">Trần Thu Hà</p>
+                    <p className="text-[#1B499F] font-semibold text-[6.5px] truncate">
+                      Kế toán Tổng hợp
+                    </p>
+                    <p className="text-[6px] leading-tight line-clamp-2">
+                      • Báo cáo thuế &amp; quyết toán tài chính.
+                    </p>
+                  </div>
                 </div>
-              )
-            )}
-          </div>
-        </article>
+              </div>
+            </div>
+          </article>
 
-        <article className="bento-card layout-card reveal-on-scroll reveal-delay-2">
-          <div className="bento-copy">
-            <span className="feature-icon">
-              <Icon name="file" />
-            </span>
-            <h3>1 Click đổi bố cục</h3>
-            <p>
-              Chuyển đổi linh hoạt giữa 1 cột và 2 cột mà không mất bất kỳ dòng
-              chữ hay định dạng nào.
-            </p>
-          </div>
-          <div className="layout-demo">
-            <div>
-              <i className="wide" />
-              <i />
-              <i />
-              <i className="short" />
+          {/* Thẻ 3: Chuẩn tiếng Việt & Hệ thống lọc ATS */}
+          <article className="bg-white rounded-2xl border border-[#E4E1D9] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-2xs">
+            <div className="space-y-2.5">
+              <span className="w-10 h-10 rounded-xl bg-emerald-50 text-[#15803D] border border-emerald-200 flex items-center justify-center">
+                <ShieldCheck size={19} />
+              </span>
+              <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                Tương thích hệ thống lọc hồ sơ ATS &amp; Tiếng Việt chuẩn
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Cấu trúc tiêu đề ngữ nghĩa rõ ràng, bảng mã Unicode UTF-8 sạch dấu giúp phần mềm tuyển dụng đọc chính xác Học vấn, Kinh nghiệm và Kỹ năng.
+              </p>
             </div>
-            <span>
-              <Icon name="arrow" />
-            </span>
-            <div className="two-col">
-              <aside>
-                <i />
-                <i />
-                <i />
-              </aside>
-              <main>
-                <i className="wide" />
-                <i />
-                <i />
-                <i className="short" />
-              </main>
-            </div>
-          </div>
-        </article>
 
-        <article className="bento-card ats-card reveal-on-scroll reveal-delay-3">
-          <div className="ats-visual">
-            <div className="score-ring">
-              <span>98</span>
-              <small>ĐIỂM ATS</small>
+            <div className="rounded-xl bg-emerald-50/50 border border-emerald-200/80 p-4 space-y-2">
+              {[
+                'Hiển thị trọn vẹn dấu tiếng Việt, không lỗi font khi mở trên mọi thiết bị',
+                'Văn bản thật 100% giúp HR bôi đen, sao chép email & số điện thoại dễ dàng',
+                'Tích hợp danh sách kiểm tra lỗi trình bày trước khi xuất file nộp đơn',
+              ].map((dong) => (
+                <div key={dong} className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                  <Check size={14} className="text-[#15803D] shrink-0" />
+                  <span>{dong}</span>
+                </div>
+              ))}
             </div>
-            <div className="checks">
-              <span>
-                <Icon name="check" /> Định dạng chuẩn hóa
-              </span>
-              <span>
-                <Icon name="check" /> UTF-8 sạch dấu tiếng Việt
-              </span>
-              <span>
-                <Icon name="check" /> Nhúng font chữ đầy đủ
-              </span>
-            </div>
-          </div>
-          <div className="bento-copy">
-            <span className="feature-icon">
-              <Icon name="shield" />
-            </span>
-            <h3>Tương thích mọi hệ thống ATS</h3>
-            <p>
-              Cấu trúc ngữ nghĩa chuẩn xác, đảm bảo phần mềm tuyển dụng bóc tách
-              chính xác kỹ năng và học vấn.
-            </p>
-          </div>
-        </article>
+          </article>
 
-        <article className="bento-card pdf-card reveal-on-scroll reveal-delay-4">
-          <div className="pdf-visual">
-            <div className="a4-page">
-              <span>A4</span>
-              <i />
-              <i />
-              <i />
+          {/* Thẻ 4: Khổ in A4 chuẩn xác & Đa trang */}
+          <article className="bg-white rounded-2xl border border-[#E4E1D9] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-2xs">
+            <div className="space-y-2.5">
+              <span className="w-10 h-10 rounded-xl bg-[#EEF3FB] text-[#1B499F] border border-[#CFDDF4] flex items-center justify-center">
+                <Printer size={19} />
+              </span>
+              <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                Khóa tỷ lệ giấy A4 &amp; Xuất PDF Vector sắc nét
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Màn hình hiển thị đúng tỷ lệ giấy in ISO 216 A4 (210 × 297 mm), chủ động quản lý CV 1 trang hoặc 2 trang mà không bị cắt đôi mục kinh nghiệm.
+              </p>
             </div>
-            <div className="quality-badge">
-              <Icon name="spark" />
-              <b>300 DPI</b>
-              <span>CHẤT LƯỢNG VECTOR</span>
+
+            <div className="rounded-xl bg-[#FAF9F6] border border-[#E4E1D9] p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-16 bg-white border border-slate-300 rounded shadow-2xs flex flex-col items-center justify-center">
+                  <FileText size={16} className="text-[#1B499F]" />
+                  <span className="text-[9px] font-extrabold text-slate-700 mt-0.5">ISO A4</span>
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-900">Độ phân giải in ấn 300 DPI</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Không chèn logo mờ • Dung lượng gọn nhẹ dễ đính kèm email
+                  </p>
+                </div>
+              </div>
+              <span className="px-2.5 py-1 rounded-md bg-white border border-[#E4E1D9] text-[11px] font-bold text-[#1B499F] shrink-0">
+                PDF Vector
+              </span>
             </div>
-          </div>
-          <div className="bento-copy">
-            <span className="feature-icon">
-              <Icon name="download" />
-            </span>
-            <h3>Xuất bản PDF Vector sắc nét</h3>
-            <p>
-              Sắc nét ở mọi mức độ thu phóng. Chuẩn kích thước in ấn ISO 216 A4
-              cho mọi lần xuất file.
-            </p>
-          </div>
-        </article>
+          </article>
+        </div>
       </div>
     </section>
   );
@@ -799,107 +962,192 @@ function Features() {
 
 function Comparison() {
   return (
-    <section
-      className="comparison-section reveal-on-scroll"
-      id="comparison"
-    >
-      <div className="section section-heading centered">
-        <span className="eyebrow">KHÁC BIỆT RÕ RÀNG</span>
-        <h2>Đừng để định dạng làm rào cản sự nghiệp.</h2>
-        <p>
-          Bản CV nên là chìa khóa mở ra cánh cửa phỏng vấn, không phải gánh nặng
-          căn chỉnh lề thủ công.
-        </p>
-      </div>
-      <div className="section comparison-grid">
-        <article className="comparison-card traditional reveal-on-scroll reveal-delay-1">
-          <div className="comparison-title">
-            <div>
-              <span>TRƯỚC ĐÂY</span>
-              <h3>CV Làm Bằng Word Thủ Công</h3>
-            </div>
-            <small>Phát hiện lỗi định dạng</small>
-          </div>
-          <div className="broken-page">
-            <div className="broken-heading">
-              <i />
-              <div>
-                <b>JASON MORRIS</b>
-                <span>Marketing Manager</span>
-              </div>
-            </div>
-            <div className="broken-content">
-              <i />
-              <i />
-              <i className="too-long" />
-              <h4>KINH NGHIỆM</h4>
-              <b>Marketing Director</b>
-              <i />
-              <i />
-              <div className="page-break">LỖI NHẢY TRANG NGOÀI Ý MUỐN</div>
-              <i />
-              <i />
-            </div>
-            <div className="error-note note-one">Chữ bị tràn lề</div>
-            <div className="error-note note-two">Mục bị chia cắt</div>
-          </div>
-          <ul>
-            <li>Font chữ bị thay đổi giữa các máy</li>
-            <li>Nội dung tự tràn sang trang trắng thừa</li>
-            <li>Máy quét ATS đọc sai cấu trúc bảng biểu</li>
-          </ul>
-        </article>
+    <section className="py-20 bg-[#FAF9F6] reveal-on-scroll" id="comparison">
+      <div className="section">
+        <div className="section-heading centered mb-12">
+          <span className="eyebrow">SO SÁNH THỰC TẾ</span>
+          <h2>Đừng để lỗi căn lề làm giảm ấn tượng ban đầu.</h2>
+          <p>
+            Nhà tuyển dụng trung bình chỉ dành 6–10 giây đọc lướt một bản CV. Trình bày gọn gàng, nhất quán giúp hồ sơ của bạn được ưu tiên đọc kỹ hơn.
+          </p>
+        </div>
 
-        <article className="comparison-card cvify reveal-on-scroll reveal-delay-2">
-          <div className="comparison-title">
-            <div>
-              <span>HIỆN TẠI</span>
-              <h3>CVify Pro</h3>
-            </div>
-            <small>
-              <Icon name="check" size={14} /> Đã kiểm định chuẩn ATS
-            </small>
-          </div>
-          <div className="perfect-page">
-            <div className="perfect-header">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Cột trái: Soạn thảo thủ công bị lệch bảng & rớt trang thực tế */}
+          <article className="rounded-2xl border border-[#E4E1D9] bg-white p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
               <div>
-                <b>JASON MORRIS</b>
-                <span>Marketing Manager</span>
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                  CÁCH LÀM CŨ
+                </span>
+                <h3 className="text-lg font-extrabold text-slate-900 mt-0.5">
+                  Kẻ bảng thủ công trên trình soạn thảo văn bản
+                </h3>
               </div>
-              <div className="initials">JM</div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold shrink-0">
+                <AlertCircle size={13} /> Dễ lệch định dạng
+              </span>
             </div>
-            <div className="perfect-grid">
-              <aside>
-                <h4>LIÊN HỆ</h4>
-                <i />
-                <i />
-                <h4>KỸ NĂNG</h4>
-                <i />
-                <i />
-                <i />
-              </aside>
-              <main>
-                <h4>MỤC TIÊU</h4>
-                <i />
-                <i />
-                <i />
-                <h4>KINH NGHIỆM</h4>
-                <b>Marketing Director</b>
-                <i />
-                <i />
-                <i />
-                <b>Brand Manager</b>
-                <i />
-                <i />
-              </main>
+
+            <div className="rounded-xl bg-[#F4F2ED] border border-dashed border-rose-200 p-4 sm:p-5 overflow-hidden">
+              <div className="max-w-[360px] mx-auto bg-white border border-slate-200 p-4 shadow-2xs space-y-2.5 text-left text-[9.5px] text-slate-600 relative">
+                <div className="flex items-start gap-2.5 border-b border-slate-200 pb-2.5">
+                  <img
+                    src="/images/candidates/nguyen-van-minh.jpg"
+                    alt="Ảnh hồ sơ Nguyễn Văn Minh"
+                    className="w-10 h-11 object-cover border border-slate-300 shrink-0"
+                  />
+                  <div>
+                    <p className="text-xs font-bold text-slate-800 tracking-tight">
+                      NGUYỄN VĂN MINH
+                    </p>
+                    <p className="text-[10px] text-slate-500">Trưởng nhóm Kinh doanh B2B</p>
+                    <p className="text-[8.5px] text-slate-400 mt-0.5">
+                      minh.nv@email.vn | 0903 456 789 | TP. Hồ Chí Minh
+                    </p>
+                  </div>
+                </div>
+
+                {/* Dòng bị tràn khung bảng thực tế */}
+                <div className="bg-rose-50/70 border border-rose-200 rounded px-2 py-1 -mr-7">
+                  <p className="font-bold text-slate-800 text-[9.5px]">
+                    KINH NGHIỆM LÀM VIỆC
+                  </p>
+                  <p className="text-[9px] text-rose-700 whitespace-nowrap">
+                    03/2023 - Nay: Trưởng nhóm Kinh doanh B2B — Công ty Giải pháp Số (chữ bị tràn khỏi lề phải trang in)
+                  </p>
+                </div>
+
+                <p className="text-[9px] leading-snug">
+                  • Phụ trách phát triển doanh thu khối khách hàng doanh nghiệp vừa và lớn tại TP.HCM.
+                </p>
+
+                {/* Vết ngắt trang cắt ngang mục kinh nghiệm */}
+                <div className="py-1 px-2 -mx-4 border-y border-dashed border-rose-400 bg-rose-50 text-center text-[9px] font-bold text-rose-700">
+                  --- Ngắt sang Trang 2 ngoài ý muốn làm đứt đôi mục Kinh nghiệm ---
+                </div>
+
+                <p className="text-[9px] leading-snug text-slate-400">
+                  • Rớt 2 dòng lẻ sang trang trắng thừa, lệch font chữ khi mở trên máy khác.
+                </p>
+              </div>
             </div>
-          </div>
-          <ul>
-            <li>Nhúng font chữ vector 300 DPI sắc nét</li>
-            <li>Căn lề chuẩn A4 cố định 1:1 hoàn hảo</li>
-            <li>Cấu trúc dữ liệu chuẩn cho máy quét ATS</li>
-          </ul>
-        </article>
+
+            <ul className="space-y-2 text-xs sm:text-[13px] text-slate-600">
+              <li className="flex items-start gap-2">
+                <span className="text-rose-600 font-bold">×</span>
+                <span>Lệch cột hoặc lỗi font chữ tiếng Việt khi mở trên máy tính của nhà tuyển dụng.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-rose-600 font-bold">×</span>
+                <span>Nội dung dễ bị rớt vài dòng lẻ sang trang trắng thừa thiếu chuyên nghiệp.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-rose-600 font-bold">×</span>
+                <span>Bảng biểu lồng nhau phức tạp khiến phần mềm lọc hồ sơ ATS đọc sai thứ tự.</span>
+              </li>
+            </ul>
+          </article>
+
+          {/* Cột phải: CVify Pro chuẩn A4 với ảnh thật và chữ thật 100% */}
+          <article className="rounded-2xl border-2 border-[#1B499F]/30 bg-white p-6 sm:p-7 space-y-5 shadow-[0_12px_32px_rgba(27,73,159,0.06)]">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#1B499F]">
+                  CHUẨN HÓA TRÊN CVIFY PRO
+                </span>
+                <h3 className="text-lg font-extrabold text-slate-900 mt-0.5">
+                  Khung giấy A4 cố định tỷ lệ &amp; chuẩn ATS
+                </h3>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold shrink-0">
+                <Check size={13} /> Đồng nhất 100%
+              </span>
+            </div>
+
+            <div className="rounded-xl bg-[#EEF3FB]/65 border border-[#D4E0F5] p-4 sm:p-5">
+              <div className="max-w-[360px] mx-auto bg-white border border-slate-200 rounded-md p-4 shadow-xs space-y-2.5 text-left text-[9.5px] text-slate-600">
+                <div className="flex items-center justify-between gap-3 border-b-2 border-[#1B499F] pb-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src="/images/candidates/nguyen-van-minh.jpg"
+                      alt="Ảnh chân dung Nguyễn Văn Minh"
+                      className="w-11 h-11 rounded-full object-cover border-2 border-[#1B499F]/30 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-slate-900 truncate">
+                        NGUYỄN VĂN MINH
+                      </p>
+                      <p className="text-[10px] font-bold text-[#1B499F] truncate">
+                        Trưởng nhóm Kinh doanh B2B
+                      </p>
+                      <p className="text-[8.5px] text-slate-500 truncate">
+                        minh.nv@email.vn • 0903 456 789
+                      </p>
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[8.5px] font-bold text-[#15803D] shrink-0">
+                    ISO A4
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-12 gap-3 pt-0.5">
+                  <div className="col-span-4 border-r border-slate-100 pr-2.5 space-y-1.5">
+                    <p className="text-[8.5px] font-extrabold text-[#1B499F] uppercase">
+                      Chỉ số KPI
+                    </p>
+                    <div className="rounded bg-[#FAF9F6] border border-slate-200/80 px-1.5 py-1">
+                      <p className="text-[10px] font-extrabold text-[#1B499F]">+138%</p>
+                      <p className="text-[8px] text-slate-500 leading-tight">Vượt doanh số năm</p>
+                    </div>
+                    <p className="text-[8.5px] font-extrabold text-[#1B499F] uppercase pt-1">
+                      Kỹ năng
+                    </p>
+                    <p className="text-[8.5px] text-slate-700 leading-snug">
+                      • Đàm phán B2B
+                      <br />• Quản trị CRM
+                      <br />• IELTS 7.0
+                    </p>
+                  </div>
+
+                  <div className="col-span-8 space-y-1.5">
+                    <p className="text-[8.5px] font-extrabold text-[#1B499F] uppercase">
+                      Kinh nghiệm làm việc
+                    </p>
+                    <div>
+                      <div className="flex justify-between font-bold text-slate-900 text-[9px]">
+                        <span>Trưởng nhóm Kinh doanh</span>
+                        <span className="text-slate-400">2023 — Nay</span>
+                      </div>
+                      <p className="text-[8.5px] font-semibold text-slate-600">
+                        Công ty Cổ phần Giải pháp Số Nam Việt
+                      </p>
+                      <p className="text-[8.5px] text-slate-600 leading-snug mt-0.5">
+                        • Mở mới 42 doanh nghiệp B2B, duy trì tỷ lệ tái ký hợp đồng đạt 94%.
+                        <br />• Đào tạo đội ngũ 8 chuyên viên tư vấn đạt chuẩn KPI quý.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ul className="space-y-2 text-xs sm:text-[13px] text-slate-700">
+              <li className="flex items-start gap-2">
+                <Check size={15} className="text-[#15803D] shrink-0 mt-0.5" />
+                <span>Giữ nguyên bố cục, phông chữ và khoảng cách dòng trên mọi máy tính, điện thoại.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check size={15} className="text-[#15803D] shrink-0 mt-0.5" />
+                <span>Quản lý rõ ràng Trang 1 và Trang 2, căn lề khổ giấy A4 chính xác đến từng milimet.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check size={15} className="text-[#15803D] shrink-0 mt-0.5" />
+                <span>Đổi mẫu khác hoặc nhân bản hồ sơ cho nhiều vị trí ứng tuyển chỉ trong vài giây.</span>
+              </li>
+            </ul>
+          </article>
+        </div>
       </div>
     </section>
   );
@@ -907,24 +1155,24 @@ function Comparison() {
 
 const faqs = [
   [
-    "CVify Pro có thực sự vượt qua được hệ thống lọc hồ sơ ATS không?",
-    "Có! Mọi mẫu thiết kế đều sử dụng mã chuẩn ngữ nghĩa, tiêu đề mục tiêu chuẩn quốc tế, font chữ vector nhúng sâu và văn bản có thể bóc tách chính xác bởi mọi phần mềm ATS hiện đại.",
+    'Hồ sơ xuất từ CVify Pro có vượt qua được phần mềm lọc CV (ATS) của doanh nghiệp không?',
+    'Có. Toàn bộ mẫu CV và các tiện ích mở rộng (KPI, Người tham chiếu, Thông tin ứng tuyển...) đều xuất ra lớp văn bản chuẩn ngữ nghĩa UTF-8, không biến chữ thành ảnh nên hệ thống ATS và nhà tuyển dụng đều đọc, tìm kiếm từ khóa chính xác.',
   ],
   [
-    "Tôi có thể tạo và tải CV hoàn toàn miễn phí không?",
-    "Hoàn toàn có thể! Bạn có thể tự do xây dựng, tùy chỉnh màu sắc, sắp xếp các khối và xuất file PDF chuẩn in ấn A4 miễn phí mà không bị chèn hình mờ (watermark).",
+    'Tôi có bị chèn logo mờ (watermark) khi tải file PDF miễn phí không?',
+    'Không. Bạn được toàn quyền thiết kế, thêm các thành phần mở rộng, tùy chỉnh màu sắc và xuất bản in PDF khổ A4 sắc nét hoàn toàn miễn phí mà không bị đóng dấu mờ.',
   ],
   [
-    "Hệ thống có hỗ trợ đầy đủ tiếng Việt có dấu không?",
-    "Có! CVify Pro sử dụng bảng mã chuẩn Unicode UTF-8 sạch, tương thích hoàn hảo với mọi ký tự tiếng Việt có dấu, đảm bảo không bao giờ bị lỗi font chữ khi nộp hồ sơ.",
+    'Khi đổi sang mẫu CV khác, nội dung tôi đã nhập có bị mất không?',
+    'Bạn có 2 lựa chọn rõ ràng khi chọn mẫu mới: giữ nguyên nội dung để áp sang bố cục mới hoặc sử dụng nội dung gợi ý sẵn của mẫu để biên tập nhanh theo ngành nghề.',
   ],
   [
-    "Tôi có thể đổi qua lại giữa bố cục 1 cột và 2 cột được không?",
-    "Có! Bạn chỉ cần nhấn chọn chế độ 1 Cột hoặc 2 Cột trong trình thiết kế. Toàn bộ nội dung Kinh nghiệm, Học vấn và Kỹ năng sẽ tự động được sắp xếp lại một cách hài hòa.",
+    'Hệ thống đối chiếu việc làm bên ngoài hoạt động như thế nào?',
+    'Tại khu vực Cộng đồng & Tìm việc, bạn có thể chọn bất kỳ bản CV nào đã lưu để đối chiếu tin tuyển dụng thực tế từ TopCV, CareerLink, VietnamWorks hoặc đăng ký nhận thông báo qua Chuông & Gmail khi có việc mới khớp vị trí.',
   ],
   [
-    "Dữ liệu cá nhân và hồ sơ của tôi có được bảo mật an toàn không?",
-    "Tuyệt đối an toàn. Dữ liệu của bạn được mã hóa an toàn và chỉ bạn mới có quyền chỉnh sửa, tải về hoặc chia sẻ liên kết CV của mình.",
+    'Thông tin cá nhân trong hồ sơ của tôi có được giữ riêng tư không?',
+    'Mặc định mọi bản CV bạn tạo trong mục Quản lý CV đều là riêng tư, chỉ tài khoản của bạn mới xem và chỉnh sửa được. Hồ sơ chỉ hiển thị công khai khi chính bạn chủ động chia sẻ lên Bảng tin cộng đồng.',
   ],
 ];
 
@@ -933,23 +1181,36 @@ function FAQ() {
   return (
     <section className="section faq-section reveal-on-scroll" id="faq">
       <div className="faq-aside">
-        <span className="eyebrow">GIẢI ĐÁP THẮC MẮC</span>
-        <h2>Chúng tôi luôn sẵn sàng hỗ trợ bạn.</h2>
+        <span className="eyebrow">CÂU HỎI THƯỜNG GẶP</span>
+        <h2>Giải đáp nhanh trước khi bạn bắt đầu.</h2>
         <p>
-          Tìm câu trả lời nhanh chóng cho thắc mắc của bạn, hoặc trò chuyện với
-          cố vấn tuyển dụng chuyên nghiệp.
+          Những thắc mắc phổ biến nhất của ứng viên khi chuẩn bị hồ sơ xin việc và xuất file PDF gửi nhà tuyển dụng.
         </p>
         <div className="mentor-card">
-          <div className="mentor-avatars">
-            <span>AM</span>
-            <span>JK</span>
-            <span>+</span>
+          <div className="flex items-center mb-3.5">
+            {[
+              { src: '/images/candidates/tran-thu-ha.jpg', alt: 'Chuyên viên kế toán Trần Thu Hà' },
+              { src: '/images/candidates/dang-hoang-khang.jpg', alt: 'Chuyên viên kinh doanh Đặng Hoàng Khang' },
+              { src: '/images/candidates/vo-ngoc-minh-thu.jpg', alt: 'Chuyên viên truyền thông Võ Ngọc Minh Thư' },
+            ].map((av, i) => (
+              <img
+                key={av.src}
+                src={av.src}
+                alt={av.alt}
+                loading="lazy"
+                className={`w-10 h-10 rounded-full object-cover border-2 border-white shadow-2xs ${
+                  i > 0 ? '-ml-2.5' : ''
+                }`}
+              />
+            ))}
           </div>
           <div>
-            <b>Cần cố vấn góp ý CV?</b>
-            <p>Đội ngũ chuyên gia HR sẵn sàng hỗ trợ phản hồi trong 24 giờ.</p>
-            <a href="mailto:hotro@cvify.pro">
-              Hỏi chuyên gia <Icon name="arrow" size={14} />
+            <b>Cần góp ý cách trình bày hồ sơ?</b>
+            <p>
+              Chia sẻ bản CV lên góc Cộng đồng nghề nghiệp để nhận đánh giá thực tế từ các thành viên và nhà tuyển dụng.
+            </p>
+            <a href="#community">
+              Đến góc Cộng đồng <ArrowRight size={14} />
             </a>
           </div>
         </div>
@@ -957,17 +1218,18 @@ function FAQ() {
       <div className="accordion">
         {faqs.map(([question, answer], index) => (
           <div
-            className={`faq-item ${open === index ? "open" : ""}`}
+            className={`faq-item ${open === index ? 'open' : ''}`}
             key={question}
           >
             <button
+              type="button"
               onClick={() => setOpen(open === index ? -1 : index)}
               aria-expanded={open === index}
             >
-              <span>{String(index + 1).padStart(2, "0")}</span>
+              <span>{String(index + 1).padStart(2, '0')}</span>
               <b>{question}</b>
               <i>
-                <Icon name="chevron" />
+                <ChevronDown size={16} />
               </i>
             </button>
             <div className="faq-answer">
@@ -983,39 +1245,44 @@ function FAQ() {
 function Footer() {
   const columns = [
     [
-      "Mẫu CV Theo Ngành",
-      "Kỹ Sư Phần Mềm IT",
-      "Kinh Doanh & B2B",
-      "Thiết Kế Sáng Tạo",
-      "Marketing & Tăng Trưởng",
+      'Mẫu CV Theo Ngành',
+      'Nhân Viên Kinh Doanh',
+      'Kỹ Sư Phần Mềm IT',
+      'Nhân Viên Kế Toán',
+      'Chuyên Viên Marketing',
     ],
     [
-      "Tính Năng Nổi Bật",
-      "Trình Tạo Bố Cục",
-      "Bộ Quét Điểm ATS",
-      "Xuất PDF Vector",
-      "Thư Xin Việc (Cover Letter)",
+      'Công Cụ Hồ Sơ',
+      'Trình Thiết Kế Khổ A4',
+      'Kho Tiện Ích KPI & QR',
+      'Kiểm Tra Chuẩn Trình Bày',
+      'Xuất Bản PDF Vector',
     ],
     [
-      "Tài Nguyên Tuyển Dụng",
-      "Cẩm Nang Viết CV",
-      "Nhật Ký Sự Nghiệp",
-      "Mẹo Phỏng Vấn",
-      "Cộng Đồng Nghề Nghiệp",
+      'Kết Nối Tuyển Dụng',
+      'Bảng Tin Cộng Đồng',
+      'Đối Chiếu Việc Làm',
+      'Tham Khảo CV Cùng Ngành',
+      'Bảng Xếp Hạng Hồ Sơ',
     ],
-    ["Pháp Lý & Hỗ Trợ", "Chính Sách Bảo Mật", "Điều Khoản Dịch Vụ", "Liên Hệ", "hotro@cvify.pro"],
+    [
+      'Thông Tin Hệ Thống',
+      'Hướng Dẫn Sử Dụng',
+      'Bảo Mật Hồ Sơ Cá Nhân',
+      'Chuẩn Giấy In ISO 216 A4',
+      'hotro@cvify.vn',
+    ],
   ];
   return (
-    <footer className="figma-footer reveal-on-scroll">
+    <footer className="figma-footer">
       <div className="footer-top">
         <div className="footer-brand">
           <Logo />
           <p>
-            Xây dựng bản CV thể hiện trọn vẹn năng lực tốt nhất của bạn—và được
-            đọc bởi đúng nhà tuyển dụng.
+            Nền tảng thiết kế, chuẩn hóa và quản lý hồ sơ ứng tuyển trực quan giúp ứng viên tự tin chinh phục nhà tuyển dụng Việt Nam.
           </p>
           <div className="footer-badge">
-            <Icon name="shield" size={16} /> Bảo mật dữ liệu hàng đầu
+            <ShieldCheck size={15} /> Hồ sơ riêng tư &amp; Xuất PDF chuẩn A4
           </div>
         </div>
         {columns.map(([title, ...items]) => (
@@ -1030,8 +1297,8 @@ function Footer() {
         ))}
       </div>
       <div className="footer-bottom">
-        <span>© 2026 CVify Pro. Phát triển phục vụ Đồ án Chuyên ngành CNTT.</span>
-        <span>Tiếng Việt (VN) · Chuẩn ISO 216 A4</span>
+        <span>© 2026 CVify Pro • Hệ thống thiết kế và quản lý CV trực quan chuẩn ATS.</span>
+        <span>Tiếng Việt (UTF-8) · Khổ chuẩn ISO 216 A4</span>
       </div>
     </footer>
   );
@@ -1044,7 +1311,7 @@ export const TrangChu = ({
   onMoDangKy,
   daDangNhap = false,
   onDangXuat,
-  tenNguoiDung = "Người Dùng",
+  tenNguoiDung = 'Người Dùng',
   avatarNguoiDung,
   anHeader = false,
 }: TrangChuProps) => {
@@ -1057,27 +1324,26 @@ export const TrangChu = ({
       return;
     }
     apDungMauCV(mau.mauHeThongId, true);
-    if ((cv.dinhDang.ngonNgu || "vi") !== mau.ngonNgu) {
+    if ((cv.dinhDang.ngonNgu || 'vi') !== mau.ngonNgu) {
       doiNgonNguCV(mau.ngonNgu);
     }
     onChuyenTrinhThietKe();
   };
 
-  // Hiệu ứng cuộn tới đâu xuất hiện tới đó (Scroll-Triggered Reveal)
   useEffect(() => {
-    const elements = document.querySelectorAll(".reveal-on-scroll");
+    const elements = document.querySelectorAll('.reveal-on-scroll');
     if (!elements.length) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-revealed");
+            entry.target.classList.add('is-revealed');
             observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.06, rootMargin: '0px 0px -30px 0px' }
     );
 
     elements.forEach((el) => observer.observe(el));
@@ -1085,18 +1351,21 @@ export const TrangChu = ({
   }, []);
 
   return (
-    <div id="top" className="min-h-screen bg-white font-sans antialiased selection:bg-[#2563eb] selection:text-white">
-      {/* 1. Header Navigation */}
+    <div
+      id="top"
+      className="min-h-screen bg-[#FAF9F6] text-slate-900 antialiased selection:bg-[#1B499F] selection:text-white"
+    >
+      {/* 1. Header dự phòng khi không dùng ThanhDauTrang */}
       {!anHeader && (
         <header className="figma-header">
           <nav className="figma-nav">
             <Logo />
-            <div className={`nav-links ${menuOpen ? "open" : ""}`}>
+            <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
               <a href="#templates" onClick={() => setMenuOpen(false)}>
                 Mẫu CV
               </a>
               <a href="#features" onClick={() => setMenuOpen(false)}>
-                Tính Năng
+                Công Cụ
               </a>
               <a href="#comparison" onClick={() => setMenuOpen(false)}>
                 So Sánh
@@ -1112,9 +1381,9 @@ export const TrangChu = ({
             <div className="flex items-center gap-3">
               {daDangNhap ? (
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-xs font-semibold text-slate-800">
-                    <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px]">
-                      {tenNguoiDung ? tenNguoiDung[0].toUpperCase() : "U"}
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E4E1D9] text-xs font-semibold text-slate-800">
+                    <span className="w-5 h-5 rounded-full bg-[#1B499F] text-white flex items-center justify-center text-[10px]">
+                      {tenNguoiDung ? tenNguoiDung[0].toUpperCase() : 'U'}
                     </span>
                     <span>{tenNguoiDung}</span>
                   </div>
@@ -1122,8 +1391,7 @@ export const TrangChu = ({
                     <button
                       type="button"
                       onClick={onDangXuat}
-                      className="text-xs text-slate-400 hover:text-rose-600 transition p-1"
-                      title="Đăng xuất"
+                      className="text-xs text-slate-500 hover:text-rose-600 transition p-1 cursor-pointer"
                     >
                       Đăng xuất
                     </button>
@@ -1134,14 +1402,14 @@ export const TrangChu = ({
                   <button
                     type="button"
                     onClick={onMoDangNhap}
-                    className="text-[13px] font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1 transition"
+                    className="text-[13px] font-semibold text-slate-700 hover:text-slate-900 px-2.5 py-1.5 transition cursor-pointer"
                   >
                     Đăng nhập
                   </button>
                   <button
                     type="button"
                     onClick={onMoDangKy}
-                    className="text-[13px] font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1 transition"
+                    className="text-[13px] font-semibold text-slate-700 hover:text-slate-900 px-2.5 py-1.5 transition cursor-pointer"
                   >
                     Đăng ký
                   </button>
@@ -1149,164 +1417,135 @@ export const TrangChu = ({
               )}
 
               <Button variant="small" onClick={onChuyenTrinhThietKe}>
-                Tạo CV Miễn Phí <Icon name="arrow" size={15} />
+                <span>Tạo CV Miễn Phí</span>
+                <ArrowRight size={14} className="icon" />
               </Button>
             </div>
 
             <button
+              type="button"
               className="menu-button"
-              aria-label="Mở menu"
+              aria-label="Mở menu điều hướng"
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              <Icon name="menu" />
+              <Menu size={20} />
             </button>
           </nav>
         </header>
       )}
 
       <main>
-        {/* 2. Hero Section — Nổi bật màu sắc chuyển sắc, tương phản với phần thân */}
-        <section className="hero section">
-          <div className="hero-copy">
-            <div className="announcement">
-              <span>MỚI</span> Hệ thống chấm điểm ATS thông minh hơn{" "}
-              <Icon name="arrow" size={14} />
-            </div>
-            <h1>
-              Tạo bản CV chuẩn ATS giúp bạn <em>trúng tuyển.</em>
-            </h1>
-            <p className="hero-sub">
-              Thiết kế hồ sơ chuyên nghiệp chuẩn ATS trong vài phút với định dạng
-              thông minh, bố cục được nhà tuyển dụng chứng nhận và xuất bản in A4
-              sắc nét.
-            </p>
-            <div className="hero-actions">
-              <Button onClick={onChuyenTrinhThietKe}>
-                Bắt đầu tạo CV miễn phí <Icon name="arrow" />
-              </Button>
-              <Button variant="secondary" href="#templates">
-                Xem mẫu CV
-              </Button>
-            </div>
-            <div className="social-proof">
-              <div className="avatar-stack">
-                <span>MC</span>
-                <span>DL</span>
-                <span>AR</span>
-                <span>+15K</span>
+        {/* 2. HERO BANNER ĐỘC QUYỀN CVIFY PRO — Phong cách Editorial Bento ấm áp, ảnh đời thực & hồ sơ A4 tương tác */}
+        <section className="border-b border-[#E4E1D9] bg-gradient-to-b from-[#FAF8F4] via-white to-[#F6F4EE] pt-8 pb-14 lg:pt-12 lg:pb-18 overflow-hidden">
+          <div className="section grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-9 items-center">
+            {/* Cột trái: Bản sắc riêng của CVify Pro — gần gũi, thực tế, không sao chép bất kỳ nền tảng nào */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#DED9CE] shadow-2xs text-xs font-bold text-[#1B499F]">
+                <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                <span>Thiết kế hồ sơ A4 &amp; kết nối việc làm thực tế</span>
               </div>
-              <div>
-                <div className="stars">
-                  ★★★★★ <b>4.9/5</b>
-                </div>
-                <p>Hơn 15,000+ ứng viên tin dùng</p>
-              </div>
-            </div>
-            <div className="hero-trust">
-              <span>Được tin dùng bởi ứng viên tại các tập đoàn hàng đầu</span>
-              <div className="hero-logos">
-                <b>Google</b>
-                <b>Meta</b>
-                <b>TikTok</b>
-                <b>VNG Corp</b>
-                <b>MoMo</b>
-              </div>
-            </div>
-          </div>
 
-          <div className="hero-visual">
-            <div className="blue-orbit" />
-            <div className="mockup-layer mockup-layer-one" />
-            <div className="mockup-layer mockup-layer-two" />
-            <BuilderMockup onExport={onChuyenTrinhThietKe} />
-            <svg
-              className="motion-path path-top"
-              viewBox="0 0 180 90"
-              aria-hidden="true"
-            >
-              <path d="M8 76C52 9 106 10 169 43" />
-              <path className="motion-arrow" d="m159 35 11 8-13 4" />
-            </svg>
-            <svg
-              className="motion-path path-bottom"
-              viewBox="0 0 190 100"
-              aria-hidden="true"
-            >
-              <path d="M8 17c29 69 96 82 173 39" />
-              <path className="motion-arrow" d="m172 50 10 6-11 7" />
-            </svg>
-            <div className="drag-cursor cursor-one">
-              <Icon name="drag" size={13} />
+              <h1 className="text-[32px] sm:text-[40px] xl:text-[44px] font-extrabold text-slate-900 tracking-[-0.028em] leading-[1.18]">
+                Hồ sơ chỉn chu đúng chuẩn tuyển dụng,{' '}
+                <span className="text-[#1B499F]">mở rộng cơ hội phỏng vấn.</span>
+              </h1>
+
+              <p className="text-[15.5px] sm:text-base text-slate-600 leading-[1.68] max-w-lg">
+                Soạn thảo trực tiếp trên khung giấy in A4 chuẩn tỷ lệ, bổ sung nhanh bảng chỉ số KPI, mã QR Portfolio và đối chiếu ngay với tin tuyển dụng phù hợp ngành nghề của bạn.
+              </p>
+
+              {/* 3 điểm khác biệt thực dụng chỉ có trên CVify Pro */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-0.5">
+                {[
+                  { icon: Printer, nhan: 'Giấy A4 chuẩn 1:1', phu: 'Xuất PDF 300 DPI' },
+                  { icon: TrendingUp, nhan: '10+ Tiện ích hồ sơ', phu: 'KPI, QR, Chữ ký' },
+                  { icon: Briefcase, nhan: 'Đối chiếu việc làm', phu: 'Khớp đúng vị trí' },
+                ].map((diem) => {
+                  const Icon = diem.icon;
+                  return (
+                    <div
+                      key={diem.nhan}
+                      className="rounded-xl bg-white/90 border border-[#E5E0D5] px-3 py-2.5 flex items-center sm:items-start sm:flex-col gap-2.5 sm:gap-1"
+                    >
+                      <Icon size={15} className="text-[#1B499F] shrink-0" />
+                      <div>
+                        <p className="text-xs font-extrabold text-slate-900 leading-tight">
+                          {diem.nhan}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">{diem.phu}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Button onClick={onChuyenTrinhThietKe}>
+                  <span>Bắt đầu thiết kế CV</span>
+                  <ArrowRight size={17} className="icon" />
+                </Button>
+                <Button variant="secondary" href="#templates">
+                  <span>Khám phá Kho mẫu</span>
+                </Button>
+              </div>
+
+              {/* Cụm ảnh ứng viên đời thực & cam kết sử dụng */}
+              <div className="pt-2 flex flex-wrap items-center gap-3.5 border-t border-[#EAE6DC]">
+                <div className="flex items-center">
+                  {[
+                    { src: '/images/candidates/vo-ngoc-minh-thu.jpg', alt: 'Ứng viên Võ Ngọc Minh Thư' },
+                    { src: '/images/candidates/dang-hoang-khang.jpg', alt: 'Ứng viên Đặng Hoàng Khang' },
+                    { src: '/images/candidates/tran-thu-ha.jpg', alt: 'Ứng viên Trần Thu Hà' },
+                    { src: '/images/candidates/nguyen-van-minh.jpg', alt: 'Ứng viên Nguyễn Văn Minh' },
+                  ].map((av, idx) => (
+                    <img
+                      key={av.src}
+                      src={av.src}
+                      alt={av.alt}
+                      className={`w-9 h-9 rounded-full object-cover border-2 border-white shadow-2xs ${
+                        idx > 0 ? '-ml-2.5' : ''
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="text-xs">
+                  <p className="font-bold text-slate-900">
+                    Hỗ trợ đa ngành nghề &amp; 4 ngôn ngữ (Việt, Anh, Nhật, Trung)
+                  </p>
+                  <p className="text-slate-500 mt-0.5">
+                    Miễn phí tải PDF sắc nét • Không chèn dấu mờ lên hồ sơ
+                  </p>
+                </div>
+              </div>
             </div>
-            <div className="floating-stat stat-top">
-              <span className="stat-icon stat-icon-blue">
-                <Icon name="spark" size={16} />
-              </span>
-              <span>
-                <b>Từ khóa nổi bật</b>Đã nhận diện động từ hành động
-              </span>
-            </div>
-            <div className="floating-stat stat-score">
-              <span className="stat-icon stat-icon-green">
-                <Icon name="shield" size={16} />
-              </span>
-              <span>
-                <b>
-                  Điểm ATS <strong>96</strong>
-                </b>
-                Tương thích xuất sắc
-              </span>
-            </div>
-            <div className="floating-stat stat-bottom">
-              <span className="stat-icon stat-icon-green">
-                <Icon name="check" size={16} />
-              </span>
-              <span>
-                <b>Sẵn sàng xuất file</b>Đạt mọi tiêu chuẩn A4
-              </span>
+
+            {/* Cột phải: Bố cục Editorial Bento riêng biệt (Ảnh ứng viên đời thực + Tờ CV A4 chuyển đổi theo ngành) */}
+            <div className="lg:col-span-7">
+              <KhungTrungBayHeroCVify onBatDau={onChuyenTrinhThietKe} />
             </div>
           </div>
         </section>
 
-        {/* 3. Showcase */}
-        <Showcase />
+        {/* 3. Quy trình 3 bước & Bộ hồ sơ mẫu thực tế theo ngành */}
+        <QuyTrinhVaHoSoThucTe onBatDau={onChuyenTrinhThietKe} />
 
-        {/* 4. Kho mẫu CV tuyển chọn (có sẵn bộ lọc Quan tâm nhiều nhất) */}
+        {/* 4. Kho mẫu CV tuyển chọn */}
         <Templates onSelectTemplate={handleChonMauTuTrangChu} />
 
-        {/* 4b. Top CV được đánh giá cao nhất để mọi người tham quan */}
+        {/* 4b. Bảng xếp hạng Top CV đánh giá cao & Mẫu nhiều người dùng nhất */}
         <TopCVNoiBatSection onChuyenTrinhThietKe={onChuyenTrinhThietKe} />
 
-        {/* 5. Tính năng Bento Grid */}
+        {/* 5. Lưới công cụ & tiện ích hồ sơ */}
         <Features />
 
-        {/* 6. So sánh trực quan Word vs CVify Pro */}
+        {/* 6. So sánh trực quan Word thủ công vs CVify Pro */}
         <Comparison />
 
-        {/* 7. Banner kêu gọi hành động CTA */}
-        <section className="cta-section reveal-on-scroll" id="community">
-          <div>
-            <span className="eyebrow">CƠ HỘI NGHỀ NGHIỆP BẮT ĐẦU TỪ ĐÂY</span>
-            <h2>Biến kinh nghiệm của bạn thành ấn tượng không thể bỏ qua.</h2>
-            <p>
-              Cùng hàng ngàn ứng viên xây dựng hồ sơ nổi bật thu hút nhà tuyển
-              dụng ngay hôm nay.
-            </p>
-            <Button onClick={onChuyenTrinhThietKe}>
-              Tạo CV Miễn Phí Ngay <Icon name="arrow" />
-            </Button>
-            <small>Không yêu cầu thẻ tín dụng · Xuất file bất kỳ lúc nào</small>
-          </div>
-          <div className="cta-decoration">
-            <span>CV</span>
-            <i />
-            <i />
-            <i />
-          </div>
-        </section>
-
-        {/* 7b. Bảng tin cộng đồng nghề nghiệp tương tác */}
-        <section className="section py-16 border-t border-slate-100 reveal-on-scroll">
+        {/* 7. Bảng tin cộng đồng nghề nghiệp & Đối chiếu việc làm */}
+        <section
+          id="community"
+          className="section py-16 border-t border-[#E4E1D9] reveal-on-scroll"
+        >
           <BangTinCongDong
             tenNguoiDung={tenNguoiDung}
             avatarNguoiDung={avatarNguoiDung}
@@ -1314,7 +1553,9 @@ export const TrangChu = ({
             onYeuCauDangNhap={onMoDangNhap}
             onApDungMauCV={(mauId) => {
               if (onChonMauTrucTiep) {
-                const timThay = DANH_SACH_MAU_CV.find((m) => m.mauHeThongId === mauId) || DANH_SACH_MAU_CV[0];
+                const timThay =
+                  DANH_SACH_MAU_CV.find((m) => m.mauHeThongId === mauId) ||
+                  DANH_SACH_MAU_CV[0];
                 if (timThay) {
                   onChonMauTrucTiep({ ...timThay, mauHeThongId: mauId });
                   return;
@@ -1323,6 +1564,36 @@ export const TrangChu = ({
               onChuyenTrinhThietKe();
             }}
           />
+        </section>
+
+        {/* 7b. Khung kêu gọi hành động phong cách Editorial sạch sẽ */}
+        <section className="section pb-8 reveal-on-scroll">
+          <div className="rounded-2xl bg-[#10244D] text-white p-8 sm:p-12 border border-[#1B3A75] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8 space-y-3.5">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-blue-200">
+                SẴN SÀNG CHO ĐỢT ỨNG TUYỂN TIẾP THEO
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                Hoàn thiện bản CV chỉn chu chỉ trong vài phút soạn thảo.
+              </h2>
+              <p className="text-sm sm:text-[15px] text-slate-200 leading-relaxed max-w-2xl">
+                Bắt đầu từ kho mẫu phân loại sẵn theo ngành hoặc tự tay sắp xếp bố cục trên khổ giấy A4 tiêu chuẩn — miễn phí xuất PDF ngay khi hoàn tất.
+              </p>
+            </div>
+            <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5">
+              <button
+                type="button"
+                onClick={onChuyenTrinhThietKe}
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-white hover:bg-[#FAF9F6] text-[#10244D] text-sm font-extrabold shadow-sm transition cursor-pointer"
+              >
+                <span>Tạo CV Miễn Phí Ngay</span>
+                <ArrowRight size={16} />
+              </button>
+              <span className="text-[11.5px] text-blue-200/90 text-center lg:text-right">
+                Không đóng dấu mờ · Tải PDF khổ A4 bất kỳ lúc nào
+              </span>
+            </div>
+          </div>
         </section>
 
         {/* 8. Hỏi đáp FAQ */}

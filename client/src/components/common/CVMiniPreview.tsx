@@ -92,6 +92,16 @@ export function taoDuLieuXemTruocChoMau(mau: {
     ? ['MISA / SAP', 'Báo cáo tài chính', 'Thuế GTGT', 'Excel nâng cao']
     : ['Lập kế hoạch', 'Phân tích số liệu', 'Giao tiếp', 'Quản lý dự án'];
 
+  const avatarMacDinh = laEn
+    ? '/images/candidates/dang-hoang-khang.jpg'
+    : viTri.toLowerCase().includes('kinh doanh')
+    ? '/images/candidates/dang-hoang-khang.jpg'
+    : viTri.toLowerCase().includes('kế toán')
+    ? '/images/candidates/tran-thu-ha.jpg'
+    : viTri.toLowerCase().includes('marketing')
+    ? '/images/candidates/vo-ngoc-minh-thu.jpg'
+    : '/images/candidates/nguyen-van-minh.jpg';
+
   return {
     noiDung: {
       thongTinCaNhan: {
@@ -100,6 +110,7 @@ export function taoDuLieuXemTruocChoMau(mau: {
         email: 'contact@cvify.vn',
         soDienThoai: '0901 234 567',
         diaChi: laEn ? 'Ho Chi Minh City' : 'TP. Hồ Chí Minh',
+        avatarUrl: avatarMacDinh,
       },
       gioiThieu,
       hocVan,
@@ -167,9 +178,79 @@ export const CVMiniPreview: React.FC<CVMiniPreviewProps> = ({
   const kinhNghiem: any[] = Array.isArray(noiDung?.kinhNghiem) ? noiDung.kinhNghiem : [];
   const kyNang: any[] = Array.isArray(noiDung?.kyNang) ? noiDung.kyNang : [];
   const duAn: any[] = Array.isArray(noiDung?.duAn) ? noiDung.duAn : [];
+  const khoiTuyChinh: any[] = Array.isArray(noiDung?.khoiTuyChinh)
+    ? noiDung.khoiTuyChinh.filter((k: any) => k && k.loaiWidget !== 'khoang-nghi-a4')
+    : [];
 
   const isLg = size === 'lg';
   const isSm = size === 'sm';
+
+  const renderMiniWidgets = () => {
+    if (khoiTuyChinh.length === 0) return null;
+    return khoiTuyChinh.slice(0, isLg ? 2 : 1).map((ktc: any, idx: number) => {
+      const dl = ktc?.duLieuWidget || {};
+      const loai = ktc?.loaiWidget || 'van-ban';
+      return (
+        <div key={ktc.id || idx}>
+          <p
+            className={`${isLg ? 'text-xs pb-1 mb-1' : isSm ? 'text-[5px] pb-0.5 mb-0.5' : 'text-[6.5px] pb-0.5 mb-1'} font-extrabold uppercase border-b truncate`}
+            style={{ color: mauChuDao, borderColor: `${mauChuDao}35` }}
+          >
+            {ktc.tieuDe || 'Thông tin thêm'}
+          </p>
+          {loai === 'chi-so-kpi' && Array.isArray(dl.kpis) ? (
+            <div className="grid grid-cols-3 gap-1">
+              {dl.kpis.slice(0, 3).map((k: any, i: number) => (
+                <div
+                  key={i}
+                  className="rounded border border-slate-200/80 bg-slate-50 px-1 py-0.5"
+                >
+                  <p
+                    className={`${isLg ? 'text-xs' : 'text-[6px]'} font-extrabold truncate`}
+                    style={{ color: mauChuDao }}
+                  >
+                    {k.conSo}
+                  </p>
+                  <p className={`${isLg ? 'text-[10px]' : 'text-[4.5px]'} text-slate-500 truncate`}>
+                    {k.nhan}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : loai === 'nguoi-tham-chieu' && Array.isArray(dl.thamChieus) ? (
+            <p className={`${isLg ? 'text-[11px]' : 'text-[5.2px]'} text-slate-600 truncate`}>
+              {dl.thamChieus[0]?.hoTen} — {dl.thamChieus[0]?.chucVuCongTy}
+            </p>
+          ) : loai === 'thong-tin-ung-tuyen' && Array.isArray(dl.thongTinUngTuyens) ? (
+            <div className="space-y-0.5">
+              {dl.thongTinUngTuyens.slice(0, 2).map((r: any, i: number) => (
+                <div key={i} className="flex justify-between gap-1">
+                  <span className={`${isLg ? 'text-[10.5px]' : 'text-[4.8px]'} text-slate-500 truncate`}>
+                    {r.nhan}
+                  </span>
+                  <span className={`${isLg ? 'text-[10.5px]' : 'text-[4.8px]'} font-semibold text-slate-800 truncate`}>
+                    {r.giaTri}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className={`${isLg ? 'text-[11px]' : 'text-[5px]'} text-slate-600 line-clamp-2`}>
+              {stripHtml(
+                ktc.noiDung ||
+                  dl.hopDiemNhan?.noiDung ||
+                  dl.danhSachIcons?.[0]?.noiDung ||
+                  dl.mocThoiGians?.[0]?.tieuDe ||
+                  dl.maQr?.url ||
+                  dl.chuKy?.hoTenKy ||
+                  ''
+              )}
+            </p>
+          )}
+        </div>
+      );
+    });
+  };
 
   const chuCaiDau = hoTen.charAt(0).toUpperCase() || 'U';
 
@@ -310,6 +391,9 @@ export const CVMiniPreview: React.FC<CVMiniPreviewProps> = ({
               </div>
             </div>
           )}
+
+          {/* Các thành phần tiện ích mở rộng */}
+          {renderMiniWidgets()}
         </div>
       </div>
     );
@@ -521,6 +605,9 @@ export const CVMiniPreview: React.FC<CVMiniPreviewProps> = ({
             ))}
           </div>
         )}
+
+        {/* Các thành phần tiện ích mở rộng */}
+        {renderMiniWidgets()}
       </div>
     </div>
   );

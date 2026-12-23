@@ -7,11 +7,13 @@ import type {
   CotTuChinh,
   DinhDangCV,
   DuAnItem,
+  DuLieuWidgetTuyChinh,
   HocVanItem,
   KhoiTuyChinhItem,
   KieuChuItem,
   KinhNghiemItem,
   KyNangItem,
+  LoaiWidgetTuyChinh,
   ThongTinCV,
   TruongLienHeTuyChinh,
   ViTriCot,
@@ -672,7 +674,11 @@ export interface KhoLuuTruCVState {
   themChungChi: (item?: Partial<Omit<ChungChiItem, 'id'>>) => void;
   suaChungChi: (id: string, item: Partial<ChungChiItem>) => void;
   xoaChungChi: (id: string) => void;
-  themKhoiTuyChinh: (tieuDe: string, noiDung?: string) => string;
+  themKhoiTuyChinh: (
+    tieuDe: string,
+    noiDung?: string,
+    loaiWidget?: LoaiWidgetTuyChinh
+  ) => string;
   suaKhoiTuyChinh: (id: string, item: Partial<KhoiTuyChinhItem>) => void;
   xoaKhoiTuyChinh: (id: string) => void;
 
@@ -1481,6 +1487,8 @@ export const useKhoLuuTruCV = create<KhoLuuTruCVState>()((set, get) => ({
     set((state) => {
       if (!khoiId) return state;
 
+      const laHienThi = (id: string) => state.cv.anHienKhoi[id] !== false;
+
       const boCucHienTai = state.cv.boCuc
         ? { ...state.cv.boCuc }
         : chuanHoaBoCuc(undefined, state.cv.thuTuKhoi);
@@ -1494,7 +1502,14 @@ export const useKhoLuuTruCV = create<KhoLuuTruCVState>()((set, get) => ({
         if (!col) return state;
 
         const index = col.khoiIds.indexOf(khoiId);
-        const targetIndex = huong === 'len' ? index - 1 : index + 1;
+        let targetIndex = huong === 'len' ? index - 1 : index + 1;
+        while (
+          targetIndex >= 0 &&
+          targetIndex < col.khoiIds.length &&
+          !laHienThi(col.khoiIds[targetIndex])
+        ) {
+          targetIndex = huong === 'len' ? targetIndex - 1 : targetIndex + 1;
+        }
         if (targetIndex < 0 || targetIndex >= col.khoiIds.length) return state;
 
         [col.khoiIds[index], col.khoiIds[targetIndex]] = [
@@ -1525,7 +1540,14 @@ export const useKhoLuuTruCV = create<KhoLuuTruCVState>()((set, get) => ({
         const index = danhSach.indexOf(khoiId);
         if (index === -1) return state;
 
-        const targetIndex = huong === 'len' ? index - 1 : index + 1;
+        let targetIndex = huong === 'len' ? index - 1 : index + 1;
+        while (
+          targetIndex >= 0 &&
+          targetIndex < danhSach.length &&
+          !laHienThi(danhSach[targetIndex])
+        ) {
+          targetIndex = huong === 'len' ? targetIndex - 1 : targetIndex + 1;
+        }
         if (targetIndex < 0 || targetIndex >= danhSach.length) return state;
 
         [danhSach[index], danhSach[targetIndex]] = [
@@ -1862,9 +1884,177 @@ export const useKhoLuuTruCV = create<KhoLuuTruCVState>()((set, get) => ({
       },
     })),
 
-  themKhoiTuyChinh: (tieuDe, noiDung = '') => {
-    const idMoi = `tc-${Date.now()}`;
+  themKhoiTuyChinh: (tieuDe, noiDung = '', loaiWidget = 'van-ban') => {
+    const idMoi = `tc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     set((state) => {
+      const hoTenMacDinh =
+        state.cv.thongTinCaNhan?.hoTen?.trim() || 'Nguyễn Minh Khoa';
+      const nowStamp = Date.now();
+
+      let iconMacDinh = 'Layers';
+      let tieuDeMacDinh = tieuDe.trim() || 'Mục Tùy Chỉnh';
+      let duLieuWidget: DuLieuWidgetTuyChinh | undefined = undefined;
+      let cotUuTienTrai = false;
+
+      switch (loaiWidget) {
+        case 'chi-so-kpi':
+          iconMacDinh = 'TrendingUp';
+          tieuDeMacDinh = tieuDe.trim() || 'Thành tích & Chỉ số KPI';
+          duLieuWidget = {
+            soCotKpi: 3,
+            kpis: [
+              { id: `kpi-1-${nowStamp}`, conSo: '+135%', nhan: 'Vượt chỉ tiêu doanh số quý' },
+              { id: `kpi-2-${nowStamp}`, conSo: '28+', nhan: 'Dự án triển khai thực tế' },
+              { id: `kpi-3-${nowStamp}`, conSo: '98%', nhan: 'Khách hàng đánh giá hài lòng' },
+            ],
+          };
+          break;
+        case 'thanh-muc-do':
+          iconMacDinh = 'Globe';
+          tieuDeMacDinh = tieuDe.trim() || 'Ngoại ngữ & Mức độ thành thạo';
+          cotUuTienTrai = true;
+          duLieuWidget = {
+            kieuHienThiMucDo: 'thanh',
+            mucDos: [
+              { id: `md-1-${nowStamp}`, ten: 'Tiếng Anh thương mại', ghiChu: 'IELTS 7.0', capDo: 4 },
+              { id: `md-2-${nowStamp}`, ten: 'Phân tích & Báo cáo số liệu', ghiChu: 'Thành thạo', capDo: 5 },
+              { id: `md-3-${nowStamp}`, ten: 'Đàm phán & Thuyết trình', ghiChu: 'Tốt', capDo: 4 },
+            ],
+          };
+          break;
+        case 'nhan-tu-khoa':
+          iconMacDinh = 'Tag';
+          tieuDeMacDinh = tieuDe.trim() || 'Công cụ & Sở thích';
+          cotUuTienTrai = true;
+          duLieuWidget = {
+            nhanTags: [
+              { id: `tag-1-${nowStamp}`, ten: 'Quản trị CRM' },
+              { id: `tag-2-${nowStamp}`, ten: 'Google Workspace' },
+              { id: `tag-3-${nowStamp}`, ten: 'Làm việc nhóm' },
+              { id: `tag-4-${nowStamp}`, ten: 'Đọc sách chuyên ngành' },
+            ],
+          };
+          break;
+        case 'danh-sach-icon':
+          iconMacDinh = 'Award';
+          tieuDeMacDinh = tieuDe.trim() || 'Điểm mạnh & Giải thưởng nổi bật';
+          duLieuWidget = {
+            kieuBulletIcon: 'check',
+            danhSachIcons: [
+              {
+                id: `dsi-1-${nowStamp}`,
+                noiDung: 'Nhân sự xuất sắc Quý III/2025 với tỷ lệ hoàn thành 135% kế hoạch.',
+              },
+              {
+                id: `dsi-2-${nowStamp}`,
+                noiDung: 'Khả năng phối hợp liên phòng ban và giải quyết vấn đề thực tế nhanh gọn.',
+              },
+              {
+                id: `dsi-3-${nowStamp}`,
+                noiDung: 'Chủ động chuẩn hóa quy trình giúp tiết kiệm 20% thời gian vận hành.',
+              },
+            ],
+          };
+          break;
+        case 'dong-thoi-gian':
+          iconMacDinh = 'Briefcase';
+          tieuDeMacDinh = tieuDe.trim() || 'Hoạt động & Cột mốc phát triển';
+          duLieuWidget = {
+            mocThoiGians: [
+              {
+                id: `tl-1-${nowStamp}`,
+                moc: '2024 - Nay',
+                tieuDe: 'Trưởng nhóm Dự án Chuyên môn',
+                moTa: 'Điều phối nhóm 6 thành viên, phụ trách đào tạo nhân sự mới và kiểm soát chất lượng đầu ra.',
+              },
+              {
+                id: `tl-2-${nowStamp}`,
+                moc: '2022 - 2024',
+                tieuDe: 'Ban Chủ nhiệm Câu lạc bộ Học thuật & Kết nối Doanh nghiệp',
+                moTa: 'Tổ chức 8 hội thảo hướng nghiệp thu hút hơn 1.200 sinh viên và doanh nghiệp tham dự.',
+              },
+            ],
+          };
+          break;
+        case 'hop-diem-nhan':
+          iconMacDinh = 'Sparkles';
+          tieuDeMacDinh = tieuDe.trim() || 'Giá trị cốt lõi mang lại';
+          duLieuWidget = {
+            hopDiemNhan: {
+              nhanPhu: 'Định hướng đóng góp cho doanh nghiệp',
+              noiDung:
+                'Luôn đặt hiệu quả công việc thực tế và trải nghiệm khách hàng làm trọng tâm; sẵn sàng chịu trách nhiệm với mục tiêu tăng trưởng dài hạn của đội ngũ.',
+            },
+          };
+          break;
+        case 'nguoi-tham-chieu':
+          iconMacDinh = 'User';
+          tieuDeMacDinh = tieuDe.trim() || 'Người tham chiếu';
+          duLieuWidget = {
+            thamChieus: [
+              {
+                id: `ref-1-${nowStamp}`,
+                hoTen: 'Ông Trần Quốc Bảo',
+                chucVuCongTy: 'Trưởng phòng Kinh doanh — Công ty Cổ phần Giải pháp Số Việt',
+                lienHe: '0903 456 789 • bao.tran@doanhnghiep.vn',
+              },
+            ],
+          };
+          break;
+        case 'ma-qr-portfolio':
+          iconMacDinh = 'Globe';
+          tieuDeMacDinh = tieuDe.trim() || 'Hồ sơ năng lực (Portfolio)';
+          cotUuTienTrai = true;
+          duLieuWidget = {
+            maQr: {
+              tieuDe: 'Quét mã xem Portfolio & Dự án thực tế',
+              ghiChu: 'Tổng hợp sản phẩm, báo cáo mẫu và chứng nhận tiêu biểu',
+              url: 'https://portfolio.cvify.vn',
+            },
+          };
+          break;
+        case 'thong-tin-ung-tuyen':
+          iconMacDinh = 'CheckCircle2';
+          tieuDeMacDinh = tieuDe.trim() || 'Thông tin ứng tuyển bổ sung';
+          cotUuTienTrai = true;
+          duLieuWidget = {
+            thongTinUngTuyens: [
+              { id: `tt-1-${nowStamp}`, nhan: 'Thời gian nhận việc', giaTri: 'Có thể nhận việc ngay' },
+              { id: `tt-2-${nowStamp}`, nhan: 'Hình thức làm việc', giaTri: 'Toàn thời gian (Full-time)' },
+              { id: `tt-3-${nowStamp}`, nhan: 'Khu vực & Công tác', giaTri: 'TP.HCM • Sẵn sàng đi công tác' },
+              { id: `tt-4-${nowStamp}`, nhan: 'Mức lương kỳ vọng', giaTri: 'Thỏa thuận theo năng lực' },
+            ],
+          };
+          break;
+        case 'chu-ky-cam-ket':
+          iconMacDinh = 'ShieldCheck';
+          tieuDeMacDinh = tieuDe.trim() || 'Cam kết thông tin hồ sơ';
+          duLieuWidget = {
+            chuKy: {
+              loiCamKet:
+                'Tôi xin cam đoan những thông tin, bằng cấp và kinh nghiệm trình bày trong hồ sơ này là hoàn toàn trung thực và chính xác.',
+              diaDiemNgay: `TP. Hồ Chí Minh, ngày ${new Date().getDate()} tháng ${
+                new Date().getMonth() + 1
+              } năm ${new Date().getFullYear()}`,
+              hoTenKy: hoTenMacDinh,
+              anhChuKy: '',
+            },
+          };
+          break;
+        case 'khoang-nghi-a4':
+          iconMacDinh = 'Layers';
+          tieuDeMacDinh = tieuDe.trim() || 'Khoảng nghỉ căn trang A4';
+          duLieuWidget = {
+            khoangNghi: {
+              chieuCao: 20,
+              hienDuongKe: true,
+            },
+          };
+          break;
+        default:
+          break;
+      }
+
       const boCucHienTai = state.cv.boCuc
         ? { ...state.cv.boCuc }
         : chuanHoaBoCuc(undefined, state.cv.thuTuKhoi);
@@ -1874,7 +2064,9 @@ export const useKhoLuuTruCV = create<KhoLuuTruCVState>()((set, get) => ({
         khoiIds: [...c.khoiIds],
       }));
       if (dsCot.length > 0) {
-        dsCot[dsCot.length - 1].khoiIds.push(idMoi);
+        const indexCotDich =
+          cotUuTienTrai && dsCot.length > 1 ? 0 : dsCot.length - 1;
+        dsCot[indexCotDich].khoiIds.push(idMoi);
       }
 
       const synced = dongBoCotCoDinhTuDanhSachCot(dsCot);
@@ -1882,13 +2074,22 @@ export const useKhoLuuTruCV = create<KhoLuuTruCVState>()((set, get) => ({
       return {
         cv: {
           ...state.cv,
+          dinhDang: {
+            ...state.cv.dinhDang,
+            iconKhoi: {
+              ...(state.cv.dinhDang.iconKhoi || {}),
+              [idMoi]: iconMacDinh,
+            },
+          },
           khoiTuyChinh: [
             ...(state.cv.khoiTuyChinh || []),
             {
               id: idMoi,
-              tieuDe: tieuDe.trim() || 'Mục Tùy Chỉnh',
+              tieuDe: tieuDeMacDinh,
               noiDung,
-              iconName: 'Layers',
+              iconName: iconMacDinh,
+              loaiWidget,
+              ...(duLieuWidget ? { duLieuWidget } : {}),
             },
           ],
           thuTuKhoi: [...(state.cv.thuTuKhoi || []), idMoi],

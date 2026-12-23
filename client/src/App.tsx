@@ -319,7 +319,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f2ee] font-sans flex flex-col text-slate-800">
+    <div className="min-h-screen bg-[#FAF9F6] font-sans flex flex-col text-slate-900">
       {/* ========================================================= */}
       {/* 1. THANH HEADER NGANG CÓ DROPDOWN TRÊN CÙNG               */}
       {/* ========================================================= */}

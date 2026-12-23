@@ -317,12 +317,10 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = () => {
               <button
                 type="button"
                 onClick={() => setMoModalNhapCV(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold pl-1.5 pr-2.5 py-1 rounded-lg border border-slate-200/90 text-slate-700 bg-white hover:bg-sky-50/60 hover:border-sky-200 hover:text-slate-900 transition active:scale-[0.98] cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
                 title="Lấy nội dung từ CV cũ đưa vào layout mới"
               >
-                <span className="w-5 h-5 rounded-md bg-sky-100/90 text-[#1a91f0] flex items-center justify-center shrink-0">
-                  <FileUp size={12} strokeWidth={2.2} />
-                </span>
+                <FileUp size={13.5} strokeWidth={1.75} className="text-slate-500 shrink-0" />
                 <span>Nhập CV cũ</span>
               </button>
             )}
@@ -331,12 +329,10 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = () => {
               <button
                 type="button"
                 onClick={() => setMoModalSoKhopJD(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold pl-1.5 pr-2.5 py-1 rounded-lg border border-slate-200/90 text-slate-700 bg-white hover:bg-indigo-50/60 hover:border-indigo-200 hover:text-slate-900 transition active:scale-[0.98] cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
                 title="So khớp CV với Tin tuyển dụng thực tế & dự đoán câu hỏi phỏng vấn"
               >
-                <span className="w-5 h-5 rounded-md bg-indigo-100/90 text-indigo-600 flex items-center justify-center shrink-0">
-                  <Target size={12} strokeWidth={2.2} />
-                </span>
+                <Target size={13.5} strokeWidth={1.75} className="text-slate-500 shrink-0" />
                 <span>So khớp JD</span>
               </button>
             )}
@@ -344,16 +340,14 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = () => {
             <button
               type="button"
               onClick={() => setMoModalDanhGia(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold pl-1.5 pr-2.5 py-1 rounded-lg border border-slate-200/90 text-slate-700 bg-white hover:bg-amber-50/70 hover:border-amber-200 hover:text-slate-900 transition active:scale-[0.98] cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
               title={
                 laNguoiDanhGiaNgoai
                   ? 'Chấm điểm và gửi nhận xét cho bản CV này'
                   : 'Chia sẻ liên kết & Xem đánh giá CV'
               }
             >
-              <span className="w-5 h-5 rounded-md bg-amber-100/90 text-amber-600 flex items-center justify-center shrink-0">
-                <Award size={12} strokeWidth={2.2} />
-              </span>
+              <Award size={13.5} strokeWidth={1.75} className="text-slate-500 shrink-0" />
               <span>{laNguoiDanhGiaNgoai ? 'Chấm điểm CV này' : 'Đánh giá CV'}</span>
             </button>
 
@@ -363,10 +357,10 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = () => {
             <button
               type="button"
               onClick={() => setMoModalXemTruoc(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-800 transition active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
               title="Xem trước CV ở chế độ bản in thực tế"
             >
-              <Eye size={14} strokeWidth={2} className="text-slate-600" />
+              <Eye size={13.5} strokeWidth={1.75} className="text-slate-600 shrink-0" />
               <span>Xem trước</span>
             </button>
 

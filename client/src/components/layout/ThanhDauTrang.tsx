@@ -96,7 +96,7 @@ export const ThanhDauTrang: React.FC<ThanhDauTrangProps> = ({
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/75 print:hidden">
+      <header className="fixed top-0 left-0 right-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#E5E2DA] print:hidden">
         <div className="h-16 max-w-[1400px] mx-auto px-5 sm:px-9 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
           {/* TRÁI: LOGO BIỂU TƯỢNG RIÊNG CỦA CVIFY STUDIO */}
           <div className="flex items-center justify-start">
@@ -105,23 +105,21 @@ export const ThanhDauTrang: React.FC<ThanhDauTrangProps> = ({
               onClick={onVeTrangChu}
               className="flex items-center gap-2.5 cursor-pointer group shrink-0 text-left"
             >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0f172a] via-[#1d4ed8] to-[#38bdf8] p-[1px] shadow-sm group-hover:shadow-md group-hover:scale-[1.03] transition">
-              <div className="w-full h-full rounded-[11px] bg-gradient-to-br from-[#111c44] to-[#1d4ed8] flex items-center justify-center relative overflow-hidden">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="4" y="3" width="12" height="18" rx="3" stroke="white" strokeWidth="2.1" />
-                  <path d="M8 8.5H12.5" stroke="white" strokeWidth="2" strokeLinecap="round" />
-                  <path d="M8 12.5H12.5" stroke="#93c5fd" strokeWidth="2" strokeLinecap="round" />
-                  <path d="M8 16.5H10.8" stroke="#93c5fd" strokeWidth="2" strokeLinecap="round" />
-                  <circle cx="18.5" cy="6.5" r="2.5" fill="#38bdf8" />
-                </svg>
-              </div>
+            <div className="w-9 h-9 rounded-xl bg-[#1B499F] shadow-2xs group-hover:bg-[#153A80] transition flex items-center justify-center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4" y="3" width="12" height="18" rx="2.5" stroke="white" strokeWidth="2" />
+                <path d="M7.8 8.5H12.4" stroke="white" strokeWidth="1.9" strokeLinecap="round" />
+                <path d="M7.8 12.2H12.4" stroke="#BFDBFE" strokeWidth="1.9" strokeLinecap="round" />
+                <path d="M7.8 15.9H10.6" stroke="#BFDBFE" strokeWidth="1.9" strokeLinecap="round" />
+                <rect x="17.5" y="5" width="3" height="11" rx="1.2" fill="#93C5FD" />
+              </svg>
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-[19px] tracking-[-0.03em] text-slate-900 group-hover:text-[#1d4ed8] transition">
+              <span className="font-extrabold text-[19px] tracking-[-0.025em] text-slate-900 group-hover:text-[#1B499F] transition">
                 CVify
               </span>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-50 text-[#1d4ed8] border border-blue-200/70">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#EEF3FB] text-[#1B499F] border border-[#C9D8F2]">
                 Pro
               </span>
             </div>
@@ -131,14 +129,14 @@ export const ThanhDauTrang: React.FC<ThanhDauTrangProps> = ({
           {/* GIỮA: THANH DOCK DẠNG PILL ĐỘC BẢN (CENTERED SEGMENTED NAV) */}
           <nav
             aria-label="Điều hướng chính"
-            className="hidden md:flex items-center bg-slate-100/85 border border-slate-200/80 rounded-full p-1 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)]"
+            className="hidden md:flex items-center bg-[#EFECE6] border border-[#E2DFD7] rounded-full p-1"
           >
             <button
               type="button"
               onClick={() => dieuHuong('trang-chu')}
               className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition cursor-pointer ${
                 manHinhHienTai === 'trang-chu'
-                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/70'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >

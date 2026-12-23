@@ -233,19 +233,25 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-5 animate-fade-in">
-      {/* Header Kho Mẫu */}
-      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="text-[11px] font-bold text-[#1a91f0] uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-full border border-blue-200/60 inline-flex items-center gap-1.5 mb-2">
-            <LayoutTemplate size={13} />
-            Kho Mẫu CV Chuẩn ATS
-          </span>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            Chọn Mẫu CV Phù Hợp Với Bạn
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-6 animate-fade-in">
+      {/* Header Kho Mẫu — Editorial Basic nhưng có điểm nhấn sắc sảo */}
+      <div className="relative overflow-hidden bg-white p-6 sm:p-7 rounded-2xl border border-[#E2DED4] shadow-[0_6px_24px_rgba(15,23,42,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="h-1.5 w-full bg-[#1B499F] absolute top-0 left-0 right-0" />
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold text-[#1B499F] uppercase tracking-wider bg-[#EEF3FB] px-3 py-1 rounded-md border border-[#CFDDF4] inline-flex items-center gap-1.5">
+              <LayoutTemplate size={13} />
+              Thư viện mẫu CV thực tế
+            </span>
+            <span className="text-[11px] font-semibold text-slate-600 bg-[#FAF9F6] border border-[#E4E1D9] px-2.5 py-1 rounded-md tabular-nums">
+              {mauTuServer.length} mẫu chuẩn A4
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight">
+            Kho Mẫu CV Tuyển Dụng Theo Ngành Nghề
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Lọc theo phong cách thiết kế, vị trí ứng tuyển và ngôn ngữ tham khảo (Việt, Anh, Nhật, Trung).
+          <p className="text-xs sm:text-sm text-slate-600">
+            Chọn giữ sẵn nội dung gợi ý của mẫu để chỉnh sửa nhanh, hoặc áp dụng khung bố cục cho hồ sơ trắng.
           </p>
         </div>
 
@@ -253,26 +259,25 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
           <button
             type="button"
             onClick={() => (onTaoCVTuViet ? onTaoCVTuViet() : onChuyenTrinhThietKe())}
-            className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs rounded-xl transition cursor-pointer inline-flex items-center gap-1.5"
+            className="min-h-[42px] px-4 py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition cursor-pointer inline-flex items-center gap-2 shadow-2xs"
           >
-            <PenLine size={14} className="text-[#1a91f0]" />
+            <PenLine size={14} />
             <span>Tạo CV trống tự viết</span>
           </button>
         </div>
       </div>
 
-      {/* Bộ lọc tổng hợp: Tìm kiếm vị trí bất kỳ + 3 Phong cách + 4 Vị trí nổi bật + Ngôn ngữ */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3.5">
-        {/* Hàng 1: 3 loại phong cách + Tìm kiếm tự do + Ngôn ngữ */}
+      {/* Bộ lọc tổng hợp */}
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2DED4] shadow-2xs space-y-3.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: 'tat-ca' as const, nhan: 'Tất cả mẫu', icon: LayoutTemplate },
               { id: 'danh-gia-cao' as const, nhan: `Đánh giá cao (${topCVNoiBat.length})`, icon: Trophy },
-              { id: 'quan-tam-nhieu' as const, nhan: 'Quan tâm nhiều nhất', icon: Flame },
+              { id: 'quan-tam-nhieu' as const, nhan: 'Được chọn nhiều', icon: Flame },
               { id: 'don-gian' as const, nhan: 'Đơn giản', icon: FileText },
-              { id: 'an-tuong' as const, nhan: 'Ấn tượng', icon: Sparkles },
               { id: 'chuyen-nghiep' as const, nhan: 'Chuyên nghiệp', icon: Briefcase },
+              { id: 'an-tuong' as const, nhan: 'Ấn tượng', icon: Sparkles },
             ].map((tab) => {
               const Icon = tab.icon;
               const dangChon = boLocPhongCach === tab.id;
@@ -283,8 +288,8 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                   onClick={() => setBoLocPhongCach(tab.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                     dangChon
-                      ? 'bg-[#1a91f0] text-white border-[#1a91f0] shadow-2xs'
-                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200/80'
+                      ? 'bg-[#1B499F] text-white border-[#1B499F] shadow-2xs'
+                      : 'bg-[#FAF9F6] hover:bg-[#F1EFE9] text-slate-700 border-[#E4E1D9]'
                   }`}
                 >
                   <Icon size={14} strokeWidth={1.8} />
@@ -295,8 +300,7 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
           </div>
 
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-            {/* Ô tìm kiếm vị trí ứng tuyển bất kỳ (kể cả vị trí mới do Admin thêm) */}
-            <div className="relative flex-1 sm:w-56">
+            <div className="relative flex-1 sm:w-60">
               <Search
                 size={14}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
@@ -306,26 +310,25 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                 value={tuKhoa}
                 onChange={(e) => setTuKhoa(e.target.value)}
                 placeholder="Tìm vị trí, ngành nghề..."
-                className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1a91f0] rounded-xl pl-8 pr-7 py-2 text-slate-800 focus:outline-none transition"
+                className="w-full text-xs bg-[#FAF9F6] focus:bg-white border border-[#DEDAD0] focus:border-[#1B499F] rounded-xl pl-8 pr-7 py-2.5 text-slate-800 focus:outline-none transition"
               />
               {tuKhoa && (
                 <button
                   type="button"
                   onClick={() => setTuKhoa('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
                   <X size={13} />
                 </button>
               )}
             </div>
 
-            {/* Lọc Ngôn ngữ */}
             <div className="flex items-center gap-1.5 shrink-0">
-              <Globe size={14} className="text-[#1a91f0] hidden sm:block" />
+              <Globe size={14} className="text-[#1B499F] hidden sm:block" />
               <select
                 value={boLocNgonNgu}
                 onChange={(e) => setBoLocNgonNgu(e.target.value as NgonNguMauCV | 'tat-ca')}
-                className="text-xs font-semibold bg-slate-50 hover:bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-[#1a91f0] cursor-pointer"
+                className="text-xs font-semibold bg-[#FAF9F6] hover:bg-white border border-[#DEDAD0] rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-[#1B499F] cursor-pointer"
               >
                 <option value="tat-ca">Tất cả ngôn ngữ</option>
                 <option value="vi">VI • Tiếng Việt</option>
@@ -337,20 +340,19 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
           </div>
         </div>
 
-        {/* Hàng 2: Mẫu CV theo vị trí ứng tuyển (4 vị trí nổi bật) */}
-        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div className="pt-3 border-t border-[#EFECE6] flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1 inline-flex items-center gap-1">
-              <Briefcase size={12} className="text-emerald-600" />
+              <Briefcase size={12} className="text-[#15803D]" />
               Vị trí ứng tuyển:
             </span>
             <button
               type="button"
               onClick={() => setBoLocViTri('tat-ca')}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                 boLocViTri === 'tat-ca'
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200'
+                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                  : 'bg-white hover:bg-[#FAF9F6] text-slate-600 border-[#E4E1D9]'
               }`}
             >
               Tất cả vị trí
@@ -362,10 +364,10 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                   key={viTri}
                   type="button"
                   onClick={() => setBoLocViTri(viTri)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                     active
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
-                      : 'bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border-slate-200 hover:border-emerald-300'
+                      ? 'bg-[#15803D] text-white border-[#15803D] shadow-2xs'
+                      : 'bg-white hover:bg-emerald-50/70 text-slate-700 hover:text-[#15803D] border-[#E4E1D9]'
                   }`}
                 >
                   {viTri}
@@ -374,7 +376,7 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
             })}
           </div>
 
-          <span className="text-[11px] font-semibold text-slate-400">
+          <span className="text-xs font-semibold text-slate-500 tabular-nums">
             Hiển thị {danhSachLoc.length} mẫu
           </span>
         </div>
@@ -488,14 +490,14 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
             return (
               <div
                 key={mau.id}
-                className="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-md hover:border-[#1a91f0]/50 transition-all duration-200 flex flex-col justify-between group"
+                className="bg-white rounded-2xl border border-[#E2DED4] overflow-hidden shadow-[0_4px_16px_rgba(15,23,42,0.03)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.09)] hover:border-[#BDB7AA] transition-all duration-200 flex flex-col justify-between group"
               >
                 <div>
-                  {/* Khung xem trước giao diện CV thực tế */}
-                  <div className="bg-slate-100/80 p-4 flex items-center justify-center relative overflow-hidden border-b border-slate-100">
+                  {/* Khung xem trước giao diện CV thực tế trên nền bàn giấy */}
+                  <div className="bg-[#EFEDE7] p-5 flex items-center justify-center relative overflow-hidden border-b border-[#E4E1D9]">
                     {boLocPhongCach === 'quan-tam-nhieu' && (
                       <span
-                        className={`absolute bottom-3 left-3 z-10 px-2.5 py-0.5 rounded-full text-[10.5px] font-black shadow-xs ${
+                        className={`absolute bottom-3 left-3 z-10 px-2.5 py-0.5 rounded-md text-[10.5px] font-extrabold shadow-2xs ${
                           idx === 0
                             ? 'bg-amber-400 text-slate-950'
                             : idx === 1
@@ -505,7 +507,7 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                             : 'bg-slate-900 text-white'
                         }`}
                       >
-                        Top #{idx + 1}
+                        Hạng #{idx + 1}
                       </span>
                     )}
 
@@ -513,29 +515,29 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                       <img
                         src={mau.hinhAnhPreview}
                         alt={mau.ten}
-                        className="w-[215px] aspect-[210/297] object-cover rounded-lg shadow-md border border-slate-200 group-hover:scale-[1.02] transition duration-300"
+                        className="w-[220px] aspect-[210/297] object-cover rounded-lg shadow-[0_8px_22px_rgba(15,23,42,0.1)] border border-slate-200 bg-white group-hover:-translate-y-1 transition duration-200"
                       />
                     ) : (
-                      <div className="w-[215px] transition-transform duration-300 group-hover:scale-[1.02]">
+                      <div className="w-[220px] transition-transform duration-200 group-hover:-translate-y-1">
                         <CVMiniPreview
                           noiDung={previewData.noiDung}
                           dinhDang={previewData.dinhDang}
                           tieuDeFallback={mau.ten}
                           size="md"
-                          className="shadow-md"
+                          className="shadow-[0_8px_22px_rgba(15,23,42,0.1)]"
                         />
                       </div>
                     )}
 
                     {/* Nhãn Ngôn ngữ góc trên trái */}
-                    <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/95 text-slate-700 border border-slate-200/90 shadow-2xs">
-                      <span className="text-[#1a91f0]">{infoNgonNgu.ma}</span>
+                    <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-white text-slate-700 border border-[#E4E1D9] shadow-2xs">
+                      <span className="text-[#1B499F]">{infoNgonNgu.ma}</span>
                       <span>{infoNgonNgu.ten}</span>
                     </span>
 
                     {/* Nhãn Loại phong cách góc trên phải */}
                     <span
-                      className={`absolute top-3 right-3 z-10 text-[10px] font-bold px-2 py-0.5 rounded-md border shadow-2xs ${infoPhongCach.badgeClass}`}
+                      className={`absolute top-3 right-3 z-10 text-[10px] font-bold px-2.5 py-0.5 rounded-md border shadow-2xs ${infoPhongCach.badgeClass}`}
                     >
                       {infoPhongCach.ten}
                     </span>
@@ -547,11 +549,11 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                       <h3 className="font-bold text-slate-900 text-sm truncate">
                         {mau.ten}
                       </h3>
-                      <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[10px] font-semibold text-slate-600 bg-[#FAF9F6] border border-[#E4E1D9] px-2 py-0.5 rounded shrink-0">
                         {mau.soCot}
                       </span>
                     </div>
-                    <p className="text-[11px] font-semibold text-emerald-700 mb-1.5 flex items-center gap-1 truncate">
+                    <p className="text-[11px] font-semibold text-[#15803D] mb-1.5 flex items-center gap-1 truncate">
                       <Briefcase size={11} className="shrink-0" />
                       <span>{mau.viTriUngTuyen}</span>
                     </p>
@@ -559,16 +561,15 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                       {mau.moTa}
                     </p>
 
-                    {/* Hiển thị lượt chọn giống "Đã bán" trên sàn TMĐT */}
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                      <span className="inline-flex items-center gap-1 font-semibold text-slate-600">
-                        <Users size={12} className="text-[#1a91f0]" />
+                    <div className="mt-2.5 pt-2.5 border-t border-[#EFECE6] flex items-center justify-between text-[11px]">
+                      <span className="inline-flex items-center gap-1 font-semibold text-slate-600 tabular-nums">
+                        <Users size={12} className="text-[#1B499F]" />
                         <span>{luotDungMau[mau.id] || 0} lượt chọn</span>
                       </span>
                       {maxLuotDung > 0 && (luotDungMau[mau.id] || 0) === maxLuotDung && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 text-orange-600 border border-orange-200/80 text-[10px] font-bold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
                           <Flame size={10} />
-                          Quan tâm nhiều nhất
+                          Được chọn nhiều
                         </span>
                       )}
                     </div>
@@ -580,7 +581,7 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                   <button
                     type="button"
                     onClick={() => handleChonMau(mau)}
-                    className="w-full flex items-center justify-center gap-1.5 bg-[#1a91f0] hover:bg-[#016fd0] text-white font-bold text-xs py-2.5 rounded-xl transition cursor-pointer shadow-2xs"
+                    className="w-full min-h-[40px] flex items-center justify-center gap-1.5 bg-[#1B499F] hover:bg-[#14377A] text-white font-bold text-xs py-2.5 rounded-xl transition cursor-pointer shadow-2xs"
                   >
                     <span>Dùng Mẫu Này</span>
                     <ChevronRight size={14} />

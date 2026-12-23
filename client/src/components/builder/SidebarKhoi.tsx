@@ -37,6 +37,8 @@ import {
   FileCheck2,
   AlertTriangle,
   CheckCircle2,
+  Search,
+  X,
 } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
 import {
@@ -44,6 +46,10 @@ import {
   BAN_DICH_NGON_NGU,
   DANH_SACH_HINH_NEN,
 } from '../../store/khoLuuTruCV';
+import {
+  DANH_MUC_WIDGET_MO_RONG,
+  type CauHinhDanhMucWidget,
+} from '../sections/KhoiWidgetMoRong';
 import { ModalChecklistLoiCV } from './ModalChecklistLoiCV';
 import {
   DANH_SACH_MAU_CV,
@@ -195,6 +201,51 @@ const DraggableKhoiItem: React.FC<DraggableKhoiItemProps> = ({
   );
 };
 
+interface DraggableWidgetCardProps {
+  widget: CauHinhDanhMucWidget;
+  onChen: (widget: CauHinhDanhMucWidget) => void;
+}
+
+const DraggableWidgetCard: React.FC<DraggableWidgetCardProps> = ({
+  widget,
+  onChen,
+}) => {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: `sidebar-widget-${widget.loai}`,
+  });
+  const WidgetIcon = widget.icon;
+
+  return (
+    <div
+      ref={setNodeRef}
+      {...attributes}
+      {...listeners}
+      onClick={() => onChen(widget)}
+      className={`group text-left p-2.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-slate-200/90 hover:border-[#1B499F]/60 shadow-2xs hover:shadow-xs transition-all cursor-grab active:cursor-grabbing flex flex-col justify-between gap-2 select-none ${
+        isDragging ? 'opacity-35 scale-95 ring-2 ring-[#1B499F]' : ''
+      }`}
+      title={`Bấm hoặc kéo thả "${widget.ten}" vào vị trí mong muốn trên giấy A4`}
+    >
+      <div className="flex items-center justify-between w-full">
+        <span className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-blue-50 text-slate-700 group-hover:text-[#1B499F] border border-slate-200/70 group-hover:border-blue-200 flex items-center justify-center transition-colors">
+          <WidgetIcon size={14} strokeWidth={1.8} />
+        </span>
+        <span className="opacity-0 group-hover:opacity-100 text-[10px] font-bold text-[#1B499F] inline-flex items-center gap-0.5 transition">
+          <Plus size={11} /> Thêm
+        </span>
+      </div>
+      <div>
+        <p className="text-[11.5px] font-bold text-slate-800 group-hover:text-[#1B499F] leading-snug transition">
+          {widget.ten}
+        </p>
+        <p className="text-[10px] text-slate-400 leading-tight mt-0.5 line-clamp-2">
+          {widget.moTaNgan}
+        </p>
+      </div>
+    </div>
+  );
+};
+
 export const SidebarKhoi: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [tabHienTai, setTabHienTai] = useState<
@@ -202,6 +253,7 @@ export const SidebarKhoi: React.FC = () => {
   >('thanh-phan');
   const [moThemTuyChinh, setMoThemTuyChinh] = useState(false);
   const [tenKhoiTuyChinh, setTenKhoiTuyChinh] = useState('');
+  const [tuKhoaThanhPhan, setTuKhoaThanhPhan] = useState('');
   const [moModalChecklist, setMoModalChecklist] = useState(false);
   const [mucGoiYChon, setMucGoiYChon] = useState<string>('tat-ca');
   const [khoiDangKeo, setKhoiDangKeo] = useState<string | null>(null);
@@ -342,10 +394,30 @@ export const SidebarKhoi: React.FC = () => {
   const handleXacNhanThemTuyChinh = (e: React.FormEvent) => {
     e.preventDefault();
     if (!tenKhoiTuyChinh.trim()) return;
-    themKhoiTuyChinh(tenKhoiTuyChinh.trim());
+    const idMoi = themKhoiTuyChinh(tenKhoiTuyChinh.trim(), '', 'van-ban');
     setTenKhoiTuyChinh('');
     setMoThemTuyChinh(false);
+    setTimeout(() => cuonToiKhoi(idMoi), 120);
   };
+
+  const boDauTiengViet = (chuoi: string) =>
+    chuoi
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+
+  const qTimThanhPhan = boDauTiengViet(tuKhoaThanhPhan.trim());
+  const danhSachKhoiChuanLoc = DANH_SACH_KHOI.filter((k) => {
+    if (!qTimThanhPhan) return true;
+    return boDauTiengViet(`${k.ten} ${k.moTa}`).includes(qTimThanhPhan);
+  });
+  const danhSachWidgetMoRongLoc = DANH_MUC_WIDGET_MO_RONG.filter((w) => {
+    if (!qTimThanhPhan) return true;
+    return boDauTiengViet(
+      `${w.ten} ${w.moTaNgan} ${w.tuKhoaTimKiem}`
+    ).includes(qTimThanhPhan);
+  });
 
   return (
     <aside className="w-full lg:w-[372px] xl:w-[396px] shrink-0 bg-white border border-slate-200/85 lg:rounded-2xl lg:shadow-xs flex flex-col h-auto lg:sticky lg:top-[176px] lg:max-h-[calc(100vh-196px)] overflow-y-auto select-none print:hidden">
@@ -393,128 +465,209 @@ export const SidebarKhoi: React.FC = () => {
         {/* ======================================================================= */}
         {tabHienTai === 'thanh-phan' ? (
           <>
-            {/* Header Thành Phần */}
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-              <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <LayoutList size={15} strokeWidth={1.75} className="text-slate-500" />
-                <span>Kho Thành Phần CV</span>
-              </h2>
-            </div>
-
-            {/* KHỐI 1: UPLOAD ẢNH ĐẠI DIỆN */}
-            <div className="bg-slate-50/70 rounded-xl p-3.5 border border-slate-200/80">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                  <Camera size={14} strokeWidth={1.75} className="text-slate-500" />
-                  Ảnh Đại Diện (Avatar)
+            {/* Header Thành Phần & Ô tìm kiếm nhanh */}
+            <div className="space-y-2.5 pb-2.5 border-b border-slate-100">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                  <LayoutList size={15} strokeWidth={1.75} className="text-slate-500" />
+                  <span>Kho Thành Phần CV</span>
+                </h2>
+                <span className="text-[10px] font-semibold text-slate-400">
+                  {DANH_SACH_KHOI.length + DANH_MUC_WIDGET_MO_RONG.length} mục
                 </span>
-                {avatarUrl && (
-                  <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
-                    Đã có ảnh
-                  </span>
+              </div>
+
+              <div className="relative">
+                <Search
+                  size={13}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                />
+                <input
+                  type="text"
+                  value={tuKhoaThanhPhan}
+                  onChange={(e) => setTuKhoaThanhPhan(e.target.value)}
+                  placeholder="Tìm thành phần (VD: KPI, chữ ký, QR, tham chiếu...)"
+                  className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1B499F] rounded-xl pl-8 pr-7 py-2 text-slate-800 placeholder:text-slate-400 focus:outline-none transition"
+                />
+                {tuKhoaThanhPhan && (
+                  <button
+                    type="button"
+                    onClick={() => setTuKhoaThanhPhan('')}
+                    aria-label="Xóa từ khóa tìm kiếm"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    <X size={13} />
+                  </button>
                 )}
               </div>
+            </div>
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png, image/jpeg, image/jpg, image/webp"
-                onChange={handleChonFile}
-                className="hidden"
-              />
+            {/* KHỐI 1: UPLOAD ẢNH ĐẠI DIỆN (ẩn tạm khi đang gõ tìm kiếm thành phần) */}
+            {!qTimThanhPhan && (
+              <div className="bg-slate-50/70 rounded-xl p-3.5 border border-slate-200/80">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <Camera size={14} strokeWidth={1.75} className="text-slate-500" />
+                    Ảnh Đại Diện (Avatar)
+                  </span>
+                  {avatarUrl && (
+                    <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
+                      Đã có ảnh
+                    </span>
+                  )}
+                </div>
 
-              {avatarUrl ? (
-                <div className="flex items-center gap-3.5">
-                  <div
-                    draggable
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('text/plain', avatarUrl);
-                    }}
-                    className="relative group w-20 h-20 rounded-full overflow-hidden ring-2 ring-white shadow-sm border border-slate-200 shrink-0 cursor-grab active:cursor-grabbing"
-                    title="Kéo ảnh này thả trực tiếp vào Header trang A4"
-                  >
-                    <img
-                      src={avatarUrl}
-                      alt="Avatar"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[10px] font-medium text-center p-1">
-                      Kéo vào A4
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                  onChange={handleChonFile}
+                  className="hidden"
+                />
+
+                {avatarUrl ? (
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/plain', avatarUrl);
+                      }}
+                      className="relative group w-20 h-20 rounded-full overflow-hidden ring-2 ring-white shadow-sm border border-slate-200 shrink-0 cursor-grab active:cursor-grabbing"
+                      title="Kéo ảnh này thả trực tiếp vào Header trang A4"
+                    >
+                      <img
+                        src={avatarUrl}
+                        alt="Avatar"
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[10px] font-medium text-center p-1">
+                        Kéo vào A4
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2 flex-1">
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#1B499F] bg-white hover:bg-slate-50 border border-slate-200 py-1.5 px-3 rounded-lg transition cursor-pointer"
+                      >
+                        <Upload size={13} strokeWidth={1.75} />
+                        <span>Thay ảnh khác</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => capNhatThongTinCaNhan({ avatarUrl: '' })}
+                        className="flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 py-1.5 px-3 rounded-lg transition cursor-pointer"
+                      >
+                        <Trash2 size={13} strokeWidth={1.75} />
+                        <span>Xóa ảnh</span>
+                      </button>
                     </div>
                   </div>
-
-                  <div className="flex flex-col gap-2 flex-1">
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#1a91f0] bg-white hover:bg-slate-50 border border-slate-200 py-1.5 px-3 rounded-lg transition cursor-pointer"
-                    >
-                      <Upload size={13} strokeWidth={1.75} />
-                      <span>Thay ảnh khác</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => capNhatThongTinCaNhan({ avatarUrl: '' })}
-                      className="flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 py-1.5 px-3 rounded-lg transition cursor-pointer"
-                    >
-                      <Trash2 size={13} strokeWidth={1.75} />
-                      <span>Xóa ảnh</span>
-                    </button>
+                ) : (
+                  <div
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={handleDropAnh}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="border border-dashed border-slate-300 hover:border-[#1B499F] bg-white hover:bg-slate-50/70 rounded-xl p-4 text-center cursor-pointer transition-all group"
+                  >
+                    <div className="w-9 h-9 mx-auto rounded-lg bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-[#1B499F] flex items-center justify-center mb-2 transition">
+                      <Upload size={16} strokeWidth={1.75} />
+                    </div>
+                    <p className="text-xs font-semibold text-slate-700 group-hover:text-slate-900 transition">
+                      Chọn ảnh từ máy tính
+                    </p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">
+                      Hỗ trợ JPG, PNG, WEBP (Tối đa 5MB)
+                    </p>
                   </div>
-                </div>
-              ) : (
-                <div
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={handleDropAnh}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="border border-dashed border-slate-300 hover:border-[#1a91f0] bg-white hover:bg-slate-50/70 rounded-xl p-4 text-center cursor-pointer transition-all group"
-                >
-                  <div className="w-9 h-9 mx-auto rounded-lg bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-[#1a91f0] flex items-center justify-center mb-2 transition">
-                    <Upload size={16} strokeWidth={1.75} />
-                  </div>
-                  <p className="text-xs font-semibold text-slate-700 group-hover:text-slate-900 transition">
-                    Chọn ảnh từ máy tính
-                  </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
-                    Hỗ trợ JPG, PNG, WEBP (Tối đa 5MB)
-                  </p>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
 
             {/* KHỐI 2: CÁC KHỐI CHUẨN */}
-            <div>
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  Khối Nội Dung Chuẩn
-                </h3>
-                <span className="text-[10px] font-semibold text-slate-400">
-                  {DANH_SACH_KHOI.filter((k) => anHienKhoi[k.id] !== false).length} / {DANH_SACH_KHOI.length} Đang bật
-                </span>
-              </div>
+            {danhSachKhoiChuanLoc.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    Khối Nội Dung Chuẩn ({danhSachKhoiChuanLoc.length})
+                  </h3>
+                  <span className="text-[10px] font-semibold text-slate-400">
+                    {DANH_SACH_KHOI.filter((k) => anHienKhoi[k.id] !== false).length} / {DANH_SACH_KHOI.length} Đang bật
+                  </span>
+                </div>
 
-              <div className="space-y-2">
-                {DANH_SACH_KHOI.map((khoi) => {
-                  const dangHienThi = anHienKhoi[khoi.id] !== false;
-                  return (
-                    <DraggableKhoiItem
-                      key={khoi.id}
-                      khoi={khoi}
-                      dangHienThi={dangHienThi}
-                      onThem={handleThemKhoi}
-                      onXoa={handleXoaKhoi}
+                <div className="space-y-2">
+                  {danhSachKhoiChuanLoc.map((khoi) => {
+                    const dangHienThi = anHienKhoi[khoi.id] !== false;
+                    return (
+                      <DraggableKhoiItem
+                        key={khoi.id}
+                        khoi={khoi}
+                        dangHienThi={dangHienThi}
+                        onThem={handleThemKhoi}
+                        onXoa={handleXoaKhoi}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* KHỐI 3: TIỆN ÍCH & THÀNH PHẦN MỞ RỘNG (LƯỚI 2 CỘT TRỰC QUAN) */}
+            {danhSachWidgetMoRongLoc.length > 0 && (
+              <div className="pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-between mb-2.5">
+                  <h3 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                    <Boxes size={13} className="text-[#1B499F]" />
+                    <span>Tiện Ích Hồ Sơ Mở Rộng ({danhSachWidgetMoRongLoc.length})</span>
+                  </h3>
+                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded">
+                    Chuẩn ATS
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {danhSachWidgetMoRongLoc.map((widget) => (
+                    <DraggableWidgetCard
+                      key={widget.loai}
+                      widget={widget}
+                      onChen={(w) => {
+                        const idMoi = themKhoiTuyChinh(
+                          w.tieuDeMacDinh,
+                          '',
+                          w.loai
+                        );
+                        setTimeout(() => cuonToiKhoi(idMoi), 120);
+                      }}
                     />
-                  );
-                })}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* KHỐI 3: MỤC TÙY CHỈNH */}
+            {danhSachKhoiChuanLoc.length === 0 &&
+              danhSachWidgetMoRongLoc.length === 0 && (
+                <div className="py-6 px-3 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60">
+                  <p className="text-xs font-semibold text-slate-600">
+                    Không tìm thấy thành phần phù hợp
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setTuKhoaThanhPhan('')}
+                    className="mt-2 text-[11px] font-bold text-[#1B499F] hover:underline cursor-pointer"
+                  >
+                    Xóa bộ lọc tìm kiếm
+                  </button>
+                </div>
+              )}
+
+            {/* KHỐI 4: QUẢN LÝ CÁC MỤC TÙY CHỈNH & TIỆN ÍCH ĐÃ THÊM */}
             <div className="pt-2 border-t border-slate-100">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                  <Layers size={14} className="text-[#1a91f0]" />
-                  <span>Mục Tùy Chỉnh</span>
+                  <Layers size={14} className="text-[#1B499F]" />
+                  <span>Mục Đã Chèn Thêm</span>
                 </h3>
                 {khoiTuyChinh && khoiTuyChinh.length > 0 && (
                   <span className="text-[10px] font-semibold text-slate-400">
@@ -527,30 +680,69 @@ export const SidebarKhoi: React.FC = () => {
                 <div className="space-y-2 mb-3">
                   {khoiTuyChinh.map((item) => {
                     const dangHienThi = anHienKhoi[item.id] !== false;
+                    const metaWidget = DANH_MUC_WIDGET_MO_RONG.find(
+                      (w) => w.loai === (item.loaiWidget || 'van-ban')
+                    );
+                    const ItemIcon = metaWidget?.icon || Layers;
                     return (
                       <div
                         key={item.id}
                         className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-700"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="p-1 rounded-lg bg-blue-50 text-[#1a91f0] shrink-0">
-                            <Layers size={13} />
+                        <button
+                          type="button"
+                          onClick={() => cuonToiKhoi(item.id)}
+                          className="flex items-center gap-2 min-w-0 text-left cursor-pointer hover:text-[#1B499F] transition"
+                          title="Cuộn tới mục này trên giấy A4"
+                        >
+                          <span className="p-1 rounded-lg bg-blue-50 text-[#1B499F] shrink-0">
+                            <ItemIcon size={13} />
                           </span>
                           <p className="text-xs font-semibold truncate">
-                            {item.tieuDe || 'Mục tùy chỉnh'}
+                            {item.tieuDe || metaWidget?.ten || 'Mục tùy chỉnh'}
                           </p>
-                        </div>
+                        </button>
 
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          {dangHienThi && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => diChuyenKhoiLenXuong(item.id, 'len')}
+                                className="p-1 text-slate-400 hover:text-[#1B499F] hover:bg-white rounded transition cursor-pointer"
+                                title="Di chuyển lên trên"
+                              >
+                                <ChevronUp size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => diChuyenKhoiLenXuong(item.id, 'xuong')}
+                                className="p-1 text-slate-400 hover:text-[#1B499F] hover:bg-white rounded transition cursor-pointer"
+                                title="Di chuyển xuống dưới"
+                              >
+                                <ChevronDown size={13} />
+                              </button>
+                              {laCheDoNhieuCot && (
+                                <button
+                                  type="button"
+                                  onClick={() => doiCotKhoi(item.id)}
+                                  className="p-1 text-slate-400 hover:text-[#1B499F] hover:bg-white rounded transition cursor-pointer"
+                                  title="Chuyển sang cột kế tiếp"
+                                >
+                                  <ArrowLeftRight size={12} />
+                                </button>
+                              )}
+                            </>
+                          )}
                           <button
                             type="button"
                             onClick={() =>
                               dangHienThi ? handleXoaKhoi(item.id) : handleThemKhoi(item.id)
                             }
-                            className={`p-1 rounded transition text-[11px] ${
+                            className={`p-1 rounded transition text-[11px] cursor-pointer ${
                               dangHienThi
                                 ? 'text-emerald-600 hover:text-slate-400'
-                                : 'text-[#1a91f0] hover:text-blue-700'
+                                : 'text-[#1B499F] hover:text-blue-700'
                             }`}
                             title={dangHienThi ? 'Ẩn khỏi CV' : 'Hiện trên CV'}
                           >
@@ -577,15 +769,15 @@ export const SidebarKhoi: React.FC = () => {
                   className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5"
                 >
                   <label className="block text-[11px] font-semibold text-slate-700">
-                    Tên mục tùy chỉnh mới:
+                    Đặt tên mục văn bản tùy chỉnh mới:
                   </label>
                   <input
                     type="text"
                     autoFocus
                     value={tenKhoiTuyChinh}
                     onChange={(e) => setTenKhoiTuyChinh(e.target.value)}
-                    placeholder="VD: Hoạt động xã hội, Sở thích..."
-                    className="w-full text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#1a91f0]"
+                    placeholder="VD: Công trình nghiên cứu, Hoạt động xã hội..."
+                    className="w-full text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#1B499F]"
                   />
                   <div className="flex items-center justify-end gap-2 pt-1">
                     <button
@@ -601,7 +793,7 @@ export const SidebarKhoi: React.FC = () => {
                     <button
                       type="submit"
                       disabled={!tenKhoiTuyChinh.trim()}
-                      className="flex items-center gap-1 px-3 py-1 bg-[#1a91f0] hover:bg-blue-600 text-white rounded text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1 bg-[#1B499F] hover:bg-[#163B82] text-white rounded text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
                     >
                       <Plus size={12} />
                       <span>Thêm</span>
@@ -612,10 +804,10 @@ export const SidebarKhoi: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setMoThemTuyChinh(true)}
-                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 border border-dashed border-blue-400/80 hover:border-blue-600 bg-blue-50/50 hover:bg-blue-50 text-[#1a91f0] text-xs font-bold rounded-xl transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 border border-dashed border-slate-300 hover:border-[#1B499F] bg-slate-50/70 hover:bg-blue-50/50 text-slate-700 hover:text-[#1B499F] text-xs font-semibold rounded-xl transition cursor-pointer"
                 >
                   <Plus size={14} />
-                  <span>Thêm mục tùy chỉnh</span>
+                  <span>Tạo mục văn bản đặt tên riêng</span>
                 </button>
               )}
             </div>

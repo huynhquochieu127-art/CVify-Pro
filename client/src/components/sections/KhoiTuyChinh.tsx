@@ -3,6 +3,7 @@ import { Layers, Columns2, Plus, Trash2 } from 'lucide-react';
 import { useKhoLuuTruCV, type KhoiTuyChinhItem } from '../../store/khoLuuTruCV';
 import { SortableKhoi } from './SortableKhoi';
 import { SoanThaoRichText } from '../ui/SoanThaoRichText';
+import { KhoiWidgetMoRong } from './KhoiWidgetMoRong';
 
 export interface KhoiTuyChinhItemProps {
   id: string;
@@ -16,6 +17,10 @@ interface KhoiTuyChinhProps {
 
 export const KhoiTuyChinh: React.FC<KhoiTuyChinhProps> = ({ item }) => {
   const { suaKhoiTuyChinh, xoaKhoiTuyChinh } = useKhoLuuTruCV();
+
+  if (item.loaiWidget && item.loaiWidget !== 'van-ban') {
+    return <KhoiWidgetMoRong item={item} />;
+  }
 
   const dsCotCon = item.danhSachCotCon || [];
 

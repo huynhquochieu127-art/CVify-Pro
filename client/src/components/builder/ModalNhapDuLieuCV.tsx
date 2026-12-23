@@ -6,7 +6,6 @@ import {
   FileText,
   CheckCircle2,
   Loader2,
-  Sparkles,
   ArrowRight,
   Columns2,
   Columns3,
@@ -16,12 +15,6 @@ import {
   Database,
   AlertCircle,
   FileUp,
-  User,
-  Briefcase,
-  GraduationCap,
-  Award,
-  FolderGit2,
-  ShieldCheck,
 } from 'lucide-react';
 import { useKhoLuuTruCV } from '../../store';
 import type { CheDoBoCuc } from '../../types/cv';
@@ -50,20 +43,15 @@ export const ModalNhapDuLieuCV: React.FC<ModalNhapDuLieuCVProps> = ({
   const [tienTrinhPhanTich, setTienTrinhPhanTich] = useState(0);
   const [buocPhanTich, setBuocPhanTich] = useState('');
   const [loiThongBao, setLoiThongBao] = useState<string | null>(null);
-
-  // Dữ liệu CV bóc tách được từ văn bản/file bên ngoài
   const [duLieuBocTach, setDuLieuBocTach] = useState<DuLieuCVTrinhXuat | any | null>(null);
 
-  // Danh sách CV nội bộ đã lưu
   const [danhSachCVNoiBo, setDanhSachCVNoiBo] = useState<any[]>([]);
   const [dangTaiCVNoiBo, setDangTaiCVNoiBo] = useState(false);
   const [cvNoiBoDuocChon, setCvNoiBoDuocChon] = useState<string | number | null>(null);
 
-  // Lựa chọn Layout đích (mặc định là giữ nguyên layout vừa thiết kế)
   const [layoutMoiChon, setLayoutMoiChon] = useState<CheDoBoCuc | 'giu-nguyen'>('giu-nguyen');
   const [thongBaoThanhCong, setThongBaoThanhCong] = useState(false);
 
-  // Mở modal: Mặc định mở ngay tab Tải File CV
   useEffect(() => {
     if (isOpen) {
       setTabHienTai('file');
@@ -88,7 +76,7 @@ export const ModalNhapDuLieuCV: React.FC<ModalNhapDuLieuCVProps> = ({
       if (rawLocal) {
         localList = JSON.parse(rawLocal).map((item: any) => ({
           ...item,
-          loai: 'Đã lưu trên máy',
+          loai: 'Lưu trên máy',
         }));
       }
     } catch (e) {
@@ -104,7 +92,7 @@ export const ModalNhapDuLieuCV: React.FC<ModalNhapDuLieuCVProps> = ({
         if (res.data?.thanh_cong) {
           serverList = (res.data.danh_sach || []).map((item: any) => ({
             ...item,
-            loai: 'Đã lưu Cloud',
+            loai: 'Tài khoản',
           }));
         }
       } catch (err) {
@@ -112,53 +100,48 @@ export const ModalNhapDuLieuCV: React.FC<ModalNhapDuLieuCVProps> = ({
       }
     }
 
-    const merged = [...serverList, ...localList];
-    setDanhSachCVNoiBo(merged);
+    setDanhSachCVNoiBo([...serverList, ...localList]);
     setDangTaiCVNoiBo(false);
   };
 
-  // Chạy hiệu ứng thanh tiến trình ngang 0% -> 100% khi bóc tách file CV
   const chayTienTrinhBocTach = async (tacVuDocFile: () => Promise<any>) => {
     setDangXuLy(true);
     setDuLieuBocTach(null);
     setLoiThongBao(null);
-    setTienTrinhPhanTich(10);
-    setBuocPhanTich('Đang tải tệp CV lên bộ xử lý...');
+    setTienTrinhPhanTich(12);
+    setBuocPhanTich('Đang đọc tệp CV...');
 
-    let current = 10;
+    let current = 12;
     const interval = setInterval(() => {
-      current = Math.min(88, current + Math.floor(Math.random() * 14) + 8);
+      current = Math.min(88, current + 14);
       setTienTrinhPhanTich(current);
-      if (current < 35) {
-        setBuocPhanTich('Đang đọc cấu trúc tài liệu CV...');
-      } else if (current < 65) {
+      if (current < 40) {
+        setBuocPhanTich('Đang phân tích cấu trúc tài liệu...');
+      } else if (current < 70) {
         setBuocPhanTich('Đang nhận diện thông tin cá nhân & học vấn...');
       } else {
         setBuocPhanTich('Đang bóc tách kinh nghiệm, kỹ năng & dự án...');
       }
-    }, 220);
+    }, 180);
 
     try {
       const [ketQua] = await Promise.all([
         tacVuDocFile(),
-        new Promise((r) => setTimeout(r, 1100)),
+        new Promise((r) => setTimeout(r, 800)),
       ]);
       clearInterval(interval);
       setTienTrinhPhanTich(100);
-      setBuocPhanTich('Hoàn tất bóc tách dữ liệu CV!');
-      await new Promise((r) => setTimeout(r, 280));
-      if (ketQua) {
-        setDuLieuBocTach(ketQua);
-      }
+      setBuocPhanTich('Hoàn tất bóc tách dữ liệu');
+      await new Promise((r) => setTimeout(r, 180));
+      if (ketQua) setDuLieuBocTach(ketQua);
     } catch (err: any) {
       clearInterval(interval);
-      setLoiThongBao(err?.message || 'Không thể trích xuất nội dung từ file này!');
+      setLoiThongBao(err?.message || 'Không thể trích xuất nội dung từ tệp này.');
     } finally {
       setDangXuLy(false);
     }
   };
 
-  // 1. Tải File CV từ máy tính
   const handleChonFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -166,50 +149,48 @@ export const ModalNhapDuLieuCV: React.FC<ModalNhapDuLieuCVProps> = ({
     const fileName = file.name.toLowerCase();
 
     await chayTienTrinhBocTach(async () => {
-      // File JSON
       if (fileName.endsWith('.json')) {
         const text = await file.text();
         try {
           const parsed = JSON.parse(text || '{}');
           return parsed.noi_dung_cv || parsed;
         } catch {
-          throw new Error('File JSON không hợp lệ!');
+          throw new Error('Tệp JSON không hợp lệ.');
         }
       }
 
-      // File TXT / MD
       if (fileName.endsWith('.txt') || fileName.endsWith('.md')) {
         const raw = await file.text();
         const parsed = parseExternalCVText(raw);
         if (!parsed) {
-          throw new Error('Không trích xuất được thông tin từ file văn bản này.');
+          throw new Error('Không trích xuất được thông tin từ tệp văn bản này.');
         }
         return parsed;
       }
 
-      // File PDF hoặc Word (.docx)
       const formData = new FormData();
       formData.append('file', file);
 
       try {
-        const res = await axios.post('http://localhost:5000/api/cv/parse-external-cv', formData, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
+        const res = await axios.post(
+          'http://localhost:5000/api/cv/parse-external-cv',
+          formData,
+          { headers: { 'Content-Type': 'multipart/form-data' } }
+        );
         if (res.data?.thanh_cong && res.data?.du_lieu_cv) {
           return res.data.du_lieu_cv;
         }
-        throw new Error(res.data?.thong_bao || 'Không thể trích xuất nội dung từ file này!');
+        throw new Error(res.data?.thong_bao || 'Không thể trích xuất nội dung từ tệp này.');
       } catch (err: any) {
         throw new Error(
           err.response?.data?.thong_bao ||
             err.message ||
-            'Không thể đọc trực tiếp file này. Vui lòng thử lại với file PDF hoặc DOCX chuẩn.'
+            'Không thể đọc tệp này. Vui lòng thử lại với tệp PDF hoặc DOCX chuẩn.'
         );
       }
     });
   };
 
-  // 3. Chọn CV nội bộ
   const handleChonCVNoiBo = (item: any) => {
     setCvNoiBoDuocChon(item.id);
     if (item.noi_dung_cv) {
@@ -217,293 +198,272 @@ export const ModalNhapDuLieuCV: React.FC<ModalNhapDuLieuCVProps> = ({
     }
   };
 
-  // 4. Xác nhận đổ dữ liệu vào Layout vừa thiết kế
   const handleXacNhanDoDuLieu = () => {
     if (!duLieuBocTach) return;
-
     const cheDoDich = layoutMoiChon !== 'giu-nguyen' ? layoutMoiChon : undefined;
     nhapNoiDungTuCVCụ(duLieuBocTach, cheDoDich);
-
     setThongBaoThanhCong(true);
-    setTimeout(() => {
-      onClose();
-    }, 1000);
+    setTimeout(() => onClose(), 750);
   };
 
   if (!isOpen) return null;
 
-  const soCotHienTai = cv.boCuc?.danhSachCot?.length || (cv.boCuc?.cheDo === '1-cot' ? 1 : 2);
+  const soCotHienTai =
+    cv.boCuc?.danhSachCot?.length || (cv.boCuc?.cheDo === '1-cot' ? 1 : 2);
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-      <div className="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 relative max-h-[92vh] my-auto overflow-y-auto">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition cursor-pointer"
-        >
-          <X size={18} />
-        </button>
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/45 p-3 sm:p-5 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bg-white rounded-2xl max-w-3xl w-full border border-slate-200 shadow-[0_14px_40px_rgba(15,23,42,0.12)] max-h-[90vh] my-auto flex flex-col overflow-hidden">
+        {/* Header phẳng */}
+        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <FileUp size={18} strokeWidth={1.75} className="text-[#1B499F] shrink-0" />
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-slate-900 truncate">
+                Nhập nội dung từ CV cũ
+              </h2>
+              <p className="text-xs text-slate-500 truncate">
+                Tự động bóc tách dữ liệu từ PDF, DOCX, TXT/JSON hoặc bản CV đã lưu
+              </p>
+            </div>
+          </div>
 
-        {/* TIÊU ĐỀ MODAL */}
-        <div className="flex items-center gap-3 mb-4">
-          <span className="p-2 bg-blue-50 text-[#1a91f0] rounded-xl shrink-0">
-            <Sparkles size={20} />
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900">
-            Lấy Nội Dung CV Đưa Vào Layout
-          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+          >
+            <X size={17} strokeWidth={1.75} />
+          </button>
         </div>
 
         {thongBaoThanhCong ? (
-          <div className="py-12 text-center space-y-2">
-            <CheckCircle2 size={48} className="text-emerald-500 mx-auto animate-bounce" />
-            <h3 className="text-base font-bold text-slate-800">
-              Đã Chuyển Đổi Thành Công Vào Layout!
+          <div className="py-12 px-6 text-center space-y-2.5">
+            <div className="w-11 h-11 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
+              <CheckCircle2 size={22} strokeWidth={1.75} />
+            </div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Đã đưa nội dung vào bố cục thành công
             </h3>
           </div>
         ) : (
-          <div className="space-y-4">
-            {/* TABS (Chỉ giữ lại Tải File CV & CV Đã Lưu) */}
-            <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-semibold text-slate-600">
+          <>
+            {/* Tab gạch chân phẳng */}
+            <div className="px-6 border-b border-slate-200 flex items-center gap-6 shrink-0">
               <button
                 type="button"
                 onClick={() => setTabHienTai('file')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg transition cursor-pointer ${
+                className={`py-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer -mb-px ${
                   tabHienTai === 'file'
-                    ? 'bg-white text-[#1a91f0] shadow-xs font-bold'
-                    : 'hover:text-slate-900 hover:bg-slate-200/50'
+                    ? 'border-[#1B499F] text-[#1B499F]'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <FileUp size={14} />
-                <span>Tải File CV</span>
+                <FileUp size={14} strokeWidth={1.75} />
+                <span>Tải tệp CV</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setTabHienTai('cv-noi-bo')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg transition cursor-pointer ${
+                className={`py-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer -mb-px ${
                   tabHienTai === 'cv-noi-bo'
-                    ? 'bg-white text-[#1a91f0] shadow-xs font-bold'
-                    : 'hover:text-slate-900 hover:bg-slate-200/50'
+                    ? 'border-[#1B499F] text-[#1B499F]'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <Database size={14} />
-                <span>CV Đã Lưu</span>
+                <Database size={14} strokeWidth={1.75} />
+                <span>CV đã lưu</span>
               </button>
             </div>
 
-            {loiThongBao && (
-              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
-                <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-500" />
-                <div className="flex-1">{loiThongBao}</div>
-              </div>
-            )}
-
-            {/* TAB 1: TẢI FILE CV VỚI THANH TIẾN TRÌNH LOAD NGANG % */}
-            {tabHienTai === 'file' && (
-              <div className="space-y-3 animate-in fade-in duration-150">
-                <label className="relative flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 hover:border-[#1a91f0] rounded-2xl bg-slate-50/60 hover:bg-blue-50/30 transition cursor-pointer text-center group">
-                  <input
-                    type="file"
-                    accept=".pdf,.docx,.txt,.json,.md"
-                    onChange={handleChonFile}
-                    disabled={dangXuLy}
-                    className="hidden"
-                  />
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#1a91f0] flex items-center justify-center mb-2.5 group-hover:scale-105 transition border border-blue-100">
-                    <Upload size={22} />
-                  </div>
-                  <p className="text-xs sm:text-sm font-bold text-slate-800">
-                    {fileDaChon ? fileDaChon.name : 'Nhấn để chọn file CV (PDF, Word, TXT, JSON)'}
-                  </p>
-                  <p className="text-[11px] text-slate-500 mt-1">
-                    Hệ thống sẽ tự động đọc và bóc tách nội dung CV vào bố cục của bạn
-                  </p>
-                </label>
-
-                {/* Thanh tiến trình bóc tách ngang 0% -> 100% giống So Khớp JD */}
-                {dangXuLy && (
-                  <div className="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-4 space-y-2.5 animate-in fade-in">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-800 flex items-center gap-2">
-                        <Loader2 size={14} className="animate-spin text-[#1a91f0]" />
-                        <span>{buocPhanTich || 'Đang bóc tách nội dung CV...'}</span>
-                      </span>
-                      <span className="font-extrabold text-[#1a91f0] tabular-nums">
-                        {tienTrinhPhanTich}%
-                      </span>
-                    </div>
-
-                    <div className="w-full h-2.5 bg-slate-200/90 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#1a91f0] via-sky-400 to-indigo-500 transition-all duration-300 relative overflow-hidden"
-                        style={{ width: `${tienTrinhPhanTich}%` }}
-                      >
-                        <div className="absolute inset-0 bg-white/25 animate-pulse" />
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* TAB 3: CV NỘI BỘ */}
-            {tabHienTai === 'cv-noi-bo' && (
-              <div className="space-y-2 max-h-52 overflow-y-auto pr-1 animate-in fade-in duration-150">
-                {dangTaiCVNoiBo ? (
-                  <div className="py-8 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
-                    <Loader2 size={16} className="animate-spin text-[#1a91f0]" />
-                    <span>Đang tải danh sách...</span>
-                  </div>
-                ) : danhSachCVNoiBo.length === 0 ? (
-                  <div className="py-8 text-center text-slate-400 text-xs">
-                    Chưa có bản CV nào được lưu trong tài khoản.
-                  </div>
-                ) : (
-                  danhSachCVNoiBo.map((item) => {
-                    const dangChon = String(cvNoiBoDuocChon) === String(item.id);
-                    return (
-                      <div
-                        key={item.id}
-                        onClick={() => handleChonCVNoiBo(item)}
-                        className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer transition ${
-                          dangChon
-                            ? 'border-[#1a91f0] bg-blue-50/50 ring-2 ring-[#1a91f0]/20'
-                            : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className={`p-2 rounded-xl shrink-0 ${
-                              dangChon ? 'bg-[#1a91f0] text-white' : 'bg-slate-100 text-slate-500'
-                            }`}
-                          >
-                            <FileText size={16} />
-                          </span>
-                          <div className="min-w-0">
-                            <h4 className="text-xs font-bold text-slate-800 truncate">
-                              {item.tieu_de_cv || 'CV Chưa Đặt Tên'}
-                            </h4>
-                            <p className="text-[10px] text-slate-400 mt-0.5">
-                              {item.loai} • Cập nhật:{' '}
-                              {item.ngay_sua ? new Date(item.ngay_sua).toLocaleDateString('vi-VN') : 'Gần đây'}
-                            </p>
-                          </div>
-                        </div>
-                        {dangChon && <CheckCircle2 size={18} className="text-[#1a91f0] shrink-0" />}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            )}
-
-            {/* KẾT QUẢ BÓC TÁCH (CHỈ HIỂN THỊ KHI ĐÃ NHẬN DIỆN ĐƯỢC DỮ LIỆU) */}
-            {duLieuBocTach && (
-              <div className="p-3.5 rounded-2xl bg-blue-50/50 border border-blue-200/80 space-y-3 animate-in fade-in duration-200">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                  <CheckCircle2 size={15} className="text-emerald-600" />
-                  <span>Nội dung đã nhận diện:</span>
+            <div className="flex-1 overflow-y-auto p-6 space-y-5">
+              {loiThongBao && (
+                <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                  <AlertCircle size={14} className="shrink-0 mt-0.5 text-rose-600" />
+                  <span>{loiThongBao}</span>
                 </div>
+              )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
-                  <div className="p-2 rounded-xl bg-white border border-slate-200/80 flex items-center gap-2">
-                    <User size={13} className="text-[#1a91f0] shrink-0" />
-                    <div className="min-w-0 truncate">
-                      <p className="font-bold text-slate-800 truncate">
-                        {duLieuBocTach.thongTinCaNhan?.hoTen || 'Ứng viên'}
-                      </p>
-                      <p className="text-[10px] text-slate-400 truncate">
-                        {duLieuBocTach.thongTinCaNhan?.viTriUngTuyen || 'Chức danh'}
-                      </p>
+              {tabHienTai === 'file' && (
+                <div className="space-y-3">
+                  <label className="flex flex-col items-center justify-center p-8 border border-dashed border-slate-300 hover:border-[#1B499F] rounded-xl bg-[#FAF9F6]/70 hover:bg-slate-50 transition-colors cursor-pointer text-center">
+                    <input
+                      type="file"
+                      accept=".pdf,.docx,.txt,.json,.md"
+                      onChange={handleChonFile}
+                      disabled={dangXuLy}
+                      className="hidden"
+                    />
+                    <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 text-[#1B499F] flex items-center justify-center mb-3">
+                      <Upload size={18} strokeWidth={1.75} />
                     </div>
-                  </div>
-
-                  <div className="p-2 rounded-xl bg-white border border-slate-200/80 flex items-center gap-2">
-                    <Briefcase size={13} className="text-amber-600 shrink-0" />
-                    <span className="font-bold text-slate-700">
-                      {duLieuBocTach.kinhNghiem?.length || 0} Kinh nghiệm
-                    </span>
-                  </div>
-
-                  <div className="p-2 rounded-xl bg-white border border-slate-200/80 flex items-center gap-2">
-                    <GraduationCap size={13} className="text-indigo-600 shrink-0" />
-                    <span className="font-bold text-slate-700">
-                      {duLieuBocTach.hocVan?.length || 0} Học vấn
-                    </span>
-                  </div>
-
-                  <div className="p-2 rounded-xl bg-white border border-slate-200/80 flex items-center gap-2">
-                    <Award size={13} className="text-rose-600 shrink-0" />
-                    <span className="font-bold text-slate-700">
-                      {duLieuBocTach.kyNang?.length || 0} Kỹ năng
-                    </span>
-                  </div>
-
-                  <div className="p-2 rounded-xl bg-white border border-slate-200/80 flex items-center gap-2">
-                    <FolderGit2 size={13} className="text-purple-600 shrink-0" />
-                    <span className="font-bold text-slate-700">
-                      {duLieuBocTach.duAn?.length || 0} Dự án
-                    </span>
-                  </div>
-
-                  <div className="p-2 rounded-xl bg-white border border-slate-200/80 flex items-center gap-2">
-                    <ShieldCheck size={13} className="text-emerald-600 shrink-0" />
-                    <span className="font-bold text-slate-700">
-                      {duLieuBocTach.chungChi?.length || 0} Chứng chỉ
-                    </span>
-                  </div>
-                </div>
-
-                {/* CHỌN LAYOUT ĐÍCH */}
-                <div className="pt-2 border-t border-blue-200/60">
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Đổ dữ liệu vào Layout:
+                    <p className="text-xs sm:text-sm font-semibold text-slate-800">
+                      {fileDaChon
+                        ? fileDaChon.name
+                        : 'Chọn tệp CV từ máy tính (PDF, DOCX, TXT, JSON)'}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Hệ thống tự nhận diện thông tin cá nhân, học vấn, kinh nghiệm và kỹ năng
+                    </p>
                   </label>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {[
-                      {
-                        id: 'giu-nguyen' as const,
-                        ten: `Giữ Layout hiện tại (${soCotHienTai} cột)`,
-                        icon: Sparkles,
-                      },
-                      { id: '1-cot' as const, ten: 'Layout 1 Cột ATS', icon: Square },
-                      { id: '2-cot' as const, ten: 'Layout 2 Cột (35-65)', icon: Columns2 },
-                      { id: '2-cot-deu' as const, ten: 'Layout 2 Cột (50-50)', icon: LayoutGrid },
-                      { id: '3-cot' as const, ten: 'Layout 3 Cột Hiện Đại', icon: Columns3 },
-                      { id: '4-cot' as const, ten: 'Layout 4 Cột Đa Năng', icon: LayoutGrid },
-                    ].map((opt) => {
-                      const Icon = opt.icon;
-                      const active = layoutMoiChon === opt.id;
+                  {dangXuLy && (
+                    <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-slate-800 flex items-center gap-2">
+                          <Loader2 size={13} className="animate-spin text-[#1B499F]" />
+                          <span>{buocPhanTich}</span>
+                        </span>
+                        <span className="font-semibold text-[#1B499F] tabular-nums">
+                          {tienTrinhPhanTich}%
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#1B499F] rounded-full transition-all duration-150"
+                          style={{ width: `${tienTrinhPhanTich}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {tabHienTai === 'cv-noi-bo' && (
+                <div className="max-h-56 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-200">
+                  {dangTaiCVNoiBo ? (
+                    <div className="py-10 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
+                      <Loader2 size={15} className="animate-spin text-[#1B499F]" />
+                      <span>Đang tải danh sách CV...</span>
+                    </div>
+                  ) : danhSachCVNoiBo.length === 0 ? (
+                    <div className="py-10 text-center text-slate-500 text-xs">
+                      Chưa có bản CV nào được lưu.
+                    </div>
+                  ) : (
+                    danhSachCVNoiBo.map((item) => {
+                      const dangChon = String(cvNoiBoDuocChon) === String(item.id);
                       return (
                         <button
-                          key={opt.id}
+                          key={item.id}
                           type="button"
-                          onClick={() => setLayoutMoiChon(opt.id)}
-                          className={`flex items-center gap-2 p-2.5 rounded-xl border text-left text-xs transition cursor-pointer ${
-                            active
-                              ? 'border-[#1a91f0] bg-blue-600 text-white font-bold shadow-xs'
-                              : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold'
+                          onClick={() => handleChonCVNoiBo(item)}
+                          className={`w-full px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                            dangChon ? 'bg-blue-50/60' : 'bg-white hover:bg-slate-50'
                           }`}
                         >
-                          <Icon size={14} className="shrink-0" />
-                          <span className="truncate">{opt.ten}</span>
+                          <div className="flex items-center gap-3 min-w-0">
+                            <FileText
+                              size={16}
+                              strokeWidth={1.75}
+                              className={dangChon ? 'text-[#1B499F]' : 'text-slate-400'}
+                            />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-slate-900 truncate">
+                                {item.tieu_de_cv || 'CV chưa đặt tên'}
+                              </p>
+                              <p className="text-[11px] text-slate-500 mt-0.5">
+                                {item.loai} ·{' '}
+                                {item.ngay_sua
+                                  ? new Date(item.ngay_sua).toLocaleDateString('vi-VN')
+                                  : 'Gần đây'}
+                              </p>
+                            </div>
+                          </div>
+                          {dangChon && (
+                            <CheckCircle2 size={16} className="text-[#1B499F] shrink-0" />
+                          )}
                         </button>
                       );
-                    })}
+                    })
+                  )}
+                </div>
+              )}
+
+              {duLieuBocTach && (
+                <div className="rounded-xl border border-slate-200 divide-y divide-slate-200 overflow-hidden">
+                  <div className="p-4 bg-[#FAF9F6] space-y-2.5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                      <CheckCircle2 size={14} className="text-emerald-600" />
+                      <span>
+                        Đã nhận diện: {duLieuBocTach.thongTinCaNhan?.hoTen || 'Ứng viên'}
+                        {duLieuBocTach.thongTinCaNhan?.viTriUngTuyen
+                          ? ` — ${duLieuBocTach.thongTinCaNhan.viTriUngTuyen}`
+                          : ''}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-[11px]">
+                      {[
+                        ['Kinh nghiệm', duLieuBocTach.kinhNghiem?.length || 0],
+                        ['Học vấn', duLieuBocTach.hocVan?.length || 0],
+                        ['Kỹ năng', duLieuBocTach.kyNang?.length || 0],
+                        ['Dự án', duLieuBocTach.duAn?.length || 0],
+                        ['Chứng chỉ', duLieuBocTach.chungChi?.length || 0],
+                      ].map(([lbl, count]) => (
+                        <div
+                          key={String(lbl)}
+                          className="px-2.5 py-1.5 rounded-md bg-white border border-slate-200 flex items-center justify-between"
+                        >
+                          <span className="text-slate-500">{lbl}</span>
+                          <strong className="text-slate-900 tabular-nums">{count}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-white space-y-2.5">
+                    <p className="text-xs font-semibold text-slate-800">
+                      Chọn bố cục đích
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {[
+                        {
+                          id: 'giu-nguyen' as const,
+                          ten: `Giữ hiện tại (${soCotHienTai} cột)`,
+                          icon: FileText,
+                        },
+                        { id: '1-cot' as const, ten: '1 Cột ATS', icon: Square },
+                        { id: '2-cot' as const, ten: '2 Cột (35-65)', icon: Columns2 },
+                        { id: '2-cot-deu' as const, ten: '2 Cột (50-50)', icon: LayoutGrid },
+                        { id: '3-cot' as const, ten: '3 Cột', icon: Columns3 },
+                        { id: '4-cot' as const, ten: '4 Cột', icon: LayoutGrid },
+                      ].map((opt) => {
+                        const Icon = opt.icon;
+                        const active = layoutMoiChon === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setLayoutMoiChon(opt.id)}
+                            className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-left text-xs transition-colors cursor-pointer ${
+                              active
+                                ? 'border-[#1B499F] bg-blue-50/70 text-[#1B499F] font-semibold'
+                                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium'
+                            }`}
+                          >
+                            <Icon size={14} strokeWidth={1.75} className="shrink-0" />
+                            <span className="truncate">{opt.ten}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
-            {/* NÚT XÁC NHẬN */}
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
               >
                 Hủy
               </button>
@@ -511,14 +471,13 @@ export const ModalNhapDuLieuCV: React.FC<ModalNhapDuLieuCVProps> = ({
                 type="button"
                 onClick={handleXacNhanDoDuLieu}
                 disabled={!duLieuBocTach}
-                className="flex items-center gap-1.5 px-5 py-2.5 bg-[#1a91f0] hover:bg-[#004182] disabled:opacity-40 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-md active:scale-95"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B499F] hover:bg-[#14387C] disabled:opacity-40 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
-                <Sparkles size={14} />
-                <span>Chuyển Nội Dung Vào Layout Vừa Thiết Kế</span>
-                <ArrowRight size={13} />
+                <span>Áp dụng vào bố cục</span>
+                <ArrowRight size={13} strokeWidth={1.75} />
               </button>
             </div>
-          </div>
+          </>
         )}
       </div>
     </div>,
