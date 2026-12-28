@@ -1,5 +1,5 @@
 // client/src/components/auth/HopThoaiXacThuc.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import {
   X,
@@ -11,6 +11,10 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
+  KeyRound,
+  ArrowLeft,
+  RotateCw,
+  Send,
 } from 'lucide-react';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { jwtDecode } from 'jwt-decode';
@@ -37,14 +41,23 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
 }) => {
   const [cheDo, setCheDo] = useState<'dang-nhap' | 'dang-ky'>(cheDoMacDinh);
 
+  // Bước đăng ký: 1 = Nhập thông tin & Gửi OTP, 2 = Nhập mã OTP xác thực
+  const [buocDangKy, setBuocDangKy] = useState<1 | 2>(1);
+
   // Form Fields
   const [hoTen, setHoTen] = useState('');
   const [email, setEmail] = useState('');
   const [matKhau, setMatKhau] = useState('');
+  const [maOtp, setMaOtp] = useState('');
   const [hienMatKhau, setHienMatKhau] = useState(false);
+
+  // Trạng thái đếm ngược OTP (60s)
+  const [demNguoc, setDemNguoc] = useState(60);
+  const [coTheGuiLai, setCoTheGuiLai] = useState(false);
 
   // Trạng thái xử lý & Thông báo
   const [dangXuLy, setDangXuLy] = useState(false);
+  const [dangGuiOtp, setDangGuiOtp] = useState(false);
   const [thongBaoLoi, setThongBaoLoi] = useState<string | null>(null);
   const [thongBaoThanhCong, setThongBaoThanhCong] = useState<string | null>(null);
 
@@ -53,13 +66,42 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
   const [emailTestGoogle, setEmailTestGoogle] = useState('');
   const [tenTestGoogle, setTenTestGoogle] = useState('');
 
+  // Sử dụng ReturnType<typeof setInterval> thay vì NodeJS.Timeout để tương thích trình duyệt
+  const demNguocRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   // Reset form khi mở modal hoặc thay đổi chế độ
   useEffect(() => {
     setCheDo(cheDoMacDinh);
+    setBuocDangKy(1);
     setThongBaoLoi(null);
     setThongBaoThanhCong(null);
-    setDangXuLy(false);
+    setMaOtp('');
   }, [cheDoMacDinh, dangMo]);
+
+  // Bộ đếm ngược 60 giây khi chuyển sang Bước 2
+  useEffect(() => {
+    if (cheDo === 'dang-ky' && buocDangKy === 2) {
+      setDemNguoc(60);
+      setCoTheGuiLai(false);
+
+      if (demNguocRef.current) clearInterval(demNguocRef.current);
+
+      demNguocRef.current = setInterval(() => {
+        setDemNguoc((prev) => {
+          if (prev <= 1) {
+            if (demNguocRef.current) clearInterval(demNguocRef.current);
+            setCoTheGuiLai(true);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    return () => {
+      if (demNguocRef.current) clearInterval(demNguocRef.current);
+    };
+  }, [cheDo, buocDangKy]);
 
   if (!dangMo) return null;
 
@@ -67,34 +109,39 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
     setHoTen('');
     setEmail('');
     setMatKhau('');
+    setMaOtp('');
+    setBuocDangKy(1);
     setThongBaoLoi(null);
     setThongBaoThanhCong(null);
     setDangXuLy(false);
+    setDangGuiOtp(false);
   };
 
   const chuyenCheDo = (cheDoMoi: 'dang-nhap' | 'dang-ky') => {
     setCheDo(cheDoMoi);
+    setBuocDangKy(1);
     setThongBaoLoi(null);
     setThongBaoThanhCong(null);
   };
 
   // ====================================================================
-  // 1. ĐĂNG KÝ TÀI KHOẢN MỚI TRỰC TIẾP (không phụ thuộc cổng SMTP)
+  // 1. BƯỚC 1 ĐĂNG KÝ: GỬI MÃ OTP ĐẾN GMAIL
   // ====================================================================
-  const handleDangKy = async (e: React.FormEvent) => {
+  const handleGuiOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setThongBaoLoi(null);
     setThongBaoThanhCong(null);
 
     const emailTrim = email.trim().toLowerCase();
 
-    if (!hoTen.trim()) {
-      setThongBaoLoi('Vui lòng nhập họ và tên của bạn!');
+    // Kiểm tra đuôi @gmail.com
+    if (!emailTrim.endsWith('@gmail.com')) {
+      setThongBaoLoi('Địa chỉ email bắt buộc phải có đuôi @gmail.com!');
       return;
     }
 
-    if (!emailTrim || !emailTrim.includes('@')) {
-      setThongBaoLoi('Vui lòng nhập địa chỉ email hợp lệ!');
+    if (!hoTen.trim()) {
+      setThongBaoLoi('Vui lòng nhập họ và tên của bạn!');
       return;
     }
 
@@ -103,45 +150,136 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
       return;
     }
 
-    setDangXuLy(true);
+    setDangGuiOtp(true);
 
     try {
       const res = await axios.post(
-        apiUrl('/api/auth/dang-ky'),
+        apiUrl('/api/auth/gui-otp-dang-ky'),
         {
-          ho_ten: hoTen.trim(),
           email: emailTrim,
-          mat_khau: matKhau,
         },
         { timeout: 25000 }
       );
 
       if (res.data.thanh_cong) {
+        setThongBaoThanhCong(res.data.thong_bao || 'Mã OTP đã được gửi về Gmail của bạn!');
+        setBuocDangKy(2); // Tự động chuyển sang Bước 2
+      } else {
+        setThongBaoLoi(res.data.thong_bao || 'Không thể gửi mã OTP.');
+      }
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setThongBaoLoi(
+          err.response?.data?.thong_bao ||
+            err.response?.data?.message ||
+            'Không thể kết nối đến máy chủ hoặc chưa cấu hình gửi mail Nodemailer!'
+        );
+      } else {
+        setThongBaoLoi('Đã có lỗi xảy ra khi gửi mã OTP. Vui lòng thử lại!');
+      }
+    } finally {
+      setDangGuiOtp(false);
+    }
+  };
+
+  // ====================================================================
+  // GỬI LẠI MÃ OTP (Tại Bước 2)
+  // ====================================================================
+  const handleGuiLaiOtp = async () => {
+    if (!coTheGuiLai || dangGuiOtp) return;
+
+    setThongBaoLoi(null);
+    setThongBaoThanhCong(null);
+    setDangGuiOtp(true);
+
+    try {
+      const res = await axios.post(
+        apiUrl('/api/auth/gui-otp-dang-ky'),
+        {
+          email: email.trim().toLowerCase(),
+        },
+        { timeout: 25000 }
+      );
+
+      if (res.data.thanh_cong) {
+        setThongBaoThanhCong('Đã gửi lại mã OTP mới đến Gmail của bạn!');
+        setDemNguoc(60);
+        setCoTheGuiLai(false);
+        if (demNguocRef.current) clearInterval(demNguocRef.current);
+        demNguocRef.current = setInterval(() => {
+          setDemNguoc((prev) => {
+            if (prev <= 1) {
+              if (demNguocRef.current) clearInterval(demNguocRef.current);
+              setCoTheGuiLai(true);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+      } else {
+        setThongBaoLoi(res.data.thong_bao || 'Không thể gửi lại mã OTP.');
+      }
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setThongBaoLoi(err.response?.data?.thong_bao || 'Không thể gửi lại mã OTP.');
+      } else {
+        setThongBaoLoi('Lỗi khi gửi lại OTP!');
+      }
+    } finally {
+      setDangGuiOtp(false);
+    }
+  };
+
+  // ====================================================================
+  // 2. BƯỚC 2 ĐĂNG KÝ: XÁC THỰC OTP VÀ TẠO TÀI KHOẢN
+  // ====================================================================
+  const handleXacThucVaDangKy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setThongBaoLoi(null);
+    setThongBaoThanhCong(null);
+
+    if (!maOtp.trim() || maOtp.trim().length !== 6) {
+      setThongBaoLoi('Vui lòng nhập đúng 6 chữ số mã OTP!');
+      return;
+    }
+
+    setDangXuLy(true);
+
+    try {
+      const res = await axios.post(
+        apiUrl('/api/auth/xac-thuc-va-dang-ky'),
+        {
+          ho_ten: hoTen.trim(),
+          email: email.trim().toLowerCase(),
+          mat_khau: matKhau,
+          ma_otp: maOtp.trim(),
+        },
+        { timeout: 25000 }
+      );
+
+      if (res.data.thanh_cong) {
+        // Lưu token & thông tin người dùng vào sessionStorage
         sessionStorage.setItem('token', res.data.token);
         sessionStorage.setItem('nguoiDung', JSON.stringify(res.data.nguoi_dung));
 
-        setThongBaoThanhCong('Đăng ký tài khoản thành công!');
+        setThongBaoThanhCong('Đăng ký tài khoản và xác thực thành công!');
         setTimeout(() => {
           onXacThucThanhCong(res.data.nguoi_dung);
           resetForm();
           onDong();
-        }, 600);
+        }, 800);
       } else {
-        setThongBaoLoi(res.data.thong_bao || 'Không thể đăng ký tài khoản.');
+        setThongBaoLoi(res.data.thong_bao || 'Xác thực không thành công.');
       }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        if (err.code === 'ECONNABORTED') {
-          setThongBaoLoi('Máy chủ phản hồi quá chậm. Vui lòng thử lại sau vài giây!');
-        } else {
-          setThongBaoLoi(
-            err.response?.data?.thong_bao ||
-              err.response?.data?.message ||
-              'Không thể kết nối đến máy chủ. Vui lòng thử lại!'
-          );
-        }
+        setThongBaoLoi(
+          err.response?.data?.thong_bao ||
+            err.response?.data?.message ||
+            'Mã OTP không chính xác hoặc đã hết hạn!'
+        );
       } else {
-        setThongBaoLoi('Đã có lỗi xảy ra khi đăng ký tài khoản. Vui lòng thử lại!');
+        setThongBaoLoi('Đã có lỗi xảy ra khi xác thực OTP!');
       }
     } finally {
       setDangXuLy(false);
@@ -250,7 +388,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
               resetForm();
               onDong();
             }}
-            disabled={dangXuLy}
+            disabled={dangXuLy || dangGuiOtp}
             className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition cursor-pointer"
           >
             <X size={18} />
@@ -369,18 +507,23 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
           )}
 
           {/* ============================================================ */}
-          {/* GIAO DIỆN FORM: ĐĂNG KÝ TRỰC TIẾP                            */}
+          {/* GIAO DIỆN FORM: ĐĂNG KÝ BƯỚC 1 (Nhập thông tin & Gửi OTP)    */}
           {/* ============================================================ */}
-          {cheDo === 'dang-ky' && (
+          {cheDo === 'dang-ky' && buocDangKy === 1 && (
             <div>
               <div className="text-center mb-4">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1B499F] text-[11px] font-bold mb-1.5 border border-blue-100">
+                  <span>Bước 1/2</span>
+                  <span>•</span>
+                  <span>Xác thực Gmail</span>
+                </div>
                 <h2 className="text-lg font-extrabold text-slate-900">Tạo tài khoản mới</h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Điền thông tin để tạo tài khoản CVify Pro ngay lập tức
+                  Nhập thông tin và nhận mã OTP qua Gmail
                 </p>
               </div>
 
-              <form onSubmit={handleDangKy} className="space-y-3">
+              <form onSubmit={handleGuiOtp} className="space-y-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Họ và tên
@@ -390,7 +533,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                     <input
                       type="text"
                       required
-                      disabled={dangXuLy}
+                      disabled={dangGuiOtp}
                       value={hoTen}
                       onChange={(e) => setHoTen(e.target.value)}
                       placeholder="Ví dụ: Nguyễn Văn An"
@@ -401,14 +544,14 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Địa chỉ Email
+                    Địa chỉ Gmail <span className="text-red-500 font-normal">(@gmail.com)</span>
                   </label>
                   <div className="relative">
                     <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="email"
                       required
-                      disabled={dangXuLy}
+                      disabled={dangGuiOtp}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="ban@gmail.com"
@@ -426,8 +569,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                     <input
                       type={hienMatKhau ? 'text' : 'password'}
                       required
-                      minLength={6}
-                      disabled={dangXuLy}
+                      disabled={dangGuiOtp}
                       value={matKhau}
                       onChange={(e) => setMatKhau(e.target.value)}
                       placeholder="Tối thiểu 6 ký tự"
@@ -445,16 +587,19 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
 
                 <button
                   type="submit"
-                  disabled={dangXuLy}
+                  disabled={dangGuiOtp}
                   className="w-full mt-2 py-2.5 bg-[#1B499F] hover:bg-[#14387C] disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
-                  {dangXuLy ? (
+                  {dangGuiOtp ? (
                     <>
                       <Loader2 size={15} className="animate-spin" />
-                      <span>Đang tạo tài khoản...</span>
+                      <span>Đang gửi mã...</span>
                     </>
                   ) : (
-                    <span>Tạo Tài Khoản</span>
+                    <>
+                      <Send size={14} />
+                      <span>Gửi Mã Xác Thực Đến Gmail</span>
+                    </>
                   )}
                 </button>
               </form>
@@ -462,9 +607,105 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
           )}
 
           {/* ============================================================ */}
-          {/* PHẦN ĐĂNG NHẬP GOOGLE                                        */}
+          {/* GIAO DIỆN FORM: ĐĂNG KÝ BƯỚC 2 (Nhập mã OTP 6 số)            */}
           {/* ============================================================ */}
-          {(cheDo === 'dang-nhap' || cheDo === 'dang-ky') && (
+          {cheDo === 'dang-ky' && buocDangKy === 2 && (
+            <div className="animate-fade-in">
+              <button
+                type="button"
+                onClick={() => setBuocDangKy(1)}
+                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-[#1B499F] mb-3 transition cursor-pointer"
+              >
+                <ArrowLeft size={14} />
+                <span>Quay lại đổi thông tin</span>
+              </button>
+
+              <div className="text-center mb-4">
+                <div className="w-12 h-12 bg-blue-50 text-[#1B499F] rounded-full mx-auto flex items-center justify-center mb-2.5 shadow-2xs border border-blue-100">
+                  <KeyRound size={22} />
+                </div>
+                <h2 className="text-base font-extrabold text-slate-900">Xác thực mã OTP</h2>
+                <p className="text-xs text-slate-600 mt-1 px-1 leading-relaxed">
+                  Mã 6 chữ số đã được gửi đến{' '}
+                  <span className="font-bold text-[#1B499F] underline decoration-blue-300">
+                    {email}
+                  </span>
+                  . Vui lòng mở Gmail kiểm tra hộp thư đến (hoặc thư Rác/Spam).
+                </p>
+              </div>
+
+              <form onSubmit={handleXacThucVaDangKy} className="space-y-4">
+                <div>
+                  <label className="block text-center text-xs font-semibold text-slate-700 mb-2">
+                    Nhập 6 chữ số mã OTP:
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    autoFocus
+                    disabled={dangXuLy}
+                    value={maOtp}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/\D/g, '');
+                      setMaOtp(val);
+                    }}
+                    placeholder="••••••"
+                    className="w-full text-center text-2xl font-mono font-black tracking-[0.4em] py-2.5 px-3 bg-slate-50 border-2 border-blue-200 focus:border-[#1B499F] focus:bg-white rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-100 transition text-slate-800"
+                  />
+                </div>
+
+                {/* Đồng hồ đếm ngược và nút gửi lại mã */}
+                <div className="flex items-center justify-between text-xs px-1 text-slate-500">
+                  <span>
+                    Hạn mã: <strong className="text-slate-700">5 phút</strong>
+                  </span>
+
+                  {coTheGuiLai ? (
+                    <button
+                      type="button"
+                      onClick={handleGuiLaiOtp}
+                      disabled={dangGuiOtp}
+                      className="text-[#1B499F] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <RotateCw size={12} className={dangGuiOtp ? 'animate-spin' : ''} />
+                      <span>Gửi lại mã</span>
+                    </button>
+                  ) : (
+                    <span className="text-slate-400">
+                      Gửi lại sau:{' '}
+                      <strong className="text-[#1B499F] font-mono">
+                        {demNguoc < 10 ? `0${demNguoc}` : demNguoc}s
+                      </strong>
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={dangXuLy || maOtp.length !== 6}
+                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-bold text-xs rounded-xl shadow-xs transition active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  {dangXuLy ? (
+                    <>
+                      <Loader2 size={15} className="animate-spin" />
+                      <span>Đang xác thực & tạo tài khoản...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={15} />
+                      <span>Xác Nhận & Hoàn Tất Đăng Ký</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* ============================================================ */}
+          {/* PHẦN ĐĂNG NHẬP GOOGLE (Chỉ hiện ở Đăng nhập hoặc Đăng ký B1) */}
+          {/* ============================================================ */}
+          {(cheDo === 'dang-nhap' || (cheDo === 'dang-ky' && buocDangKy === 1)) && (
             <div className="mt-4">
               {/* Đường kẻ phân cách */}
               <div className="relative my-3 flex items-center">
