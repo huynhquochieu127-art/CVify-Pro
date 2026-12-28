@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: cvify-api
+    name: cvifypro-api
     runtime: node
     plan: free
     rootDir: server
@@ -34,7 +34,7 @@ services:
         sync: false
 
   - type: web
-    name: cvify-web
+    name: cvifypro
     runtime: static
     rootDir: client
     buildCommand: npm install && npm run build
