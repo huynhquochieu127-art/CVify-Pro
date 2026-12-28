@@ -21,6 +21,14 @@ export const transporter = nodemailer.createTransport({
  * Tự động dự phòng về Gmail SMTP khi không có BREVO_API_KEY (ví dụ: localhost).
  */
 async function sendEmail({ toEmail, subject, html, fromName = 'CVify Pro' }) {
+  const recipients = (Array.isArray(toEmail) ? toEmail : String(toEmail || '').split(','))
+    .map((e) => e.trim())
+    .filter(Boolean);
+
+  if (recipients.length === 0) {
+    throw new Error('Không có địa chỉ email người nhận hợp lệ.');
+  }
+
   const brevoApiKey = process.env.BREVO_API_KEY?.trim();
   const senderEmail =
     process.env.BREVO_SENDER_EMAIL?.trim() || process.env.EMAIL_USER?.trim();
@@ -29,6 +37,21 @@ async function sendEmail({ toEmail, subject, html, fromName = 'CVify Pro' }) {
     if (!senderEmail) {
       throw new Error('Thiếu BREVO_SENDER_EMAIL (email đã xác thực trên Brevo).');
     }
+
+    // Brevo API yêu cầu mảng đối tượng { email }, không nhận chuỗi ghép dấu phẩy.
+    // Khi gửi nhiều người cùng lúc -> dùng bcc để không lộ email người dùng khác.
+    const bccList = recipients.filter(
+      (email) => email.toLowerCase() !== senderEmail.toLowerCase()
+    );
+    const recipientPayload =
+      recipients.length > 1
+        ? {
+            to: [{ email: senderEmail }],
+            ...(bccList.length > 0 ? { bcc: bccList.map((email) => ({ email })) } : {}),
+          }
+        : {
+            to: [{ email: recipients[0] }],
+          };
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
@@ -42,7 +65,7 @@ async function sendEmail({ toEmail, subject, html, fromName = 'CVify Pro' }) {
         },
         body: JSON.stringify({
           sender: { name: fromName, email: senderEmail },
-          to: [{ email: toEmail }],
+          ...recipientPayload,
           subject,
           htmlContent: html,
         }),
@@ -65,7 +88,8 @@ async function sendEmail({ toEmail, subject, html, fromName = 'CVify Pro' }) {
 
   return transporter.sendMail({
     from: `"${fromName}" <${process.env.EMAIL_USER}>`,
-    to: toEmail,
+    to: recipients.length > 1 ? process.env.EMAIL_USER : recipients[0],
+    bcc: recipients.length > 1 ? recipients.join(', ') : undefined,
     subject,
     html,
   });
