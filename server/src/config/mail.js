@@ -4,9 +4,12 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-// Khởi tạo Transporter với dịch vụ Gmail
+// Khởi tạo Transporter với dịch vụ Gmail (gắn timeout ngắn để tránh treo vô tận trên Render Free)
 export const transporter = nodemailer.createTransport({
   service: 'gmail',
+  connectionTimeout: 5000,
+  greetingTimeout: 5000,
+  socketTimeout: 7000,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
@@ -19,6 +22,9 @@ export const transporter = nodemailer.createTransport({
  * @param {string} otp - Mã OTP 6 chữ số
  */
 export const guiMailOTP = async (toEmail, otp) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    throw new Error('Máy chủ chưa cấu hình thông tin gửi email (EMAIL_USER / EMAIL_PASS).');
+  }
   const mailOptions = {
     from: `"CVify Pro Support" <${process.env.EMAIL_USER || 'no-reply@cvifypro.com'}>`,
     to: toEmail,

@@ -72,12 +72,10 @@ export const guiOtpDangKy = async (req, res) => {
       await guiMailOTP(emailChuanHoa, maOtp);
     } catch (mailError) {
       console.error('[Nodemailer Error] Không thể gửi email:', mailError.message);
-      // Nếu gửi mail thất bại (do chưa điền App Password Gmail hợp lệ trong .env)
-      // Vẫn thông báo hướng dẫn người dùng
-      return res.status(500).json({
+      return res.status(503).json({
         thanh_cong: false,
         thong_bao:
-          'Không thể gửi email xác thực. Vui lòng kiểm tra lại cấu hình EMAIL_USER và EMAIL_PASS (Mật khẩu ứng dụng Gmail) trong server/.env!',
+          'Dịch vụ gửi mã OTP qua email đang tạm gián đoạn trên máy chủ miễn phí. Vui lòng đăng ký trực tiếp hoặc tiếp tục bằng Google!',
       });
     }
 
@@ -321,6 +319,13 @@ export const dangKy = async (req, res) => {
       });
     }
 
+    if (String(mat_khau).length < 6) {
+      return res.status(400).json({
+        thanh_cong: false,
+        thong_bao: 'Mật khẩu phải có ít nhất 6 ký tự!',
+      });
+    }
+
     const emailChuanHoa = email.trim().toLowerCase();
 
     const nguoiDungTonTai = await prisma.nguoiDung.findUnique({
@@ -357,8 +362,10 @@ export const dangKy = async (req, res) => {
       },
     });
 
+    danhDauDangHoatDong(nguoiDungMoi.id);
+
     const token = jwt.sign(
-      { id: nguoiDungMoi.id, email: nguoiDungMoi.email },
+      { id: nguoiDungMoi.id, email: nguoiDungMoi.email, vai_tro: nguoiDungMoi.vai_tro },
       process.env.JWT_SECRET || 'cv_builder_jwt_secret_key_2026',
       { expiresIn: '7d' }
     );
