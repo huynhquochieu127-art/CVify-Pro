@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useKhoLuuTruCV } from '../../store';
 
+import { apiUrl } from '../../config/api';
 interface ModalDanhGiaCVProps {
   isOpen: boolean;
   onClose: () => void;
@@ -161,7 +162,7 @@ export const ModalDanhGiaCV: React.FC<ModalDanhGiaCVProps> = ({
   const taiDanhGiaThatTuMySQL = async (cvId: number) => {
     setDangTai(true);
     try {
-      const res = await axios.get(`http://localhost:5000/api/cv/${cvId}/danh-gia`);
+      const res = await axios.get(apiUrl(`/api/cv/${cvId}/danh-gia`));
       if (res.data?.thanh_cong && Array.isArray(res.data.danh_sach)) {
         const daGap = new Set<string>();
         const dsKhongTrung: DanhGiaItem[] = [];
@@ -192,7 +193,7 @@ export const ModalDanhGiaCV: React.FC<ModalDanhGiaCVProps> = ({
   const taiDanhSachCVCongDong = async () => {
     setDangTaiCongDong(true);
     try {
-      const res = await axios.get('http://localhost:5000/api/cv/cong-dong');
+      const res = await axios.get(apiUrl('/api/cv/cong-dong'));
       if (res.data?.thanh_cong && Array.isArray(res.data.danh_sach)) {
         setDanhSachCVCongDong(res.data.danh_sach);
       }
@@ -232,7 +233,7 @@ export const ModalDanhGiaCV: React.FC<ModalDanhGiaCVProps> = ({
         dinh_dang_cv: cv.dinhDang,
       };
 
-      const res = await axios.post('http://localhost:5000/api/cv', duLieuGui, {
+      const res = await axios.post(apiUrl('/api/cv'), duLieuGui, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -274,7 +275,7 @@ export const ModalDanhGiaCV: React.FC<ModalDanhGiaCVProps> = ({
       let targetId = idCVHienTai;
       if (!targetId) {
         const resTao = await axios.post(
-          'http://localhost:5000/api/cv',
+          apiUrl('/api/cv'),
           {
             tieu_de_cv: tieuDeCVHienTai || 'CV Của Tôi',
             cong_khai: true,
@@ -306,7 +307,7 @@ export const ModalDanhGiaCV: React.FC<ModalDanhGiaCVProps> = ({
         }
       } else {
         await axios.put(
-          `http://localhost:5000/api/cv/${targetId}/push-cong-dong`,
+          apiUrl(`/api/cv/${targetId}/push-cong-dong`),
           { cong_khai: !daPushCongDong },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -323,7 +324,7 @@ export const ModalDanhGiaCV: React.FC<ModalDanhGiaCVProps> = ({
 
   const handleChonCVCongDongDeDanhGia = async (cvId: number) => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/cv/public/${cvId}`);
+      const res = await axios.get(apiUrl(`/api/cv/public/${cvId}`));
       if (res.data?.thanh_cong && res.data.cv) {
         napDuLieuCVTuServer(res.data.cv);
         const chuId =
@@ -492,7 +493,7 @@ export const ModalDanhGiaCV: React.FC<ModalDanhGiaCVProps> = ({
       const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
 
       const res = await axios.post(
-        `http://localhost:5000/api/cv/${idCVHienTai}/danh-gia`,
+        apiUrl(`/api/cv/${idCVHienTai}/danh-gia`),
         {
           ten_nguoi_danh_gia: tenHienThi,
           diem_so: diemTrungBinh,

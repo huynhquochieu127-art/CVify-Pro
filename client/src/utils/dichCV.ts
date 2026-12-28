@@ -2,6 +2,7 @@
 import axios from 'axios';
 import type { ThongTinCV } from '../types/cv';
 
+import { apiUrl } from '../config/api';
 const MA_NGON_NGU_GOOGLE: Record<string, string> = {
   vi: 'vi',
   en: 'en',
@@ -27,7 +28,7 @@ async function dichDanhSachVanBan(texts: string[], targetLang: string): Promise<
   // 1. Ưu tiên gọi qua API Backend (tránh CORS, ổn định)
   try {
     const res = await axios.post(
-      'http://localhost:5000/api/cv/dich-noi-dung',
+      apiUrl('/api/cv/dich-noi-dung'),
       { texts, targetLang },
       { timeout: 15000 }
     );

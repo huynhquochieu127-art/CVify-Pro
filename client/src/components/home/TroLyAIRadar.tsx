@@ -25,6 +25,7 @@ import { useKhoLuuTruCV } from '../../store/khoLuuTruCV';
 import { useKhoThongBao } from '../../store/khoThongBao';
 import { CVMiniPreview, taoDuLieuXemTruocChoMau } from '../common/CVMiniPreview';
 
+import { apiUrl } from '../../config/api';
 interface CVCaNhanItem {
   id: number | string;
   tieu_de_cv: string;
@@ -104,7 +105,7 @@ interface TroLyAIRadarProps {
   onApDungMauCV?: (mauId: string) => void;
 }
 
-const API_BASE = 'http://localhost:5000/api/ai-radar';
+const API_BASE = apiUrl('/api/ai-radar');
 
 export const TroLyAIRadar: React.FC<TroLyAIRadarProps> = ({
   daDangNhap = false,
@@ -155,7 +156,7 @@ export const TroLyAIRadar: React.FC<TroLyAIRadarProps> = ({
     if (!token) return;
     setDangTaiCV(true);
     try {
-      const res = await axios.get('http://localhost:5000/api/cv', {
+      const res = await axios.get(apiUrl('/api/cv'), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const list: CVCaNhanItem[] = res.data?.danh_sach || res.data?.danh_sach_cv || [];
@@ -407,8 +408,8 @@ export const TroLyAIRadar: React.FC<TroLyAIRadarProps> = ({
       {/* KHUNG DRAWER TƯƠNG TÁC: CHỌN CV -> TÌM NGAY / THÔNG BÁO / THAM KHẢO   */}
       {/* ===================================================================== */}
       {moDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-[2px] animate-fade-in">
-          <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40">
+          <div className="w-full max-w-2xl bg-white h-full border-l border-slate-200 shadow-[0_12px_36px_rgba(15,23,42,0.12)] flex flex-col overflow-hidden">
             {/* Đầu Drawer */}
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
               <div className="flex items-center gap-3">

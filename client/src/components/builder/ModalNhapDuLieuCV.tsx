@@ -24,6 +24,7 @@ import {
   type DuLieuCVTrinhXuat,
 } from '../../utils/boPhanTichCVTho';
 
+import { apiUrl } from '../../config/api';
 interface ModalNhapDuLieuCVProps {
   isOpen: boolean;
   onClose: () => void;
@@ -86,7 +87,7 @@ export const ModalNhapDuLieuCV: React.FC<ModalNhapDuLieuCVProps> = ({
     const token = sessionStorage.getItem('token');
     if (token) {
       try {
-        const res = await axios.get('http://localhost:5000/api/cv', {
+        const res = await axios.get(apiUrl('/api/cv'), {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.data?.thanh_cong) {
@@ -173,7 +174,7 @@ export const ModalNhapDuLieuCV: React.FC<ModalNhapDuLieuCVProps> = ({
 
       try {
         const res = await axios.post(
-          'http://localhost:5000/api/cv/parse-external-cv',
+          apiUrl('/api/cv/parse-external-cv'),
           formData,
           { headers: { 'Content-Type': 'multipart/form-data' } }
         );

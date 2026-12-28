@@ -19,6 +19,7 @@ import {
 import { useKhoLuuTruCV } from '../../store';
 import { CVMiniPreview } from '../common/CVMiniPreview';
 
+import { apiUrl } from '../../config/api';
 export interface CVData {
   id: number;
   tieu_de_cv: string;
@@ -69,7 +70,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
     }
 
     try {
-      const res = await axios.get('http://localhost:5000/api/cv', {
+      const res = await axios.get(apiUrl('/api/cv'), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -110,7 +111,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
     if (!token) return;
 
     try {
-      const res = await axios.get(`http://localhost:5000/api/cv/${cvId}`, {
+      const res = await axios.get(apiUrl(`/api/cv/${cvId}`), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -134,7 +135,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
 
     setDangXoa(true);
     try {
-      const res = await axios.delete(`http://localhost:5000/api/cv/${cvCanXoa.id}`, {
+      const res = await axios.delete(apiUrl(`/api/cv/${cvCanXoa.id}`), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -178,7 +179,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-6 animate-fade-in">
       {/* Toast thông báo thành công */}
       {thongBaoThanhCong && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#15803D] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold animate-fade-in">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#15803D] text-white px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(15,23,42,0.12)] text-xs font-semibold animate-fade-in">
           <CheckCircle2 size={16} />
           <span>{thongBaoThanhCong}</span>
         </div>
@@ -238,9 +239,8 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
             <button
               type="button"
               onClick={onTaoCVMoi}
-              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 bg-[#1B499F] hover:bg-[#14377A] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-2xs transition cursor-pointer shrink-0"
+              className="min-h-[40px] inline-flex items-center justify-center bg-[#1B499F] hover:bg-[#14377A] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0"
             >
-              <Plus size={16} strokeWidth={2.2} />
               <span>Tạo CV Mới</span>
             </button>
           </div>
@@ -270,7 +270,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
       {/* Trạng thái Đang tải */}
       {dangTai && (
         <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-          <Loader2 size={32} className="animate-spin text-[#1a91f0] mb-3" />
+          <Loader2 size={32} className="animate-spin text-[#1B499F] mb-3" />
           <p className="text-xs font-semibold text-slate-500">
             Đang đồng bộ danh sách CV từ máy chủ...
           </p>
@@ -288,7 +288,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
       {/* Khi chưa có CV nào */}
       {!dangTai && !thongBaoLoi && danhSachCV.length === 0 && (
         <div className="w-full flex flex-col items-center justify-center py-20 px-6 bg-white rounded-2xl border border-dashed border-slate-300 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#1a91f0] flex items-center justify-center mb-4 border border-blue-100">
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#1B499F] flex items-center justify-center mb-4 border border-blue-100">
             <FileText size={32} strokeWidth={1.6} />
           </div>
           <h2 className="text-base sm:text-lg font-bold text-slate-900">
@@ -300,7 +300,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
           <button
             type="button"
             onClick={onTaoCVMoi}
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-[#1a91f0] hover:bg-[#016fd0] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-[#1B499F] hover:bg-[#14387C] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
           >
             <Plus size={16} />
             <span>Tạo Bản CV Đầu Tiên</span>
@@ -317,7 +317,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
           <button
             type="button"
             onClick={() => setTuKhoa('')}
-            className="text-xs font-bold text-[#1a91f0] hover:underline cursor-pointer"
+            className="text-xs font-bold text-[#1B499F] hover:underline cursor-pointer"
           >
             Xóa từ khóa tìm kiếm
           </button>
@@ -434,7 +434,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
               onClick={onTaoCVMoi}
               className="min-h-[360px] rounded-2xl border-2 border-dashed border-[#D5D0C5] hover:border-[#1B499F] bg-white/60 hover:bg-white p-6 flex flex-col items-center justify-center text-center gap-3 transition cursor-pointer group"
             >
-              <span className="w-12 h-12 rounded-2xl bg-[#EEF3FB] text-[#1B499F] border border-[#CFDDF4] flex items-center justify-center group-hover:scale-105 transition">
+              <span className="w-12 h-12 rounded-2xl bg-[#EEF3FB] text-[#1B499F] border border-[#CFDDF4] flex items-center justify-center transition">
                 <Plus size={22} />
               </span>
               <div>
@@ -453,7 +453,7 @@ export const QuanLyCV: React.FC<QuanLyCVProps> = ({
       {/* MODAL XÁC NHẬN XÓA CV */}
       {cvCanXoa && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 text-center">
+          <div className="bg-white rounded-2xl shadow-[0_12px_36px_rgba(15,23,42,0.12)] border border-slate-200 max-w-sm w-full p-6 text-center">
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
               <Trash2 size={22} />
             </div>

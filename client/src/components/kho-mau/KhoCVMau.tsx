@@ -30,6 +30,7 @@ import {
   apDungMauVoiCheDo,
 } from './ModalChonCheDoDungMau';
 
+import { apiUrl } from '../../config/api';
 export type LoaiPhongCachCV = 'don-gian' | 'an-tuong' | 'chuyen-nghiep';
 export type NgonNguMauCV = 'vi' | 'en' | 'ja' | 'zh';
 
@@ -74,7 +75,7 @@ export const NHAN_PHONG_CACH: Record<
   },
   'an-tuong': {
     ten: 'Ấn tượng',
-    badgeClass: 'bg-purple-50 text-purple-700 border-purple-200/80',
+    badgeClass: 'bg-[#EEF3FB] text-[#1B499F] border-[#C7D7F4]',
     icon: Sparkles,
   },
   'chuyen-nghiep': {
@@ -139,6 +140,8 @@ export function locDanhSachMauCV(
 interface KhoCVMauProps {
   loaiMacDinh?: LoaiPhongCachCV | 'tat-ca';
   viTriMacDinh?: string;
+  daDangNhap?: boolean;
+  onYeuCauDangNhap?: (sauKhiDangNhap?: () => void) => void;
   onChuyenTrinhThietKe: (mauId?: string) => void;
   onTaoCVTuViet?: () => void;
 }
@@ -146,6 +149,8 @@ interface KhoCVMauProps {
 export const KhoCVMau: React.FC<KhoCVMauProps> = ({
   loaiMacDinh = 'tat-ca',
   viTriMacDinh = 'tat-ca',
+  daDangNhap = false,
+  onYeuCauDangNhap,
   onChuyenTrinhThietKe,
   onTaoCVTuViet,
 }) => {
@@ -163,7 +168,7 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
 
   useEffect(() => {
     axios
-      .get('http://localhost:5000/api/cv-noi-bat')
+      .get(apiUrl('/api/cv-noi-bat'))
       .then((res) => {
         if (res.data?.thanh_cong) {
           setTopCVNoiBat(res.data.danh_sach || []);
@@ -173,18 +178,25 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
   }, []);
 
   const handleApDungBoCucTopCV = (item: TopCVNoiBatItem) => {
-    const cheDo = item.noi_dung_cv?.boCuc?.cheDo;
-    if (cheDo === '1-cot' || cheDo === '2-cot' || cheDo === '2-cot-deu' || cheDo === '3-cot') {
-      chuyenCheDoBoCuc(cheDo);
+    const thucThi = () => {
+      const cheDo = item.noi_dung_cv?.boCuc?.cheDo;
+      if (cheDo === '1-cot' || cheDo === '2-cot' || cheDo === '2-cot-deu' || cheDo === '3-cot') {
+        chuyenCheDoBoCuc(cheDo);
+      }
+      if (item.dinh_dang_cv) {
+        capNhatDinhDang({
+          mauChuDao: item.dinh_dang_cv.mauChuDao || '#1a91f0',
+          fontChu: item.dinh_dang_cv.fontChu || 'Inter',
+          coChu: item.dinh_dang_cv.coChu || '14px',
+        });
+      }
+      onChuyenTrinhThietKe('mau-hien-dai');
+    };
+    if (!daDangNhap && !sessionStorage.getItem('token') && onYeuCauDangNhap) {
+      onYeuCauDangNhap(thucThi);
+      return;
     }
-    if (item.dinh_dang_cv) {
-      capNhatDinhDang({
-        mauChuDao: item.dinh_dang_cv.mauChuDao || '#1a91f0',
-        fontChu: item.dinh_dang_cv.fontChu || 'Inter',
-        coChu: item.dinh_dang_cv.coChu || '14px',
-      });
-    }
-    onChuyenTrinhThietKe('mau-hien-dai');
+    thucThi();
   };
 
   useEffect(() => {
@@ -219,6 +231,10 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
   }, [luotDungMau]);
 
   const handleChonMau = (mau: MauCVItem) => {
+    if (!daDangNhap && !sessionStorage.getItem('token') && onYeuCauDangNhap) {
+      onYeuCauDangNhap(() => setMauDangChonCheDo(mau));
+      return;
+    }
     setMauDangChonCheDo(mau);
   };
 
@@ -413,13 +429,13 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                       {item.diem_trung_binh > 0 ? item.diem_trung_binh.toFixed(1) : '5.0'} ({item.so_luot_danh_gia})
                     </span>
 
-                    <div className="w-[215px] transition-transform duration-200 group-hover:scale-[1.02]">
+                    <div className="w-[215px] transition-transform duration-200 group-hover:-translate-y-0.5">
                       <CVMiniPreview
                         noiDung={item.noi_dung_cv}
                         dinhDang={item.dinh_dang_cv}
                         tieuDeFallback={item.tieu_de_cv}
                         size="md"
-                        className="shadow-md"
+                        className="shadow-[0_6px_18px_rgba(15,23,42,0.08)]"
                       />
                     </div>
                   </div>
@@ -446,7 +462,7 @@ export const KhoCVMau: React.FC<KhoCVMauProps> = ({
                       <button
                         type="button"
                         onClick={() => handleApDungBoCucTopCV(item)}
-                        className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-[#1a91f0] hover:bg-[#016fd0] text-white text-xs font-bold transition cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-[#1B499F] hover:bg-[#14387C] text-white text-xs font-bold transition cursor-pointer"
                       >
                         <span>Dùng bố cục</span>
                         <ChevronRight size={13} />

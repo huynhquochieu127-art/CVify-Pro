@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import axios from 'axios';
 import type { ThongTinCV } from '../types/cv';
 
+import { apiUrl } from '../config/api';
 export type LoaiThongBao = 'trang-thai-cv' | 'cong-dong' | 'admin-duyet';
 export type TrangThaiDuyet = 'cho-duyet' | 'da-duyet' | 'tu-choi';
 
@@ -246,7 +247,7 @@ export const useKhoThongBao = create<KhoThongBaoState>((set, get) => ({
     const token = sessionStorage.getItem('token');
     if (!token) return;
     try {
-      const res = await axios.get('http://localhost:5000/api/thong-bao', {
+      const res = await axios.get(apiUrl('/api/thong-bao'), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data?.thanh_cong && Array.isArray(res.data.danh_sach)) {

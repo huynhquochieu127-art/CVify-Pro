@@ -66,6 +66,7 @@ import {
   type TopCVNoiBatItem,
 } from '../common/CVMiniPreview';
 
+import { apiUrl } from '../../config/api';
 export interface KhoiConfig {
   id: string;
   ten: string;
@@ -165,7 +166,7 @@ const DraggableKhoiItem: React.FC<DraggableKhoiItemProps> = ({
     <div
       ref={setNodeRef}
       className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50/80 border border-slate-200 hover:border-slate-300 shadow-2xs transition-all ${
-        isDragging ? 'opacity-30 scale-95 ring-2 ring-[#1a91f0]' : ''
+        isDragging ? 'opacity-30 scale-95 ring-2 ring-[#1B499F]' : ''
       }`}
     >
       <div
@@ -177,7 +178,7 @@ const DraggableKhoiItem: React.FC<DraggableKhoiItemProps> = ({
         <span className="text-slate-300 group-hover:text-slate-500 transition shrink-0">
           <GripVertical size={15} strokeWidth={1.75} />
         </span>
-        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 group-hover:bg-blue-50 group-hover:text-[#1a91f0] border border-slate-200/70 flex items-center justify-center shrink-0 transition-colors">
+        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 group-hover:bg-blue-50 group-hover:text-[#1B499F] border border-slate-200/70 flex items-center justify-center shrink-0 transition-colors">
           <Icon size={14} strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
@@ -191,7 +192,7 @@ const DraggableKhoiItem: React.FC<DraggableKhoiItemProps> = ({
       <button
         type="button"
         onClick={() => onThem(khoi.id)}
-        className="ml-2 flex items-center gap-1 text-[11px] font-semibold text-slate-700 hover:text-[#1a91f0] bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 px-2.5 py-1 rounded-lg transition active:scale-95 cursor-pointer shrink-0"
+        className="ml-2 flex items-center gap-1 text-[11px] font-semibold text-slate-700 hover:text-[#1B499F] bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 px-2.5 py-1 rounded-lg transition active:scale-95 cursor-pointer shrink-0"
         title="Thêm khối này vào CV"
       >
         <Plus size={12} strokeWidth={2} />
@@ -221,24 +222,24 @@ const DraggableWidgetCard: React.FC<DraggableWidgetCardProps> = ({
       {...attributes}
       {...listeners}
       onClick={() => onChen(widget)}
-      className={`group text-left p-2.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-slate-200/90 hover:border-[#1B499F]/60 shadow-2xs hover:shadow-xs transition-all cursor-grab active:cursor-grabbing flex flex-col justify-between gap-2 select-none ${
-        isDragging ? 'opacity-35 scale-95 ring-2 ring-[#1B499F]' : ''
+      className={`group text-left p-2.5 rounded-xl bg-[#F4F8FF] hover:bg-[#EAF2FF] border border-[#C7D7F4] hover:border-[#1B499F] transition-colors cursor-grab active:cursor-grabbing flex flex-col justify-between gap-2 select-none ${
+        isDragging ? 'opacity-40 scale-95 ring-2 ring-[#1B499F]' : ''
       }`}
       title={`Bấm hoặc kéo thả "${widget.ten}" vào vị trí mong muốn trên giấy A4`}
     >
       <div className="flex items-center justify-between w-full">
-        <span className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-blue-50 text-slate-700 group-hover:text-[#1B499F] border border-slate-200/70 group-hover:border-blue-200 flex items-center justify-center transition-colors">
-          <WidgetIcon size={14} strokeWidth={1.8} />
+        <span className="w-7 h-7 rounded-lg bg-[#1B499F] group-hover:bg-[#14387C] text-white flex items-center justify-center transition-colors">
+          <WidgetIcon size={14} strokeWidth={1.9} />
         </span>
         <span className="opacity-0 group-hover:opacity-100 text-[10px] font-bold text-[#1B499F] inline-flex items-center gap-0.5 transition">
           <Plus size={11} /> Thêm
         </span>
       </div>
       <div>
-        <p className="text-[11.5px] font-bold text-slate-800 group-hover:text-[#1B499F] leading-snug transition">
+        <p className="text-[11.5px] font-bold text-[#0F172A] group-hover:text-[#1B499F] leading-snug transition">
           {widget.ten}
         </p>
-        <p className="text-[10px] text-slate-400 leading-tight mt-0.5 line-clamp-2">
+        <p className="text-[10px] text-slate-500 leading-tight mt-0.5 line-clamp-2">
           {widget.moTaNgan}
         </p>
       </div>
@@ -268,7 +269,7 @@ export const SidebarKhoi: React.FC = () => {
 
   useEffect(() => {
     axios
-      .get('http://localhost:5000/api/cv-noi-bat')
+      .get(apiUrl('/api/cv-noi-bat'))
       .then((res) => {
         if (res.data?.thanh_cong) {
           setTopCVNoiBat(res.data.danh_sach || []);
@@ -316,9 +317,9 @@ export const SidebarKhoi: React.FC = () => {
     const el = document.getElementById(`cv-khoi-${id}`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.add('ring-4', 'ring-[#1a91f0]/60');
+      el.classList.add('ring-4', 'ring-[#1B499F]/60');
       setTimeout(() => {
-        el.classList.remove('ring-4', 'ring-[#1a91f0]/60');
+        el.classList.remove('ring-4', 'ring-[#1B499F]/60');
       }, 1400);
     }
   };
@@ -440,17 +441,17 @@ export const SidebarKhoi: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setTabHienTai(tab.id)}
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-0.5 rounded-lg text-[10.5px] font-semibold transition cursor-pointer ${
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-0.5 rounded-lg text-[10.5px] font-semibold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-[#1B499F] text-white'
+                    : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
                 }`}
                 title={tab.title}
               >
                 <Icon
                   size={15}
-                  strokeWidth={1.8}
-                  className={active ? 'text-[#1a91f0]' : ''}
+                  strokeWidth={1.85}
+                  className={active ? 'text-white' : 'text-slate-500'}
                 />
                 <span className="leading-tight whitespace-nowrap">{tab.nhan}</span>
               </button>
@@ -821,7 +822,7 @@ export const SidebarKhoi: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-                  <Palette size={16} className="text-[#1a91f0]" />
+                  <Palette size={16} className="text-[#1B499F]" />
                   <span>Thiết Kế & Nền CV</span>
                 </h2>
               </div>
@@ -832,9 +833,9 @@ export const SidebarKhoi: React.FC = () => {
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   {dangDichCV ? (
-                    <Loader2 size={13} className="animate-spin text-[#1a91f0]" />
+                    <Loader2 size={13} className="animate-spin text-[#1B499F]" />
                   ) : (
-                    <Globe size={13} strokeWidth={1.75} className="text-[#1a91f0]" />
+                    <Globe size={13} strokeWidth={1.75} className="text-[#1B499F]" />
                   )}
                   <span>Ngôn Ngữ CV</span>
                 </h3>
@@ -874,7 +875,7 @@ export const SidebarKhoi: React.FC = () => {
                       onClick={() => doiNgonNguCV(langKey)}
                       className={`flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer disabled:opacity-60 ${
                         dangChon
-                          ? 'bg-blue-50/70 border-[#1a91f0] text-slate-900 ring-2 ring-[#1a91f0]/15 shadow-2xs'
+                          ? 'bg-blue-50/70 border-[#1B499F] text-slate-900 ring-2 ring-[#1B499F]/15 shadow-2xs'
                           : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                       }`}
                     >
@@ -882,7 +883,7 @@ export const SidebarKhoi: React.FC = () => {
                         <span
                           className={`px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider ${
                             dangChon
-                              ? 'bg-[#1a91f0] text-white'
+                              ? 'bg-[#1B499F] text-white'
                               : 'bg-slate-100 text-slate-600'
                           }`}
                         >
@@ -890,7 +891,7 @@ export const SidebarKhoi: React.FC = () => {
                         </span>
                         <span>{tenNgonNgu}</span>
                       </div>
-                      {dangChon && <Check size={14} strokeWidth={2} className="text-[#1a91f0]" />}
+                      {dangChon && <Check size={14} strokeWidth={2} className="text-[#1B499F]" />}
                     </button>
                   );
                 })}
@@ -901,7 +902,7 @@ export const SidebarKhoi: React.FC = () => {
             <div className="pt-2 border-t border-slate-100">
               <div className="flex items-center justify-between mb-1.5">
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                  <Palette size={14} className="text-[#1a91f0]" />
+                  <Palette size={14} className="text-[#1B499F]" />
                   <span>Hình Nền CV</span>
                 </h3>
                 <span className="text-[10px] font-semibold text-slate-400">
@@ -930,7 +931,7 @@ export const SidebarKhoi: React.FC = () => {
                       <div
                         className={`w-full h-14 rounded-lg border border-slate-200/80 flex items-center justify-center transition-all ${
                           bg.previewClass
-                        } ${dangChon ? 'scale-[1.02]' : 'group-hover:scale-105'}`}
+                        } ${dangChon ? 'ring-2 ring-[#1B499F]' : ''}`}
                       >
                         {dangChon && (
                           <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs">
@@ -951,10 +952,10 @@ export const SidebarKhoi: React.FC = () => {
             <div className="pt-2 border-t border-slate-100">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                  <AlignVerticalSpaceAround size={14} className="text-[#1a91f0]" />
+                  <AlignVerticalSpaceAround size={14} className="text-[#1B499F]" />
                   <span>Khoảng Cách Dòng</span>
                 </h3>
-                <span className="text-xs font-extrabold text-[#1a91f0] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                <span className="text-xs font-extrabold text-[#1B499F] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
                   {dinhDang.khoangCachDong || 1.45}
                 </span>
               </div>
@@ -967,7 +968,7 @@ export const SidebarKhoi: React.FC = () => {
                   step="0.05"
                   value={dinhDang.khoangCachDong || 1.45}
                   onChange={(e) => doiKhoangCachDong(parseFloat(e.target.value))}
-                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#1a91f0]"
+                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#1B499F]"
                 />
                 <div className="flex justify-between text-[10px] text-slate-400 font-semibold px-0.5">
                   <span>1.0 (Khít)</span>
@@ -990,7 +991,7 @@ export const SidebarKhoi: React.FC = () => {
                       onClick={() => doiKhoangCachDong(preset.val)}
                       className={`py-1 px-1.5 text-[10px] font-bold rounded-lg border transition cursor-pointer text-center ${
                         dinhDang.khoangCachDong === preset.val
-                          ? 'bg-[#1a91f0] text-white border-[#1a91f0]'
+                          ? 'bg-[#1B499F] text-white border-[#1B499F]'
                           : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
@@ -1005,14 +1006,14 @@ export const SidebarKhoi: React.FC = () => {
             <div className="pt-2 border-t border-slate-100">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                  <Type size={14} className="text-[#1a91f0]" />
+                  <Type size={14} className="text-[#1B499F]" />
                   <span>Phông Chữ CV</span>
                 </h3>
               </div>
               <select
                 value={dinhDang.fontChu || 'Inter, sans-serif'}
                 onChange={(e) => doiFontChu(e.target.value)}
-                className="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2.5 text-slate-700 focus:outline-none focus:border-[#1a91f0] cursor-pointer shadow-2xs"
+                className="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2.5 text-slate-700 focus:outline-none focus:border-[#1B499F] cursor-pointer shadow-2xs"
               >
                 <option value="Inter, sans-serif">Inter (Hiện đại, tối ưu ATS quốc tế)</option>
                 <option value="Roboto, sans-serif">Roboto (Google chuẩn văn phòng)</option>
@@ -1028,7 +1029,7 @@ export const SidebarKhoi: React.FC = () => {
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Cỡ Chữ Chuẩn
                 </h3>
-                <span className="text-xs font-bold text-[#1a91f0]">
+                <span className="text-xs font-bold text-[#1B499F]">
                   {dinhDang.coChu || '14px'}
                 </span>
               </div>
@@ -1045,7 +1046,7 @@ export const SidebarKhoi: React.FC = () => {
                     onClick={() => doiCoChu(item.sz)}
                     className={`py-1.5 text-center text-xs font-bold rounded-xl border transition cursor-pointer ${
                       dinhDang.coChu === item.sz
-                        ? 'bg-[#1a91f0] text-white border-[#1a91f0]'
+                        ? 'bg-[#1B499F] text-white border-[#1B499F]'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
@@ -1059,7 +1060,7 @@ export const SidebarKhoi: React.FC = () => {
             <div className="pt-2 border-t border-slate-100">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                  <Palette size={14} className="text-[#1a91f0]" />
+                  <Palette size={14} className="text-[#1B499F]" />
                   <span>Màu Chủ Đề</span>
                 </h3>
                 <span
@@ -1077,14 +1078,14 @@ export const SidebarKhoi: React.FC = () => {
                       className={`w-7 h-7 rounded-full border transition cursor-pointer ${
                         dinhDang.mauChuDao === mau
                           ? 'scale-115 border-white ring-2 ring-blue-500 shadow-xs'
-                          : 'border-slate-200 hover:scale-105'
+                          : 'border-slate-200 hover:border-slate-400'
                       }`}
                       style={{ backgroundColor: mau }}
                     />
                   )
                 )}
                 <label
-                  className="w-7 h-7 rounded-full border border-slate-300 flex items-center justify-center cursor-pointer overflow-hidden shadow-2xs hover:scale-105 transition"
+                  className="w-7 h-7 rounded-full border border-slate-300 flex items-center justify-center cursor-pointer overflow-hidden shadow-2xs transition"
                   style={{
                     background:
                       'conic-gradient(from 90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444)',
@@ -1122,7 +1123,7 @@ export const SidebarKhoi: React.FC = () => {
               <select
                 value={mucGoiYChon}
                 onChange={(e) => setMucGoiYChon(e.target.value)}
-                className="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 focus:outline-none focus:border-[#1a91f0] cursor-pointer shadow-2xs"
+                className="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 focus:outline-none focus:border-[#1B499F] cursor-pointer shadow-2xs"
               >
                 <option value="tat-ca">Hướng dẫn toàn diện</option>
                 <option value="gioi-thieu">Mục tiêu & Giới thiệu bản thân</option>
@@ -1133,9 +1134,9 @@ export const SidebarKhoi: React.FC = () => {
             </div>
 
             {/* NỘI DUNG CÁCH VIẾT */}
-            <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-2.5">
-              <h3 className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-emerald-600" />
+            <div className="p-3.5 bg-[#F4F8FF] rounded-xl border border-[#C7D7F4] border-l-4 border-l-[#1B499F] space-y-2.5">
+              <h3 className="text-xs font-extrabold text-[#1B499F] flex items-center gap-1.5">
+                <CheckCircle2 size={14} className="text-[#1B499F]" />
                 <span>Cách viết</span>
               </h3>
               <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -1219,9 +1220,9 @@ export const SidebarKhoi: React.FC = () => {
             <button
               type="button"
               onClick={() => setMoModalChecklist(true)}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-300 hover:border-slate-800 text-slate-800 text-xs font-extrabold shadow-sm transition active:scale-95 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#1B499F] hover:bg-[#14387C] text-white text-xs font-bold transition-colors cursor-pointer"
             >
-              <FileCheck2 size={16} className="text-[#1a91f0]" />
+              <FileCheck2 size={16} className="text-white" />
               <span>Xem bảng kiểm tra lỗi thường gặp</span>
             </button>
           </div>
@@ -1232,7 +1233,7 @@ export const SidebarKhoi: React.FC = () => {
           <div className="space-y-3.5">
             <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
               <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <LayoutTemplate size={15} strokeWidth={1.75} className="text-[#1a91f0]" />
+                <LayoutTemplate size={15} strokeWidth={1.75} className="text-[#1B499F]" />
                 <span>Đổi Mẫu CV</span>
               </h2>
               <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
@@ -1255,7 +1256,7 @@ export const SidebarKhoi: React.FC = () => {
                     onClick={() => setLocPhongCachMau(opt.id)}
                     className={`py-1.5 px-1 text-[10.5px] font-semibold rounded-lg transition cursor-pointer truncate ${
                       locPhongCachMau === opt.id
-                        ? 'bg-white text-[#1a91f0] shadow-2xs'
+                        ? 'bg-white text-[#1B499F] shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -1302,13 +1303,13 @@ export const SidebarKhoi: React.FC = () => {
             {/* Bộ lọc ngôn ngữ CV */}
             <div className="flex items-center gap-2">
               <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 shrink-0">
-                <Globe size={13} className="text-[#1a91f0]" />
+                <Globe size={13} className="text-[#1B499F]" />
                 <span>Ngôn ngữ:</span>
               </div>
               <select
                 value={locNgonNguMau}
                 onChange={(e) => setLocNgonNguMau(e.target.value as NgonNguMauCV | 'tat-ca')}
-                className="flex-1 text-[11px] font-semibold bg-slate-50 hover:bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:border-[#1a91f0] cursor-pointer"
+                className="flex-1 text-[11px] font-semibold bg-slate-50 hover:bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:border-[#1B499F] cursor-pointer"
               >
                 <option value="tat-ca">Tất cả ngôn ngữ (VI, EN, JA, ZH)</option>
                 <option value="vi">VI • Tiếng Việt</option>
@@ -1388,7 +1389,7 @@ export const SidebarKhoi: React.FC = () => {
                                 });
                               }
                             }}
-                            className="flex-1 py-1 px-2 rounded-lg bg-[#1a91f0] hover:bg-[#016fd0] text-white text-[10px] font-bold cursor-pointer transition"
+                            className="flex-1 py-1 px-2 rounded-lg bg-[#1B499F] hover:bg-[#14387C] text-white text-[10px] font-bold cursor-pointer transition"
                           >
                             Dùng bố cục
                           </button>
@@ -1427,7 +1428,7 @@ export const SidebarKhoi: React.FC = () => {
                         setLocPhongCachMau('tat-ca');
                         setLocNgonNguMau('tat-ca');
                       }}
-                      className="text-[11px] font-bold text-[#1a91f0] hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-[#1B499F] hover:underline cursor-pointer"
                     >
                       Xem tất cả mẫu
                     </button>
@@ -1460,7 +1461,7 @@ export const SidebarKhoi: React.FC = () => {
                         }}
                         className={`group text-left rounded-xl border p-2 transition-all cursor-pointer flex flex-col gap-2 disabled:opacity-60 ${
                           dangDung
-                            ? 'border-[#1a91f0] bg-blue-50/40 ring-2 ring-[#1a91f0]/20 shadow-xs'
+                            ? 'border-[#1B499F] bg-blue-50/40 ring-2 ring-[#1B499F]/20 shadow-xs'
                             : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-2xs'
                         }`}
                       >
@@ -1482,7 +1483,7 @@ export const SidebarKhoi: React.FC = () => {
                           )}
 
                           {/* Nhãn ngôn ngữ hoặc Top # */}
-                          <span className="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded bg-white/95 border border-slate-200/80 text-[9px] font-bold text-[#1a91f0] leading-none">
+                          <span className="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded bg-white/95 border border-slate-200/80 text-[9px] font-bold text-[#1B499F] leading-none">
                             {locPhongCachMau === 'nhieu-nguoi-dung' ? `#${idx + 1}` : infoNN.ma}
                           </span>
 
@@ -1515,7 +1516,7 @@ export const SidebarKhoi: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <LayoutGrid size={15} strokeWidth={1.75} className="text-[#1a91f0]" />
+                <LayoutGrid size={15} strokeWidth={1.75} className="text-[#1B499F]" />
                 <span>Tùy Chỉnh Bố Cục</span>
               </h2>
               <button
@@ -1542,7 +1543,7 @@ export const SidebarKhoi: React.FC = () => {
                   onClick={() => chuyenCheDoBoCuc(opt.id)}
                   className={`py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
                     opt.active
-                      ? 'bg-white text-[#1a91f0] shadow-2xs'
+                      ? 'bg-white text-[#1B499F] shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1584,25 +1585,26 @@ export const SidebarKhoi: React.FC = () => {
             </div>
 
             {/* 2. SƠ ĐỒ WIREFRAME PHẦN THÂN CV (CÁC KHỐI XẾP THEO CỘT THỰC TẾ) */}
-            <div className="bg-slate-100/90 rounded-xl p-2.5 border border-slate-200/80">
+            <div className="bg-[#EEF3FB]/60 rounded-xl p-2.5 border border-[#C7D7F4]">
               {laCheDoNhieuCot ? (
-                <div className="flex items-stretch gap-1.5">
+                <div className={danhSachCot.length >= 3 ? 'flex flex-col gap-3' : 'flex items-stretch gap-1.5'}>
                   {danhSachCot.map((cot, colIdx) => {
                     const khoiHienThiTrongCot = (cot.khoiIds || []).filter(
                       (id) => anHienKhoi[id] !== false
                     );
                     const dangHoverCot = mucDichKeo === `cot-${cot.id}`;
+                    const laCotGiua = danhSachCot.length >= 3 && colIdx === Math.floor(danhSachCot.length / 2);
                     return (
                       <React.Fragment key={cot.id}>
-                        {colIdx > 0 && (
+                        {colIdx > 0 && danhSachCot.length < 3 && (
                           <div className="flex flex-col items-center justify-center px-0.5 shrink-0">
-                            <div className="w-[2px] flex-1 bg-slate-300/80 rounded-full" />
-                            <div className="w-1.5 h-5 rounded-full bg-slate-400/80 my-1" />
-                            <div className="w-[2px] flex-1 bg-slate-300/80 rounded-full" />
+                            <div className="w-[2px] flex-1 bg-[#B6CBEF] rounded-full" />
+                            <div className="w-1.5 h-5 rounded-full bg-[#1B499F]/70 my-1" />
+                            <div className="w-[2px] flex-1 bg-[#B6CBEF] rounded-full" />
                           </div>
                         )}
                         <div
-                          style={{ width: `${cot.doRong}%` }}
+                          style={danhSachCot.length >= 3 ? undefined : { width: `${cot.doRong}%` }}
                           onDragOver={(e) => {
                             e.preventDefault();
                             if (khoiDangKeo) setMucDichKeo(`cot-${cot.id}`);
@@ -1618,19 +1620,28 @@ export const SidebarKhoi: React.FC = () => {
                             setKhoiDangKeo(null);
                             setMucDichKeo(null);
                           }}
-                          className={`min-w-0 flex flex-col gap-2 rounded-lg p-1 -m-1 transition ${
-                            dangHoverCot ? 'bg-blue-100/60 ring-2 ring-[#1a91f0]/50' : ''
+                          className={`min-w-0 flex flex-col gap-2 rounded-lg p-2 transition-colors border ${
+                            dangHoverCot
+                              ? 'bg-[#DBEAFE] border-[#1B499F] ring-2 ring-[#1B499F]/40'
+                              : laCotGiua
+                              ? 'bg-[#E6EFFC] border-[#9BB8E8]'
+                              : 'bg-white/80 border-[#D8E3F4]'
                           }`}
                         >
-                          <div className="flex items-center justify-between px-1">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase truncate">
+                          <div className="flex items-center justify-between px-0.5">
+                            <span
+                              className={`text-[10px] font-bold uppercase truncate ${
+                                laCotGiua ? 'text-[#1B499F]' : 'text-slate-600'
+                              }`}
+                            >
                               {cot.ten} ({cot.doRong}%)
+                              {laCotGiua ? ' • Giữa' : ''}
                             </span>
                             {danhSachCot.length > 1 && (
                               <button
                                 type="button"
                                 onClick={() => xoaCot(cot.id)}
-                                className="p-0.5 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer"
+                                className="p-0.5 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer shrink-0"
                                 title={`Xóa ${cot.ten}`}
                               >
                                 <Trash2 size={11} />
@@ -1639,7 +1650,7 @@ export const SidebarKhoi: React.FC = () => {
                           </div>
 
                           {khoiHienThiTrongCot.length === 0 ? (
-                            <div className="py-5 px-2 text-center border border-dashed border-slate-300 rounded-lg text-[10px] text-slate-400 bg-white/60">
+                            <div className="py-4 px-2 text-center border border-dashed border-[#9BB8E8] rounded-lg text-[10px] font-medium text-[#1B499F] bg-white/70">
                               Kéo khối vào đây
                             </div>
                           ) : (
@@ -1656,14 +1667,25 @@ export const SidebarKhoi: React.FC = () => {
                                   setMucDichKeo(null);
                                 }}
                                 onClick={() => cuonToiKhoi(khoiId)}
-                                className={`group relative bg-white hover:border-[#1a91f0] rounded-lg border border-slate-200/90 shadow-2xs py-2.5 px-2 cursor-grab active:cursor-grabbing transition ${
-                                  khoiDangKeo === khoiId ? 'opacity-45 scale-[0.98]' : ''
+                                className={`group relative rounded-lg border py-2 px-2.5 cursor-grab active:cursor-grabbing transition-colors ${
+                                  laCotGiua
+                                    ? 'bg-[#1B499F] border-[#1B499F] text-white hover:bg-[#14387C]'
+                                    : 'bg-white border-[#CBD9F2] text-slate-800 hover:border-[#1B499F]'
+                                } ${
+                                  khoiDangKeo === khoiId ? 'opacity-45 scale-[0.98] ring-2 ring-[#1B499F]' : ''
                                 }`}
                                 title="Kéo thả sang cột khác hoặc bấm để định vị trên trang A4"
                               >
-                                <div className="flex items-center justify-center gap-1">
-                                  <GripVertical size={12} className="text-slate-300 shrink-0" />
-                                  <p className="text-[11px] font-semibold text-slate-700 truncate">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <GripVertical
+                                    size={12}
+                                    className={laCotGiua ? 'text-blue-200 shrink-0' : 'text-[#1B499F]/50 shrink-0'}
+                                  />
+                                  <p
+                                    className={`text-[11px] font-semibold truncate ${
+                                      laCotGiua ? 'text-white' : 'text-slate-800'
+                                    }`}
+                                  >
                                     {layTenKhoi(khoiId)}
                                   </p>
                                 </div>
@@ -1671,13 +1693,15 @@ export const SidebarKhoi: React.FC = () => {
                                 {/* Thanh nút di chuyển luôn hiển thị rõ ràng */}
                                 <div
                                   onClick={(e) => e.stopPropagation()}
-                                  className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-center gap-1"
+                                  className={`mt-1.5 pt-1.5 border-t flex items-center justify-end gap-1 ${
+                                    laCotGiua ? 'border-white/20' : 'border-slate-100'
+                                  }`}
                                 >
                                   <button
                                     type="button"
                                     disabled={itemIdx === 0}
                                     onClick={() => diChuyenKhoiLenXuong(khoiId, 'len')}
-                                    className="p-1 rounded bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1a91f0] border border-slate-200/80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
+                                    className="p-1 rounded bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1B499F] border border-slate-200/80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
                                     title="Đẩy lên trên"
                                   >
                                     <ChevronUp size={12} />
@@ -1686,7 +1710,7 @@ export const SidebarKhoi: React.FC = () => {
                                     type="button"
                                     disabled={itemIdx === khoiHienThiTrongCot.length - 1}
                                     onClick={() => diChuyenKhoiLenXuong(khoiId, 'xuong')}
-                                    className="p-1 rounded bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1a91f0] border border-slate-200/80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
+                                    className="p-1 rounded bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1B499F] border border-slate-200/80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
                                     title="Đẩy xuống dưới"
                                   >
                                     <ChevronDown size={12} />
@@ -1696,7 +1720,7 @@ export const SidebarKhoi: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => doiCotKhoi(khoiId)}
-                                      className="p-1 rounded bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200/80 cursor-pointer transition"
+                                      className="p-1 rounded bg-slate-50 hover:bg-[#EEF3FB] text-slate-600 hover:text-[#1B499F] border border-slate-200 cursor-pointer transition"
                                       title={colIdx === 0 ? 'Chuyển sang cột phải' : 'Chuyển sang cột trái'}
                                     >
                                       <ArrowLeftRight size={12} />
@@ -1709,7 +1733,7 @@ export const SidebarKhoi: React.FC = () => {
                                           onClick={() =>
                                             chuyenKhoiSangCot(khoiId, danhSachCot[colIdx - 1].id)
                                           }
-                                          className="p-1 rounded bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200/80 cursor-pointer transition"
+                                          className="p-1 rounded bg-slate-50 hover:bg-[#EEF3FB] text-slate-600 hover:text-[#1B499F] border border-slate-200 cursor-pointer transition"
                                           title="Chuyển sang cột trái"
                                         >
                                           <ChevronLeft size={12} />
@@ -1721,7 +1745,7 @@ export const SidebarKhoi: React.FC = () => {
                                           onClick={() =>
                                             chuyenKhoiSangCot(khoiId, danhSachCot[colIdx + 1].id)
                                           }
-                                          className="p-1 rounded bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200/80 cursor-pointer transition"
+                                          className="p-1 rounded bg-slate-50 hover:bg-[#EEF3FB] text-slate-600 hover:text-[#1B499F] border border-slate-200 cursor-pointer transition"
                                           title="Chuyển sang cột phải"
                                         >
                                           <ChevronRight size={12} />
@@ -1793,9 +1817,9 @@ export const SidebarKhoi: React.FC = () => {
                             setMucDichKeo(null);
                           }}
                           onClick={() => cuonToiKhoi(khoiId)}
-                          className={`group relative bg-white hover:border-[#1a91f0] rounded-lg border shadow-2xs py-2.5 px-2.5 flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing transition ${
+                          className={`group relative bg-white hover:border-[#1B499F] rounded-lg border shadow-2xs py-2.5 px-2.5 flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing transition ${
                             dangHover
-                              ? 'border-[#1a91f0] ring-2 ring-[#1a91f0]/30 bg-blue-50/40'
+                              ? 'border-[#1B499F] ring-2 ring-[#1B499F]/30 bg-blue-50/40'
                               : 'border-slate-200/90'
                           } ${khoiDangKeo === khoiId ? 'opacity-45 scale-[0.98]' : ''}`}
                           title="Kéo thả lên/xuống hoặc bấm nút mũi tên để đổi vị trí"
@@ -1816,7 +1840,7 @@ export const SidebarKhoi: React.FC = () => {
                               type="button"
                               disabled={itemIdx === 0}
                               onClick={() => diChuyenKhoiLenXuong(khoiId, 'len')}
-                              className="p-1 rounded bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1a91f0] border border-slate-200/80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
+                              className="p-1 rounded bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1B499F] border border-slate-200/80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
                               title="Đẩy lên trên"
                             >
                               <ChevronUp size={13} />
@@ -1825,7 +1849,7 @@ export const SidebarKhoi: React.FC = () => {
                               type="button"
                               disabled={itemIdx === danhSachKhoiHienThi.length - 1}
                               onClick={() => diChuyenKhoiLenXuong(khoiId, 'xuong')}
-                              className="p-1 rounded bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1a91f0] border border-slate-200/80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
+                              className="p-1 rounded bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#1B499F] border border-slate-200/80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
                               title="Đẩy xuống dưới"
                             >
                               <ChevronDown size={13} />

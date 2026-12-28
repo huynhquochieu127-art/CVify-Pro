@@ -21,6 +21,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 
+import { apiUrl } from '../../config/api';
 export interface BaiDangType {
   id: string;
   tacGia: {
@@ -181,7 +182,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
   // Tải danh sách CV đã được Push lên Cộng đồng từ MySQL
   const taiDanhSachCVPushCongDong = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/cv/cong-dong');
+      const res = await axios.get(apiUrl('/api/cv/cong-dong'));
       if (res.data?.thanh_cong && Array.isArray(res.data.danh_sach)) {
         setDanhSachCVPush(res.data.danh_sach);
       }
@@ -198,7 +199,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
       return;
     }
     try {
-      const res = await axios.get('http://localhost:5000/api/cv', {
+      const res = await axios.get(apiUrl('/api/cv'), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data?.thanh_cong && Array.isArray(res.data.danh_sach)) {
@@ -213,7 +214,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
   // Tải các bài đăng cộng đồng đã được Admin duyệt từ MySQL
   const taiBaiDangDaDuyet = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/cong-dong/bai-dang');
+      const res = await axios.get(apiUrl('/api/cong-dong/bai-dang'));
       if (res.data?.thanh_cong && Array.isArray(res.data.danh_sach)) {
         const mapped: BaiDangType[] = res.data.danh_sach.map((b: any) => ({
           id: `db-post-${b.id}`,
@@ -270,7 +271,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
     if (cvDinhKemId && token) {
       try {
         await axios.put(
-          `http://localhost:5000/api/cv/${cvDinhKemId}/push-cong-dong`,
+          apiUrl(`/api/cv/${cvDinhKemId}/push-cong-dong`),
           {
             cong_khai: true,
             loi_nhan_cong_dong:
@@ -290,7 +291,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
         setCvDinhKemId(null);
         setMoChonCVDinhKem(false);
         setThongBaoDang(
-          '🚀 Đã Push CV của bạn lên Bản Tin Cộng Đồng! Mọi người có thể xem và chấm điểm ngay bên dưới.'
+          'Đã đăng CV của bạn lên Bản tin Cộng đồng. Mọi người có thể xem và góp ý ngay bên dưới.'
         );
         setTimeout(() => setThongBaoDang(null), 4000);
         return;
@@ -299,30 +300,31 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
       }
     }
 
-    // Gửi bài viết qua Tầng 1 Kiểm duyệt tự động Jev Model -> Tầng 2 Chờ Admin duyệt
+    // Gửi bài viết qua kiểm duyệt tự động -> Chờ Quản trị viên duyệt
     setDangKiemDuyetJev(true);
     setCanhBaoJevChan(null);
     setThongBaoDang(null);
 
     try {
       const res = await axios.post(
-        'http://localhost:5000/api/cong-dong/bai-dang',
+        apiUrl('/api/cong-dong/bai-dang'),
         { noi_dung: noiDungBaiMoi.trim() },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       if (res.data?.thanh_cong) {
         setNoiDungBaiMoi('');
-        setThongBaoDang(
-          res.data.thong_bao ||
-            'Bài viết đã vượt qua kiểm duyệt Jev Model và đang chờ Quản trị viên duyệt!'
-        );
+        const rawMsg = String(res.data.thong_bao || '');
+        const cleanMsg =
+          rawMsg && !/jev/i.test(rawMsg)
+            ? rawMsg
+            : 'Bài viết đã được gửi và đang chờ Quản trị viên duyệt trước khi hiển thị.';
+        setThongBaoDang(cleanMsg);
         useKhoThongBao.getState().dongBoThongBaoTuServer();
         setTimeout(() => setThongBaoDang(null), 5000);
       }
     } catch (err: any) {
       if (err.response?.status === 422 && err.response?.data?.bi_chan_tu_dong) {
-        // Jev Model đã lập tức chặn & xóa bài không liên quan đến CV / nghề nghiệp
         setCanhBaoJevChan({
           lyDo: err.response.data.thong_bao,
           scores: err.response.data.ket_qua_jev?.scores,
@@ -347,7 +349,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
       );
 
       await axios.post(
-        `http://localhost:5000/api/cv/${cvId}/danh-gia`,
+        apiUrl(`/api/cv/${cvId}/danh-gia`),
         {
           ten_nguoi_danh_gia: tenNguoiDung || 'Thành viên Cộng đồng',
           diem_so: diemTB,
@@ -364,7 +366,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
       setNhanXetInline('');
       setMoChamDiemCVId(null);
       await taiDanhSachCVPushCongDong();
-      setThongBaoDang('⭐ Đã lưu đánh giá của bạn vào cơ sở dữ liệu thành công!');
+      setThongBaoDang('Đã lưu đánh giá của bạn thành công.');
       setTimeout(() => setThongBaoDang(null), 3500);
     } catch {
       alert('Không thể gửi đánh giá! Vui lòng kiểm tra kết nối server.');
@@ -434,21 +436,21 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
         {/* Tiêu đề phân hệ */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0a66c2] text-xs font-bold mb-2 shadow-2xs">
-              <Sparkles size={14} />
-              <span>Cộng Đồng Nghề Nghiệp CVify</span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[#1B499F] text-[11px] font-semibold uppercase tracking-wider mb-2">
+              <Sparkles size={12} strokeWidth={1.75} />
+              <span>Cộng đồng nghề nghiệp CVify</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Bản Tin Nghề Nghiệp & Chia Sẻ Kinh Nghiệm
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Giao lưu, hỏi đáp mẹo làm CV chuẩn ATS và đón đầu xu hướng tuyển dụng mới nhất 2026.
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">
+              Giao lưu, hỏi đáp mẹo làm CV chuẩn ATS và cập nhật xu hướng tuyển dụng thực tế.
             </p>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-500 bg-white px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Hơn 12.4k ứng viên đang online</span>
+          <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>Trao đổi & góp ý CV trực tiếp</span>
           </div>
         </div>
 
@@ -465,8 +467,8 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
               onApDungMauCV={onApDungMauCV}
             />
 
-            {/* 1. KHUNG TẠO BÀI VIẾT NHANH & PUSH CV LÊN CỘNG ĐỒNG */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs transition hover:shadow-md">
+            {/* 1. KHUNG TẠO BÀI VIẾT NHANH & CHIA SẺ CV LÊN CỘNG ĐỒNG */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-5">
               {thongBaoDang && (
                 <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fade-in">
                   <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
@@ -499,17 +501,17 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
                       rows={3}
                       value={noiDungBaiMoi}
                       onChange={(e) => setNoiDungBaiMoi(e.target.value)}
-                      placeholder={`${tenNguoiDung} ơi, bạn muốn chia sẻ kinh nghiệm hay Push CV lên nhờ Cộng Đồng đánh giá hôm nay?`}
-                      className="w-full text-xs sm:text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/20 focus:border-[#0a66c2] transition resize-none placeholder:text-slate-400 leading-relaxed text-slate-800"
+                      placeholder={`${tenNguoiDung} ơi, bạn muốn chia sẻ kinh nghiệm hay đính kèm CV để nhờ cộng đồng góp ý hôm nay?`}
+                      className="w-full text-xs sm:text-sm p-3.5 bg-[#FAF9F6] border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#1B499F] transition-colors resize-none placeholder:text-slate-400 leading-relaxed text-slate-800"
                     />
 
-                    {/* Khung chọn bản CV của bạn để Push lên nhờ Cộng Đồng đánh giá */}
+                    {/* Khung chọn bản CV của bạn để chia sẻ */}
                     {moChonCVDinhKem && (
-                      <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl space-y-2">
+                      <div className="p-3 bg-[#FAF9F6] border border-slate-200 rounded-xl space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-extrabold text-blue-950 flex items-center gap-1.5">
-                            <FileText size={13} className="text-[#0a66c2]" />
-                            Chọn bản CV bạn muốn Push lên Cộng Đồng nhờ đánh giá:
+                          <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                            <FileText size={13} className="text-[#1B499F]" />
+                            Chọn bản CV bạn muốn chia sẻ để nhận góp ý:
                           </span>
                           <button
                             type="button"
@@ -525,7 +527,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
 
                         {danhSachCVCaNhan.length === 0 ? (
                           <p className="text-[11px] text-slate-500">
-                            Bạn chưa có bản CV nào đã lưu. Hãy tạo và bấm "💾 Lưu CV" trước nhé!
+                            Bạn chưa có bản CV nào đã lưu. Hãy tạo và bấm "Lưu CV" trước nhé.
                           </p>
                         ) : (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -534,10 +536,10 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
                                 key={c.id}
                                 type="button"
                                 onClick={() => setCvDinhKemId(c.id)}
-                                className={`flex items-center justify-between p-2 rounded-lg border text-left text-xs font-semibold transition cursor-pointer ${
+                                className={`flex items-center justify-between p-2 rounded-lg border text-left text-xs font-medium transition-colors cursor-pointer ${
                                   cvDinhKemId === c.id
-                                    ? 'bg-[#0a66c2] text-white border-[#0a66c2]'
-                                    : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
+                                    ? 'bg-[#1B499F] text-white border-[#1B499F]'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:border-[#1B499F]'
                                 }`}
                               >
                                 <span className="truncate">{c.tieu_de_cv}</span>
@@ -552,75 +554,61 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
                 </div>
 
                 {/* Hàng công cụ gắn tag & nút Đăng Bài */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100">
-                  {/* Gợi ý Hashtags nhanh & Nút Đính Kèm CV */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="text-[11px] font-semibold text-slate-400 mr-1 hidden sm:inline">
-                      Gắn thẻ nhanh:
+                    <span className="text-[11px] font-medium text-slate-400 mr-1 hidden sm:inline">
+                      Thẻ nhanh:
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => handleGanHashtag('#KinhNghiem')}
-                      className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-[#0a66c2] text-slate-600 font-semibold text-[11px] transition cursor-pointer"
-                    >
-                      #KinhNghiem
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleGanHashtag('#ReviewCV')}
-                      className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-[#0a66c2] text-slate-600 font-semibold text-[11px] transition cursor-pointer"
-                    >
-                      #ReviewCV
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleGanHashtag('#PhongVan')}
-                      className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-[#0a66c2] text-slate-600 font-semibold text-[11px] transition cursor-pointer"
-                    >
-                      #PhongVan
-                    </button>
+                    {['#KinhNghiem', '#ReviewCV', '#PhongVan'].map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => handleGanHashtag(tag)}
+                        className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-medium text-[11px] transition-colors cursor-pointer"
+                      >
+                        {tag}
+                      </button>
+                    ))}
 
                     <button
                       type="button"
                       onClick={taiDanhSachCVCuaToi}
-                      className={`flex items-center gap-1 px-3 py-1 rounded-full font-bold text-[11px] border transition cursor-pointer ${
+                      className={`flex items-center gap-1 px-2.5 py-1 rounded-md font-medium text-[11px] border transition-colors cursor-pointer ${
                         cvDinhKemId
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                          : 'bg-blue-50 text-[#0a66c2] border-blue-200 hover:bg-blue-100'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-white text-[#1B499F] border-slate-200 hover:border-[#1B499F]'
                       }`}
                     >
                       <FileText size={12} />
                       <span>
-                        {cvDinhKemId
-                          ? 'Đã chọn 1 CV để Push'
-                          : '+ Đính kèm CV nhờ đánh giá'}
+                        {cvDinhKemId ? 'Đã đính kèm 1 CV' : 'Đính kèm CV góp ý'}
                       </span>
                     </button>
                   </div>
 
-                  {/* Nút bấm Đăng Bài (Chạy kiểm duyệt tự động Jev Model) */}
+                  {/* Nút bấm Đăng Bài */}
                   <button
                     type="submit"
                     disabled={dangKiemDuyetJev || (!noiDungBaiMoi.trim() && !cvDinhKemId)}
-                    className="flex items-center gap-2 bg-[#0a66c2] hover:bg-[#004182] disabled:bg-blue-300 text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-xs transition active:scale-95 cursor-pointer ml-auto"
+                    className="flex items-center gap-1.5 bg-[#1B499F] hover:bg-[#14387C] disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold text-xs px-4 py-2 rounded-lg transition-colors cursor-pointer ml-auto"
                   >
-                    <Send size={13} />
+                    <Send size={13} strokeWidth={1.75} />
                     <span>
                       {dangKiemDuyetJev
-                        ? 'Đang kiểm duyệt bài viết...'
+                        ? 'Đang gửi...'
                         : cvDinhKemId
-                        ? 'Push CV & Đăng Bài'
-                        : 'Đăng Bài'}
+                        ? 'Chia sẻ CV & Đăng bài'
+                        : 'Đăng bài'}
                     </span>
                   </button>
                 </div>
 
-                {/* Cảnh báo khi Jev Model tự động chặn & xóa bài không liên quan CV / Nghề nghiệp */}
+                {/* Cảnh báo khi bài viết không đáp ứng tiêu chuẩn cộng đồng */}
                 {canhBaoJevChan && (
-                  <div className="mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 space-y-1.5 animate-fade-in">
+                  <div className="mt-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 space-y-1">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-extrabold text-rose-700">
-                        ⛔ Bài viết không đáp ứng tiêu chuẩn cộng đồng
+                      <p className="text-xs font-semibold text-rose-800">
+                        Bài viết không đáp ứng tiêu chuẩn cộng đồng
                       </p>
                       <button
                         type="button"
@@ -659,11 +647,11 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
               return (
                 <article
                   key={`pushed-cv-${cvItem.id}`}
-                  className="bg-white rounded-2xl border-2 border-blue-200/90 p-5 sm:p-6 shadow-xs hover:shadow-md transition duration-200"
+                  className="bg-white rounded-2xl border border-[#CBD5E1] p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-[#94A3B8] transition duration-200"
                 >
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#0a66c2] to-blue-700 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                      <div className="w-11 h-11 rounded-full bg-[#1B499F] text-white flex items-center justify-center font-bold text-sm shrink-0">
                         {tacGiaTen.trim().charAt(0).toUpperCase()}
                       </div>
                       <div>
@@ -671,8 +659,8 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
                           <h4 className="text-xs sm:text-sm font-extrabold text-slate-900">
                             {tacGiaTen}
                           </h4>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0a66c2] border border-blue-200">
-                            🚀 Đã Push CV nhờ Cộng Đồng đánh giá
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF3FB] text-[#1B499F] border border-[#C7D7F4]">
+                            Đã chia sẻ CV nhờ cộng đồng đánh giá
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500">{viTriUT}</p>
@@ -1113,8 +1101,8 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
               </div>
 
               {/* Box Mẹo viết CV nhanh */}
-              <div className="mt-5 p-4 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 text-xs">
-                <div className="flex items-center gap-2 font-bold text-[#0a66c2] mb-1">
+              <div className="mt-5 p-4 rounded-xl bg-[#EEF3FB] border border-[#C7D7F4] text-xs">
+                <div className="flex items-center gap-2 font-bold text-[#1B499F] mb-1">
                   <Briefcase size={14} />
                   <span>Mẹo Đặt Tên CV Chuẩn HR</span>
                 </div>
@@ -1141,8 +1129,8 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
       {/* MODAL XEM CHI TIẾT TIN TỨC XU HƯỚNG                            */}
       {/* ============================================================== */}
       {tinTucDangXem && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
-          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/45 animate-fade-in">
+          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-[0_12px_36px_rgba(15,23,42,0.12)] border border-slate-200 p-6 max-h-[90vh] overflow-y-auto">
             <button
               type="button"
               onClick={() => setTinTucDangXem(null)}
@@ -1151,7 +1139,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
               <X size={18} />
             </button>
 
-            <span className="inline-block text-xs font-bold text-[#0a66c2] bg-blue-50 px-2.5 py-1 rounded-full mb-2">
+            <span className="inline-block text-xs font-bold text-[#1B499F] bg-[#EEF3FB] border border-[#C7D7F4] px-2.5 py-1 rounded-full mb-2">
               {tinTucDangXem.danhMuc}
             </span>
 
@@ -1167,7 +1155,7 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
               <span>{tinTucDangXem.luotXem} lượt xem</span>
             </div>
 
-            <p className="text-xs sm:text-sm font-semibold text-slate-700 mb-4 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <p className="text-xs sm:text-sm font-semibold text-slate-700 mb-4 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
               {tinTucDangXem.moTaNgan}
             </p>
 
@@ -1177,15 +1165,15 @@ export const BangTinCongDong: React.FC<BangTinCongDongProps> = ({
               ))}
             </div>
 
-            <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800 leading-relaxed">
-              💡 <strong>{tinTucDangXem.diemNhan}</strong>
+            <div className="p-3.5 bg-[#FAF9F6] rounded-xl border border-slate-200 border-l-4 border-l-[#1B499F] text-xs text-slate-700 leading-relaxed">
+              <strong className="text-slate-900">Điểm nhấn:</strong> {tinTucDangXem.diemNhan}
             </div>
 
             <div className="mt-5 pt-3 border-t border-slate-100 text-right">
               <button
                 type="button"
                 onClick={() => setTinTucDangXem(null)}
-                className="px-4 py-2 bg-[#0a66c2] hover:bg-[#004182] text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                className="px-4 py-2 bg-[#1B499F] hover:bg-[#14387C] text-white text-xs font-bold rounded-xl transition cursor-pointer"
               >
                 Đã hiểu
               </button>

@@ -16,6 +16,7 @@ import {
 import { useKhoLuuTruCV } from '../../store/khoLuuTruCV';
 import { useKhoMauAdmin } from '../../store/khoMauAdmin';
 
+import { apiUrl } from '../../config/api';
 interface TopCVNoiBatSectionProps {
   onChuyenTrinhThietKe: () => void;
 }
@@ -32,7 +33,7 @@ export const TopCVNoiBatSection: React.FC<TopCVNoiBatSectionProps> = ({
 
   useEffect(() => {
     axios
-      .get('http://localhost:5000/api/cv-noi-bat')
+      .get(apiUrl('/api/cv-noi-bat'))
       .then((res) => {
         if (res.data?.thanh_cong) {
           const list: TopCVNoiBatItem[] = res.data.danh_sach || [];

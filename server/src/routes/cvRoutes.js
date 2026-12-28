@@ -17,6 +17,7 @@ import {
   phanTichCVNgoai,
   soKhopCVVoiJD,
   dichNoiDungCV,
+  uploadAnhDaiDien,
 } from '../controllers/cvController.js';
 import { xacThucToken } from '../middlewares/authMiddleware.js';
 
@@ -48,7 +49,8 @@ router.post('/:id/danh-gia', (req, res, next) => {
 // ==========================================
 router.use(xacThucToken);
 
-// 0. Lấy & Lưu Hồ Sơ Gốc (Master Profile)
+// 0. Lấy & Lưu Hồ Sơ Gốc (Master Profile) + Upload ảnh đại diện Cloudinary
+router.post('/upload-avatar', upload.single('avatar'), uploadAnhDaiDien);
 router.get('/ho-so-goc', layHoSoGoc);
 router.put('/ho-so-goc', luuHoSoGoc);
 

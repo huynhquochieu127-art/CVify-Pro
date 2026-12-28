@@ -224,26 +224,27 @@ export const ModalChecklistLoiCV: React.FC<ModalChecklistLoiCVProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/45"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden">
-        {/* HEADER MODAL */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <span className="p-2.5 rounded-2xl bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/30">
-              <FileCheck2 size={22} />
-            </span>
-            <div>
+      <div className="relative w-full max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-[0_14px_40px_rgba(15,23,42,0.12)] flex flex-col max-h-[90vh] overflow-hidden">
+        {/* HEADER MODAL PHẲNG ĐỒNG BỘ */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <FileCheck2 size={18} strokeWidth={1.75} className="text-[#1B499F] shrink-0" />
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
-                  Bảng Kiểm Tra Lỗi CV Thường Gặp
+                <h2 className="text-[15px] font-semibold text-slate-900 truncate">
+                  Bảng kiểm tra lỗi CV chuẩn ATS
                 </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30">
-                  ATS AUDIT
+                <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                  10 tiêu chí
                 </span>
               </div>
-              <p className="text-xs text-slate-300">
-                10 tiêu chí vàng giúp CV vượt qua 100% bộ lọc tự động và lọt mắt xanh nhà tuyển dụng
+              <p className="text-xs text-slate-500 truncate">
+                Rà soát bố cục, nội dung và từ khóa trước khi xuất PDF gửi nhà tuyển dụng
               </p>
             </div>
           </div>
@@ -251,10 +252,10 @@ export const ModalChecklistLoiCV: React.FC<ModalChecklistLoiCVProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition cursor-pointer"
+            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0"
             title="Đóng bảng kiểm tra"
           >
-            <X size={18} />
+            <X size={17} strokeWidth={1.75} />
           </button>
         </div>
 
@@ -372,12 +373,12 @@ export const ModalChecklistLoiCV: React.FC<ModalChecklistLoiCVProps> = ({
                       </div>
 
                       {!item.datYeuCau && (
-                        <div className="mt-2 p-2.5 rounded-xl bg-white/80 border border-amber-200/60 text-[11px] space-y-1">
+                        <div className="mt-2 p-2.5 rounded-xl bg-white border border-slate-200 border-l-2 border-l-amber-500 text-[11px] space-y-1">
                           <p className="text-rose-700">
-                            <strong>⚠️ Lỗi thường gặp:</strong> {item.loiThuongGap}
+                            <strong>Lỗi thường gặp:</strong> {item.loiThuongGap}
                           </p>
-                          <p className="text-blue-700">
-                            <strong>💡 Cách khắc phục:</strong> {item.cachKhacPhuc}
+                          <p className="text-[#1B499F]">
+                            <strong>Cách khắc phục:</strong> {item.cachKhacPhuc}
                           </p>
                         </div>
                       )}

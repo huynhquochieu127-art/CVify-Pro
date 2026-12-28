@@ -22,6 +22,7 @@ import { ModalDanhGiaCV } from './ModalDanhGiaCV';
 import { ModalSoKhopJD } from './ModalSoKhopJD';
 import { ModalXemTruocCV } from './ModalXemTruocCV';
 
+import { apiUrl } from '../../config/api';
 // Danh sách các bảng màu CV chuyên nghiệp chuẩn ATS
 const DANH_SACH_MAU = [
   { ten: 'Xanh Tín Hiệu (Resume.io)', maMau: '#1a91f0' },
@@ -252,12 +253,12 @@ export const ThanhCongCu: React.FC<ThanhCongCuProps> = () => {
 
     try {
       if (idCVHienTai) {
-        await axios.put(`http://localhost:5000/api/cv/${idCVHienTai}`, duLieuGui, {
+        await axios.put(apiUrl(`/api/cv/${idCVHienTai}`), duLieuGui, {
           headers: { Authorization: `Bearer ${token}` },
         });
         luuBanSaoLocal(idCVHienTai, duLieuGui.tieu_de_cv);
       } else {
-        const res = await axios.post('http://localhost:5000/api/cv', duLieuGui, {
+        const res = await axios.post(apiUrl('/api/cv'), duLieuGui, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const newId = res.data.cv?.id || Date.now();

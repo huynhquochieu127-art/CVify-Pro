@@ -3,6 +3,10 @@ import prisma from '../config/db.js';
 import { kiemDuyetBangJevModel } from '../utils/jevModerationService.js';
 import { guiMailThongBao } from '../config/mail.js';
 import {
+  isCloudinaryConfigured,
+  uploadBufferToCloudinary,
+} from '../config/cloudinary.js';
+import {
   kiemTraDangHoatDong,
   layThoiGianHoatDongCuoi,
   demSoNguoiDangOnline,
@@ -144,8 +148,19 @@ export const taoMauCVAdmin = async (req, res) => {
 
     let anhXemTruoc = anh_xem_truoc_url?.trim() || null;
     if (req.file && req.file.buffer) {
-      const mime = req.file.mimetype || 'image/png';
-      anhXemTruoc = `data:${mime};base64,${req.file.buffer.toString('base64')}`;
+      if (isCloudinaryConfigured()) {
+        const uploaded = await uploadBufferToCloudinary(
+          req.file.buffer,
+          'cvify/mau-cv',
+          {
+            transformation: [{ width: 1200, crop: 'limit', quality: 'auto', fetch_format: 'auto' }],
+          }
+        );
+        anhXemTruoc = uploaded.secure_url;
+      } else {
+        const mime = req.file.mimetype || 'image/png';
+        anhXemTruoc = `data:${mime};base64,${req.file.buffer.toString('base64')}`;
+      }
     }
 
     const mauMoi = await prisma.mauCv.create({

@@ -175,7 +175,7 @@ export const TrangTaoCV: React.FC<TrangTaoCVProps> = ({
                     <img
                       src={baMauDaiDien[0]?.hinhAnhPreview}
                       alt={baMauDaiDien[0]?.ten || 'Mẫu CV chính'}
-                      className="relative z-10 w-[114px] aspect-[210/297] object-cover rounded-md border border-slate-300 shadow-lg group-hover:-translate-y-1 transition duration-200 bg-white"
+                      className="relative z-10 w-[114px] aspect-[210/297] object-cover rounded-md border border-slate-300 shadow-[0_8px_20px_rgba(15,23,42,0.12)] group-hover:-translate-y-1 transition duration-200 bg-white"
                     />
                   </>
                 ) : (
@@ -185,15 +185,15 @@ export const TrangTaoCV: React.FC<TrangTaoCVProps> = ({
                         ...previewTuViet.noiDung,
                         thongTinCaNhan: {
                           ...previewTuViet.noiDung.thongTinCaNhan,
-                          hoTen: 'Lê Châu Giang',
+                          hoTen: 'Võ Ngọc Minh Thư',
                           viTriUngTuyen: 'Chuyên viên Marketing',
-                          avatarUrl: '/images/candidates/le-chau-giang.jpg',
+                          avatarUrl: '/images/candidates/vo-ngoc-minh-thu.jpg',
                         },
                       }}
                       dinhDang={{ mauChuDao: '#0F766E', ngonNgu: 'vi' }}
-                      tieuDeFallback="Lê Châu Giang"
+                      tieuDeFallback="Võ Ngọc Minh Thư"
                       size="sm"
-                      className="shadow-md"
+                      className="shadow-[0_8px_20px_rgba(15,23,42,0.1)]"
                     />
                   </div>
                 )}

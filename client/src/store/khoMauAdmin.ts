@@ -6,6 +6,7 @@ import type {
   NgonNguMauCV,
 } from '../components/kho-mau/KhoCVMau';
 
+import { apiUrl } from '../config/api';
 const STORAGE_KEY_LUOT_DUNG = 'cvify_luot_dung_mau_cv_v1';
 
 function docLuotDungTuLocal(): Record<string, number> {
@@ -37,7 +38,7 @@ export const useKhoMauAdmin = create<KhoMauAdminState>((set, get) => ({
 
   taiMauCVTuServer: async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/mau-cv');
+      const res = await axios.get(apiUrl('/api/mau-cv'));
       if (res.data?.thanh_cong && Array.isArray(res.data.danh_sach)) {
         const mapped: MauCVItem[] = res.data.danh_sach.map((m: any) => ({
           id: `db-mau-${m.id}`,

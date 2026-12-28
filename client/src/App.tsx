@@ -18,6 +18,7 @@ import { useKhoLuuTruCV } from './store';
 import { useKhoThongBao, type ThongBaoItem } from './store/khoThongBao';
 import { useKhoMauAdmin } from './store/khoMauAdmin';
 
+import { apiUrl } from './config/api';
 function App() {
   // 1. Quản lý trạng thái người dùng
   const [nguoiDung, setNguoiDung] = useState<NguoiDung | null>(() => {
@@ -58,7 +59,14 @@ function App() {
     ];
     if (daLuuManHinh && hopLe.includes(daLuuManHinh)) {
       const coToken = Boolean(sessionStorage.getItem('token'));
-      if (!coToken && (daLuuManHinh === 'quan-ly-cv' || daLuuManHinh === 'ho-so-goc')) {
+      const canDangNhap: ManHinhType[] = [
+        'tao-cv',
+        'quan-ly-cv',
+        'ho-so-goc',
+        'trinh-thiet-ke',
+        'quan-tri-admin',
+      ];
+      if (!coToken && canDangNhap.includes(daLuuManHinh)) {
         return 'trang-chu';
       }
       return daLuuManHinh;
@@ -79,7 +87,7 @@ function App() {
       const token = sessionStorage.getItem('token');
       if (!token) return;
       axios
-        .post('http://localhost:5000/api/auth/heartbeat', {}, { headers: { Authorization: `Bearer ${token}` } })
+        .post(apiUrl('/api/auth/heartbeat'), {}, { headers: { Authorization: `Bearer ${token}` } })
         .catch(() => {});
     };
 
@@ -151,7 +159,7 @@ function App() {
     if (!shareId || shareId === 'demo') return;
 
     axios
-      .get(`http://localhost:5000/api/cv/public/${shareId}`)
+      .get(apiUrl(`/api/cv/public/${shareId}`))
       .then((res) => {
         if (res.data?.thanh_cong && res.data.cv) {
           const sharedCV = res.data.cv;
@@ -177,14 +185,25 @@ function App() {
   const [moXacThuc, setMoXacThuc] = useState(false);
   const [cheDoXacThuc, setCheDoXacThuc] = useState<'dang-nhap' | 'dang-ky'>('dang-nhap');
 
+  // Hành động đang chờ thực thi ngay sau khi người dùng đăng nhập / đăng ký thành công
+  const pendingAuthActionRef = useRef<(() => void) | null>(null);
+
+  const yeuCauDangNhap = (sauKhiDangNhap?: () => void) => {
+    pendingAuthActionRef.current = sauKhiDangNhap || null;
+    setCheDoXacThuc('dang-nhap');
+    setMoXacThuc(true);
+  };
+
   // Mở modal Đăng Nhập
   const handleMoDangNhap = () => {
+    pendingAuthActionRef.current = null;
     setCheDoXacThuc('dang-nhap');
     setMoXacThuc(true);
   };
 
   // Mở modal Đăng Ký
   const handleMoDangKy = () => {
+    pendingAuthActionRef.current = null;
     setCheDoXacThuc('dang-ky');
     setMoXacThuc(true);
   };
@@ -200,7 +219,13 @@ function App() {
     };
     setNguoiDung(userMoi);
     setMoXacThuc(false);
-    if (userMoi.vai_tro === 'admin') {
+
+    const hanhDongCho = pendingAuthActionRef.current;
+    pendingAuthActionRef.current = null;
+
+    if (hanhDongCho) {
+      hanhDongCho();
+    } else if (userMoi.vai_tro === 'admin') {
       setManHinh('quan-tri-admin');
     } else {
       useKhoThongBao.getState().hienLaiPopupNeuCo();
@@ -214,7 +239,7 @@ function App() {
     const token = sessionStorage.getItem('token');
     if (token) {
       axios
-        .post('http://localhost:5000/api/auth/offline', {}, { headers: { Authorization: `Bearer ${token}` } })
+        .post(apiUrl('/api/auth/offline'), {}, { headers: { Authorization: `Bearer ${token}` } })
         .catch(() => {});
     }
     sessionStorage.removeItem('token');
@@ -231,8 +256,17 @@ function App() {
   const [loaiMauMacDinh, setLoaiMauMacDinh] = useState<LoaiPhongCachCV | 'tat-ca'>('tat-ca');
   const [viTriMauMacDinh, setViTriMauMacDinh] = useState<string>('tat-ca');
 
-  // Chuyển màn hình và cuộn lên đầu trang
+  // Chuyển màn hình và cuộn lên đầu trang (chặn các trang cần đăng nhập)
   const chuyenManHinh = (manHinhMoi: ManHinhType) => {
+    const token = sessionStorage.getItem('token');
+    const canDangNhap: ManHinhType[] = ['tao-cv', 'quan-ly-cv', 'ho-so-goc', 'trinh-thiet-ke'];
+    if (!token && canDangNhap.includes(manHinhMoi)) {
+      yeuCauDangNhap(() => {
+        setManHinh(manHinhMoi);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      return;
+    }
     if (manHinhMoi === 'kho-mau') {
       setLoaiMauMacDinh('tat-ca');
       setViTriMauMacDinh('tat-ca');
@@ -241,25 +275,32 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Khi bấm "Tạo CV Mới": mở màn hình chọn 2 Option (Tự viết / Chọn mẫu CV) thay vì tạo ngay
+  // Khi bấm "Tạo CV Mới": bắt buộc đăng nhập trước khi mở màn hình chọn cách tạo CV
   const handleTaoCVMoi = () => {
+    if (!sessionStorage.getItem('token')) {
+      yeuCauDangNhap(() => {
+        setManHinh('tao-cv');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      return;
+    }
     setManHinh('tao-cv');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Option 1: Tạo CV mới trong MySQL (hoặc local) và chuyển thẳng vào Trình thiết kế để tự viết
+  // Option 1: Bắt buộc đăng nhập, tạo CV mới trong DB và mở Trình thiết kế để tự viết
   const handleTaoCVTuViet = async () => {
     const token = sessionStorage.getItem('token');
     if (!token) {
-      useKhoLuuTruCV.getState().khoiTaoCVMoi(null, 'CV Mới Chưa Đặt Tên');
-      setManHinh('trinh-thiet-ke');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      yeuCauDangNhap(() => {
+        void handleTaoCVTuViet();
+      });
       return;
     }
 
     try {
       const res = await axios.post(
-        'http://localhost:5000/api/cv',
+        apiUrl('/api/cv'),
         { tieu_de_cv: 'CV Mới Chưa Đặt Tên' },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -368,12 +409,20 @@ function App() {
             avatarNguoiDung={nguoiDung?.avatar}
             onChuyenTrinhThietKe={handleTaoCVMoi}
             onChonMauTrucTiep={(mau) => {
-              const store = useKhoLuuTruCV.getState();
-              store.apDungMauCV(mau.mauHeThongId, true);
-              if ((store.cv.dinhDang.ngonNgu || 'vi') !== mau.ngonNgu) {
-                store.doiNgonNguCV(mau.ngonNgu);
+              const apDungVaMo = () => {
+                const store = useKhoLuuTruCV.getState();
+                store.apDungMauCV(mau.mauHeThongId, true);
+                if ((store.cv.dinhDang.ngonNgu || 'vi') !== mau.ngonNgu) {
+                  store.doiNgonNguCV(mau.ngonNgu);
+                }
+                setManHinh('trinh-thiet-ke');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              };
+              if (!sessionStorage.getItem('token')) {
+                yeuCauDangNhap(apDungVaMo);
+                return;
               }
-              chuyenManHinh('trinh-thiet-ke');
+              apDungVaMo();
             }}
             onChuyenBangDieuKhien={() => {
               if (daDangNhap) {
@@ -413,12 +462,25 @@ function App() {
           <KhoCVMau
             loaiMacDinh={loaiMauMacDinh}
             viTriMacDinh={viTriMauMacDinh}
+            daDangNhap={daDangNhap}
+            onYeuCauDangNhap={yeuCauDangNhap}
             onTaoCVTuViet={handleTaoCVTuViet}
             onChuyenTrinhThietKe={(mauId) => {
+              if (!sessionStorage.getItem('token')) {
+                yeuCauDangNhap(() => {
+                  if (mauId) {
+                    setManHinh('trinh-thiet-ke');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  } else {
+                    void handleTaoCVTuViet();
+                  }
+                });
+                return;
+              }
               if (mauId) {
                 chuyenManHinh('trinh-thiet-ke');
               } else {
-                handleTaoCVTuViet();
+                void handleTaoCVTuViet();
               }
             }}
           />

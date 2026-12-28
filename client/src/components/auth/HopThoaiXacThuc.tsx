@@ -19,6 +19,7 @@ import {
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { jwtDecode } from 'jwt-decode';
 import type { NguoiDungAuth } from './types';
+import { apiUrl } from '../../config/api';
 export type { NguoiDungAuth };
 
 export interface HopThoaiXacThucProps {
@@ -152,7 +153,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
     setDangGuiOtp(true);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/gui-otp-dang-ky', {
+      const res = await axios.post(apiUrl('/api/auth/gui-otp-dang-ky'), {
         email: emailTrim,
       });
 
@@ -188,7 +189,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
     setDangGuiOtp(true);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/gui-otp-dang-ky', {
+      const res = await axios.post(apiUrl('/api/auth/gui-otp-dang-ky'), {
         email: email.trim().toLowerCase(),
       });
 
@@ -237,7 +238,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
     setDangXuLy(true);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/xac-thuc-va-dang-ky', {
+      const res = await axios.post(apiUrl('/api/auth/xac-thuc-va-dang-ky'), {
         ho_ten: hoTen.trim(),
         email: email.trim().toLowerCase(),
         mat_khau: matKhau,
@@ -283,7 +284,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
     setDangXuLy(true);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/dang-nhap', {
+      const res = await axios.post(apiUrl('/api/auth/dang-nhap'), {
         email: email.trim().toLowerCase(),
         mat_khau: matKhau,
       });
@@ -326,7 +327,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
     setDangXuLy(true);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/google-login', duLieuGoogle);
+      const res = await axios.post(apiUrl('/api/auth/google-login'), duLieuGoogle);
 
       if (res.data.thanh_cong) {
         // Lưu vào sessionStorage
@@ -360,8 +361,8 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
 
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
-        <div className="relative w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-6 overflow-hidden">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45">
+        <div className="relative w-full max-w-sm bg-white rounded-2xl shadow-[0_14px_40px_rgba(15,23,42,0.12)] border border-slate-200 p-6 overflow-hidden">
           {/* Nút đóng modal */}
           <button
             type="button"
@@ -382,7 +383,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
               onClick={() => chuyenCheDo('dang-nhap')}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition cursor-pointer ${
                 cheDo === 'dang-nhap'
-                  ? 'bg-white text-[#1a91f0] shadow-2xs'
+                  ? 'bg-white text-[#1B499F] shadow-2xs'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -393,7 +394,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
               onClick={() => chuyenCheDo('dang-ky')}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition cursor-pointer ${
                 cheDo === 'dang-ky'
-                  ? 'bg-white text-[#1a91f0] shadow-2xs'
+                  ? 'bg-white text-[#1B499F] shadow-2xs'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -441,7 +442,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@gmail.com"
-                      className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/30 focus:border-[#1a91f0] transition"
+                      className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/30 focus:border-[#1B499F] transition"
                     />
                   </div>
                 </div>
@@ -457,7 +458,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                       value={matKhau}
                       onChange={(e) => setMatKhau(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full pl-9 pr-9 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/30 focus:border-[#1a91f0] transition"
+                      className="w-full pl-9 pr-9 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/30 focus:border-[#1B499F] transition"
                     />
                     <button
                       type="button"
@@ -472,7 +473,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                 <button
                   type="submit"
                   disabled={dangXuLy}
-                  className="w-full mt-2 py-2.5 bg-[#1a91f0] hover:bg-[#004182] disabled:bg-blue-300 text-white font-bold text-xs rounded-xl shadow-xs transition active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full mt-2 py-2.5 bg-[#1B499F] hover:bg-[#14387C] disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   {dangXuLy ? (
                     <>
@@ -493,7 +494,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
           {cheDo === 'dang-ky' && buocDangKy === 1 && (
             <div>
               <div className="text-center mb-4">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1a91f0] text-[11px] font-bold mb-1.5 border border-blue-100">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1B499F] text-[11px] font-bold mb-1.5 border border-blue-100">
                   <span>Bước 1/2</span>
                   <span>•</span>
                   <span>Xác thực Gmail</span>
@@ -518,7 +519,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                       value={hoTen}
                       onChange={(e) => setHoTen(e.target.value)}
                       placeholder="Ví dụ: Nguyễn Văn An"
-                      className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/30 focus:border-[#1a91f0] transition"
+                      className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/30 focus:border-[#1B499F] transition"
                     />
                   </div>
                 </div>
@@ -536,7 +537,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="ban@gmail.com"
-                      className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/30 focus:border-[#1a91f0] transition"
+                      className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/30 focus:border-[#1B499F] transition"
                     />
                   </div>
                 </div>
@@ -554,7 +555,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                       value={matKhau}
                       onChange={(e) => setMatKhau(e.target.value)}
                       placeholder="Tối thiểu 6 ký tự"
-                      className="w-full pl-9 pr-9 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/30 focus:border-[#1a91f0] transition"
+                      className="w-full pl-9 pr-9 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/30 focus:border-[#1B499F] transition"
                     />
                     <button
                       type="button"
@@ -569,7 +570,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                 <button
                   type="submit"
                   disabled={dangGuiOtp}
-                  className="w-full mt-2 py-2.5 bg-[#1a91f0] hover:bg-[#004182] disabled:bg-blue-300 text-white font-bold text-xs rounded-xl shadow-xs transition active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full mt-2 py-2.5 bg-[#1B499F] hover:bg-[#14387C] disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   {dangGuiOtp ? (
                     <>
@@ -595,20 +596,20 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
               <button
                 type="button"
                 onClick={() => setBuocDangKy(1)}
-                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-[#1a91f0] mb-3 transition cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-[#1B499F] mb-3 transition cursor-pointer"
               >
                 <ArrowLeft size={14} />
                 <span>Quay lại đổi thông tin</span>
               </button>
 
               <div className="text-center mb-4">
-                <div className="w-12 h-12 bg-blue-50 text-[#1a91f0] rounded-full mx-auto flex items-center justify-center mb-2.5 shadow-2xs border border-blue-100">
+                <div className="w-12 h-12 bg-blue-50 text-[#1B499F] rounded-full mx-auto flex items-center justify-center mb-2.5 shadow-2xs border border-blue-100">
                   <KeyRound size={22} />
                 </div>
                 <h2 className="text-base font-extrabold text-slate-900">Xác thực mã OTP</h2>
                 <p className="text-xs text-slate-600 mt-1 px-1 leading-relaxed">
                   Mã 6 chữ số đã được gửi đến{' '}
-                  <span className="font-bold text-[#1a91f0] underline decoration-blue-300">
+                  <span className="font-bold text-[#1B499F] underline decoration-blue-300">
                     {email}
                   </span>
                   . Vui lòng mở Gmail kiểm tra hộp thư đến (hoặc thư Rác/Spam).
@@ -632,7 +633,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                       setMaOtp(val);
                     }}
                     placeholder="••••••"
-                    className="w-full text-center text-2xl font-mono font-black tracking-[0.4em] py-2.5 px-3 bg-slate-50 border-2 border-blue-200 focus:border-[#1a91f0] focus:bg-white rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-100 transition text-slate-800"
+                    className="w-full text-center text-2xl font-mono font-black tracking-[0.4em] py-2.5 px-3 bg-slate-50 border-2 border-blue-200 focus:border-[#1B499F] focus:bg-white rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-100 transition text-slate-800"
                   />
                 </div>
 
@@ -647,7 +648,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                       type="button"
                       onClick={handleGuiLaiOtp}
                       disabled={dangGuiOtp}
-                      className="text-[#1a91f0] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                      className="text-[#1B499F] hover:underline font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <RotateCw size={12} className={dangGuiOtp ? 'animate-spin' : ''} />
                       <span>Gửi lại mã</span>
@@ -655,7 +656,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                   ) : (
                     <span className="text-slate-400">
                       Gửi lại sau:{' '}
-                      <strong className="text-[#1a91f0] font-mono">
+                      <strong className="text-[#1B499F] font-mono">
                         {demNguoc < 10 ? `0${demNguoc}` : demNguoc}s
                       </strong>
                     </span>
@@ -763,7 +764,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                 <button
                   type="button"
                   onClick={() => chuyenCheDo('dang-ky')}
-                  className="font-bold text-[#1a91f0] hover:underline cursor-pointer"
+                  className="font-bold text-[#1B499F] hover:underline cursor-pointer"
                 >
                   Đăng ký ngay
                 </button>
@@ -774,7 +775,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                 <button
                   type="button"
                   onClick={() => chuyenCheDo('dang-nhap')}
-                  className="font-bold text-[#1a91f0] hover:underline cursor-pointer"
+                  className="font-bold text-[#1B499F] hover:underline cursor-pointer"
                 >
                   Đăng nhập
                 </button>
@@ -788,8 +789,8 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
       {/* MODAL PHỤ: THỬ NGHIỆM ĐĂNG NHẬP GOOGLE HOẶC CẤU HÌNH         */}
       {/* ============================================================ */}
       {moModalTestGoogle && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fade-in">
-          <div className="relative w-full max-w-sm bg-white rounded-2xl shadow-2xl p-5 border border-slate-200">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/50">
+          <div className="relative w-full max-w-sm bg-white rounded-2xl shadow-[0_14px_40px_rgba(15,23,42,0.12)] p-5 border border-slate-200">
             <button
               type="button"
               onClick={() => setMoModalTestGoogle(false)}
@@ -824,7 +825,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
 
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
               Bạn có thể kiểm tra trực tiếp API{' '}
-              <code className="text-[#1a91f0] bg-blue-50 px-1 py-0.5 rounded font-mono">
+              <code className="text-[#1B499F] bg-blue-50 px-1 py-0.5 rounded font-mono">
                 POST /api/auth/google-login
               </code>{' '}
               (tự động lưu tài khoản vào MySQL & tạo hồ sơ gốc):
@@ -840,7 +841,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                   value={tenTestGoogle}
                   onChange={(e) => setTenTestGoogle(e.target.value)}
                   placeholder="Ví dụ: Nguyễn Văn Google"
-                  className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#1a91f0]"
+                  className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B499F]"
                 />
               </div>
 
@@ -853,7 +854,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                   value={emailTestGoogle}
                   onChange={(e) => setEmailTestGoogle(e.target.value)}
                   placeholder="nguyenvangoogle@gmail.com"
-                  className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#1a91f0]"
+                  className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B499F]"
                 />
               </div>
             </div>
@@ -869,7 +870,7 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
                   });
                 }}
                 disabled={dangXuLy}
-                className="flex-1 py-2 bg-[#1a91f0] hover:bg-[#004182] text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 bg-[#1B499F] hover:bg-[#14387C] text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               >
                 {dangXuLy ? (
                   <Loader2 size={13} className="animate-spin" />
@@ -879,9 +880,9 @@ export const HopThoaiXacThuc: React.FC<HopThoaiXacThucProps> = ({
               </button>
             </div>
 
-            <div className="mt-3 p-2 bg-amber-50 rounded-lg border border-amber-200 text-[11px] text-amber-800 leading-snug">
-              💡 Để bật Google Sign-In popup thật, bạn chỉ cần điền Client ID vào{' '}
-              <code className="font-mono text-amber-900 font-semibold">client/.env</code>:{' '}
+            <div className="mt-3 p-2 bg-[#FAF9F6] rounded-lg border border-slate-200 border-l-2 border-l-[#1B499F] text-[11px] text-slate-700 leading-snug">
+              Lưu ý: Để bật Google Sign-In popup thật, bạn chỉ cần điền Client ID vào{' '}
+              <code className="font-mono text-slate-900 font-semibold">client/.env</code>:{' '}
               <br />
               <code className="text-[10px] font-mono">
                 VITE_GOOGLE_CLIENT_ID="...apps.googleusercontent.com"

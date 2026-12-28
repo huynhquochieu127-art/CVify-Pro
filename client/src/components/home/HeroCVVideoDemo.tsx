@@ -15,6 +15,7 @@ import {
   Layout,
 } from "lucide-react";
 
+import { apiUrl } from '../../config/api';
 interface BuocThietKe {
   id: number;
   tieuDe: string;
@@ -62,7 +63,7 @@ export const HeroCVVideoDemo = () => {
     let isMounted = true;
     const kiemTraApi = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/health", {
+        const res = await axios.get(apiUrl('/api/health'), {
           timeout: 2500,
         });
         if (isMounted && res.data?.thanh_cong) {

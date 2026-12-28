@@ -115,14 +115,14 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
     }
     if (tb.loai === 'cong-dong') {
       return (
-        <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1a91f0] border border-blue-200/80 flex items-center justify-center shrink-0">
-          <MessageSquare size={16} strokeWidth={1.9} />
+        <div className="w-9 h-9 rounded-lg bg-[#EEF3FB] text-[#1B499F] border border-[#CFDDF4] flex items-center justify-center shrink-0">
+          <MessageSquare size={15} strokeWidth={1.75} />
         </div>
       );
     }
     return (
-      <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/80 flex items-center justify-center shrink-0">
-        <ShieldCheck size={16} strokeWidth={1.9} />
+      <div className="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0">
+        <ShieldCheck size={15} strokeWidth={1.75} />
       </div>
     );
   };
@@ -161,7 +161,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
         onClick={() => setMoPopover(!moPopover)}
         className={`relative w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer ${
           moPopover
-            ? 'bg-blue-50 text-[#1a91f0] border-[#1a91f0]/40 shadow-2xs'
+            ? 'bg-blue-50 text-[#1B499F] border-[#1B499F]/40 shadow-2xs'
             : 'bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 border-slate-200/90'
         }`}
         title="Trung tâm thông báo"
@@ -176,18 +176,18 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
 
       {/* Popover Trung tâm Thông báo đồng bộ tông trắng sáng CVify Pro */}
       {moPopover && (
-        <div className="absolute right-0 mt-2.5 w-[355px] sm:w-[390px] max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 animate-fade-in">
+        <div className="absolute right-0 mt-2 w-[355px] sm:w-[390px] max-w-[calc(100vw-1.5rem)] bg-white rounded-xl shadow-[0_12px_36px_rgba(15,23,42,0.12)] border border-slate-200 overflow-hidden z-50">
           {/* Header sáng đồng bộ với layout bên ngoài */}
           <div className="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-50 text-[#1a91f0] flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-blue-50 text-[#1B499F] flex items-center justify-center">
                 <Bell size={14} strokeWidth={2} />
               </span>
               <h3 className="text-sm font-extrabold text-slate-900 tracking-tight">
                 Thông báo
               </h3>
               {soChuaDoc > 0 && (
-                <span className="text-[10px] font-bold bg-blue-50 text-[#1a91f0] border border-blue-200/70 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold bg-blue-50 text-[#1B499F] border border-blue-200/70 px-2 py-0.5 rounded-full">
                   {soChuaDoc} mới
                 </span>
               )}
@@ -199,7 +199,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                 onClick={() => setMoLocThoiGian(!moLocThoiGian)}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
                   moLocThoiGian || dangLocThoiGian
-                    ? 'bg-[#1a91f0] text-white border-[#1a91f0]'
+                    ? 'bg-[#1B499F] text-white border-[#1B499F]'
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 border-slate-200/80'
                 }`}
                 title="Lọc thông báo theo thời gian"
@@ -222,7 +222,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                 <button
                   type="button"
                   onClick={danhDauDocTatCa}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1a91f0] hover:text-[#016fd0] transition cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1B499F] hover:text-[#14387C] transition cursor-pointer"
                   title="Đánh dấu tất cả là đã đọc"
                 >
                   <CheckCheck size={14} />
@@ -275,7 +275,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                 >
                   <span className="truncate">{tab.nhan}</span>
                   {tab.coChuaDoc && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1a91f0] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1B499F] shrink-0" />
                   )}
                 </button>
               ))}
@@ -298,7 +298,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                       onClick={() => setLocThoiGian(opt.id)}
                       className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold border transition cursor-pointer ${
                         locThoiGian === opt.id
-                          ? 'bg-[#1a91f0] text-white border-[#1a91f0]'
+                          ? 'bg-[#1B499F] text-white border-[#1B499F]'
                           : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200/80'
                       }`}
                     >
@@ -317,7 +317,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                         type="date"
                         value={tuNgay}
                         onChange={(e) => setTuNgay(e.target.value)}
-                        className="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none focus:border-[#1a91f0]"
+                        className="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none focus:border-[#1B499F]"
                       />
                     </div>
                     <div>
@@ -328,7 +328,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                         type="date"
                         value={denNgay}
                         onChange={(e) => setDenNgay(e.target.value)}
-                        className="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none focus:border-[#1a91f0]"
+                        className="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none focus:border-[#1B499F]"
                       />
                     </div>
                   </div>
@@ -346,7 +346,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                         setTuNgay('');
                         setDenNgay('');
                       }}
-                      className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#1a91f0] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#1B499F] hover:underline cursor-pointer"
                     >
                       <RotateCcw size={10} />
                       <span>Đặt lại</span>
@@ -395,7 +395,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                       }`}
                     >
                       {!tb.daDoc && (
-                        <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#1a91f0]" />
+                        <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#1B499F]" />
                       )}
 
                       {renderIconLoai(tb)}
@@ -406,7 +406,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                             {tb.tieuDe}
                           </p>
                           {!tb.daDoc && (
-                            <span className="w-2 h-2 rounded-full bg-[#1a91f0] shrink-0 mt-1" />
+                            <span className="w-2 h-2 rounded-full bg-[#1B499F] shrink-0 mt-1" />
                           )}
                         </div>
 
@@ -418,7 +418,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                           <div className="pt-1">
                             <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#1a91f0] to-indigo-500"
+                                className="h-full rounded-full bg-[#1B499F]"
                                 style={{ width: `${cvChuaLuu.tienDo}%` }}
                               />
                             </div>
@@ -428,7 +428,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                         <div className="flex items-center justify-between gap-2 pt-0.5">
                           <span
                             className={`inline-flex items-center gap-1 text-[10.5px] font-semibold ${
-                              tb.daDoc ? 'text-slate-400' : 'text-[#1a91f0]'
+                              tb.daDoc ? 'text-slate-400' : 'text-[#1B499F]'
                             }`}
                           >
                             <Clock size={10} />
@@ -449,7 +449,7 @@ export const ChuongThongBao: React.FC<ChuongThongBaoProps> = ({
                           <span className="text-xs font-extrabold text-slate-900">
                             Mới
                           </span>
-                          <span className="text-[10.5px] font-semibold text-[#1a91f0]">
+                          <span className="text-[10.5px] font-semibold text-[#1B499F]">
                             {nhomMoi.length} chưa đọc
                           </span>
                         </div>

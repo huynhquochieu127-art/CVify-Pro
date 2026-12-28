@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -28,6 +28,7 @@ import {
   Trophy,
   Eye,
   Flame,
+  ChevronDown,
 } from 'lucide-react';
 import { useKhoMauAdmin } from '../../store/khoMauAdmin';
 import { useKhoThongBao } from '../../store/khoThongBao';
@@ -40,6 +41,7 @@ import {
   type TopCVNoiBatItem,
 } from '../common/CVMiniPreview';
 
+import { apiUrl } from '../../config/api';
 type TabAdmin = 'tong-quan' | 'nguoi-dung' | 'duyet-bai' | 'mau-cv' | 'thong-bao';
 
 interface ThongKeAdmin {
@@ -106,6 +108,18 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
   const [danhSachTB, setDanhSachTB] = useState<any[]>([]);
   const [dangTai, setDangTai] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [moMenuAdmin, setMoMenuAdmin] = useState(false);
+  const menuAdminRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuAdminRef.current && !menuAdminRef.current.contains(e.target as Node)) {
+        setMoMenuAdmin(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Bộ lọc Quản lý người dùng
   const [tuKhoaUser, setTuKhoaUser] = useState('');
@@ -163,12 +177,12 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
     try {
       const headers = getAuthHeaders();
       const [resTK, resUsers, resBai, resMau, resTB, resTopCV] = await Promise.allSettled([
-        axios.get('http://localhost:5000/api/admin/thong-ke', { headers }),
-        axios.get('http://localhost:5000/api/admin/nguoi-dung', { headers }),
-        axios.get('http://localhost:5000/api/admin/bai-dang', { headers }),
-        axios.get('http://localhost:5000/api/mau-cv'),
-        axios.get('http://localhost:5000/api/admin/thong-bao', { headers }),
-        axios.get('http://localhost:5000/api/admin/top-cv', { headers }),
+        axios.get(apiUrl('/api/admin/thong-ke'), { headers }),
+        axios.get(apiUrl('/api/admin/nguoi-dung'), { headers }),
+        axios.get(apiUrl('/api/admin/bai-dang'), { headers }),
+        axios.get(apiUrl('/api/mau-cv')),
+        axios.get(apiUrl('/api/admin/thong-bao'), { headers }),
+        axios.get(apiUrl('/api/admin/top-cv'), { headers }),
       ]);
 
       if (resTK.status === 'fulfilled' && resTK.value.data?.thanh_cong) {
@@ -224,7 +238,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
   const handleDuyetBai = async (id: number, trangThai: 'da_duyet' | 'tu_choi') => {
     try {
       const res = await axios.put(
-        `http://localhost:5000/api/admin/bai-dang/${id}/duyet`,
+        apiUrl(`/api/admin/bai-dang/${id}/duyet`),
         { trang_thai: trangThai, ly_do_tu_choi: lyDoTuChoi },
         { headers: getAuthHeaders() }
       );
@@ -243,7 +257,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
   const handleXoaBai = async (id: number) => {
     if (!confirm('Xóa vĩnh viễn bài viết này?')) return;
     try {
-      await axios.delete(`http://localhost:5000/api/admin/bai-dang/${id}`, {
+      await axios.delete(apiUrl(`/api/admin/bai-dang/${id}`), {
         headers: getAuthHeaders(),
       });
       hienToast('Đã xóa bài viết!');
@@ -351,7 +365,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
         formData.append('anh_xem_truoc', fileAnhMau);
       }
 
-      const res = await axios.post('http://localhost:5000/api/admin/mau-cv', formData, {
+      const res = await axios.post(apiUrl('/api/admin/mau-cv'), formData, {
         headers: {
           ...getAuthHeaders(),
           'Content-Type': 'multipart/form-data',
@@ -379,7 +393,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
   const handleXoaMau = async (id: number) => {
     if (!confirm('Xóa mẫu CV này khỏi hệ thống?')) return;
     try {
-      await axios.delete(`http://localhost:5000/api/admin/mau-cv/${id}`, {
+      await axios.delete(apiUrl(`/api/admin/mau-cv/${id}`), {
         headers: getAuthHeaders(),
       });
       hienToast('Đã xóa mẫu CV!');
@@ -403,7 +417,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
           ? '[Mẫu CV mới] '
           : '';
       const res = await axios.post(
-        'http://localhost:5000/api/admin/thong-bao',
+        apiUrl('/api/admin/thong-bao'),
         {
           tieu_de: `${prefix}${tieuDeTB.trim()}`,
           noi_dung: noiDungTB.trim(),
@@ -428,7 +442,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
 
   const handleXoaThongBao = async (id: number) => {
     try {
-      await axios.delete(`http://localhost:5000/api/admin/thong-bao/${id}`, {
+      await axios.delete(apiUrl(`/api/admin/thong-bao/${id}`), {
         headers: getAuthHeaders(),
       });
       hienToast('Đã xóa thông báo!');
@@ -443,7 +457,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
   const handleBatTatTrungBayCV = async (cvItem: TopCVNoiBatItem) => {
     try {
       const res = await axios.patch(
-        `http://localhost:5000/api/admin/top-cv/${cvItem.id}/trung-bay`,
+        apiUrl(`/api/admin/top-cv/${cvItem.id}/trung-bay`),
         { duoc_trung_bay_mau: !cvItem.duoc_trung_bay_mau },
         { headers: getAuthHeaders() }
       );
@@ -460,79 +474,63 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
     { id: 'tong-quan' as TabAdmin, nhan: 'Tổng quan', icon: LayoutDashboard },
     {
       id: 'nguoi-dung' as TabAdmin,
-      nhan: 'Quản lý Người dùng',
+      nhan: 'Người dùng',
       icon: Users,
-      badge: thongKe?.nguoiDungOnline ? `${thongKe.nguoiDungOnline} online` : undefined,
-      badgeCls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30',
+      badge: thongKe?.nguoiDungOnline ? `${thongKe.nguoiDungOnline}` : undefined,
+      badgeCls: 'bg-[#0F9D88]/20 text-[#5EEAD4]',
     },
     {
       id: 'duyet-bai' as TabAdmin,
-      nhan: 'Duyệt bài Cộng đồng',
+      nhan: 'Duyệt bài',
       icon: MessageSquare,
       badge: thongKe?.baiChoDuyet ? String(thongKe.baiChoDuyet) : undefined,
-      badgeCls: 'bg-amber-400 text-slate-950',
+      badgeCls: 'bg-[#E05A3A] text-white',
     },
-    { id: 'mau-cv' as TabAdmin, nhan: 'Kho Mẫu CV Admin', icon: LayoutTemplate },
-    { id: 'thong-bao' as TabAdmin, nhan: 'Thông báo Tính năng', icon: Bell },
+    { id: 'mau-cv' as TabAdmin, nhan: 'Kho mẫu CV', icon: LayoutTemplate },
+    { id: 'thong-bao' as TabAdmin, nhan: 'Thông báo', icon: Bell },
   ];
 
   const tieuDeTrang: Record<TabAdmin, string> = {
-    'tong-quan': 'Tổng quan Điều hành Hệ thống',
-    'nguoi-dung': 'Quản lý Người dùng & Trạng thái hoạt động',
-    'duyet-bai': 'Kiểm duyệt Bài viết Cộng đồng',
-    'mau-cv': 'Kho Mẫu CV & Tải mẫu mới',
-    'thong-bao': 'Phát hành Thông báo Hệ thống',
+    'tong-quan': 'Tổng quan hệ thống',
+    'nguoi-dung': 'Quản lý người dùng',
+    'duyet-bai': 'Kiểm duyệt bài viết cộng đồng',
+    'mau-cv': 'Kho mẫu CV & tải mẫu mới',
+    'thong-bao': 'Phát hành thông báo hệ thống',
   };
 
   return (
-    <div className="min-h-screen flex bg-[#EEF2F7] text-slate-800">
+    <div className="min-h-screen flex bg-[#F4F5F7] text-slate-800">
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#15803D] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold animate-fade-in">
-          <CheckCircle2 size={16} />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#1D2B36] text-white px-4 py-2.5 rounded-lg shadow-[0_4px_12px_rgba(15,23,42,0.16)] text-xs font-medium animate-fade-in">
+          <CheckCircle2 size={15} className="text-[#2DD4BF]" />
           <span>{toast}</span>
         </div>
       )}
 
       {/* ================================================================= */}
-      {/* SIDEBAR QUẢN TRỊ TƯƠNG PHẢN CAO — MIDNIGHT NAVY CONSOLE           */}
+      {/* SIDEBAR QUẢN TRỊ 2 TONE PHẲNG — CHARCOAL NAVY (THAM KHẢO ROBUST)  */}
       {/* ================================================================= */}
-      <aside className="w-64 shrink-0 bg-[#0B1426] text-slate-200 flex flex-col justify-between sticky top-0 h-screen border-r border-slate-800 shadow-xl">
+      <aside className="w-60 shrink-0 bg-[#1D2B36] text-slate-300 flex flex-col justify-between sticky top-0 h-screen border-r border-[#16212A]">
         <div>
-          {/* Logo Admin Console */}
-          <div className="px-5 h-16 border-b border-slate-800/90 flex items-center gap-3 bg-[#08101E]">
-            <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-sm ring-1 ring-blue-400/30 shrink-0">
-              <ShieldCheck size={19} strokeWidth={2} />
+          {/* Logo Admin */}
+          <div className="px-5 h-14 border-b border-white/10 bg-[#17232C] flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#1B499F] text-white flex items-center justify-center shrink-0">
+              <ShieldCheck size={17} strokeWidth={2} />
             </div>
-            <div className="min-w-0">
-              <p className="text-sm font-extrabold text-white tracking-tight truncate">
-                CVify <span className="text-amber-400">Admin</span>
-              </p>
-              <p className="text-[10.5px] text-slate-400 font-medium truncate">
-                Trung Tâm Điều Hành
-              </p>
-            </div>
-          </div>
-
-          {/* Hồ sơ Admin tóm tắt ngay đầu Sidebar tạo điểm nhấn */}
-          <div className="mx-3 mt-3.5 p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
-              {(nguoiDung?.ten || 'A').charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-white truncate">
-                {nguoiDung?.ten || 'Quản trị viên'}
-              </p>
-              <p className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Quyền Quản Trị Cao Nhất
-              </p>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-sm font-extrabold text-white tracking-tight">
+                CVify
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-slate-200">
+                Admin
+              </span>
             </div>
           </div>
 
-          {/* Menu Điều hướng Quản trị */}
-          <nav className="p-3 space-y-1 mt-1">
-            <p className="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Phân hệ quản lý
+          {/* Menu Điều hướng phẳng tối tương phản cao */}
+          <nav className="py-3 space-y-0.5">
+            <p className="px-5 pt-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400/80">
+              Quản trị
             </p>
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -542,24 +540,29 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`relative w-full flex items-center justify-between gap-2 px-5 py-2.5 text-[13px] transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#2563EB] text-white shadow-[0_6px_18px_rgba(37,99,235,0.35)]'
-                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                      ? 'bg-[#141F27] text-white font-semibold'
+                      : 'text-slate-300 hover:bg-white/5 hover:text-white font-medium'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
+                  {active && (
+                    <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#3B82F6]" />
+                  )}
+                  <span className="flex items-center gap-3 min-w-0">
                     <Icon
                       size={16}
-                      strokeWidth={1.9}
-                      className={`shrink-0 ${active ? 'text-white' : 'text-slate-400'}`}
+                      strokeWidth={active ? 2 : 1.75}
+                      className={`shrink-0 ${active ? 'text-[#60A5FA]' : 'text-slate-400'}`}
                     />
-                    <span className="truncate">{item.nhan}</span>
+                    <span className="whitespace-nowrap">{item.nhan}</span>
                   </span>
                   {item.badge && (
                     <span
-                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
-                        active ? 'bg-white text-[#1D4ED8]' : item.badgeCls
+                      className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full shrink-0 tabular-nums ${
+                        active
+                          ? 'bg-[#1B499F] text-white'
+                          : item.badgeCls
                       }`}
                     >
                       {item.badge}
@@ -571,130 +574,144 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
           </nav>
         </div>
 
-        {/* Nút tiện ích chân Sidebar */}
-        <div className="p-3.5 border-t border-slate-800/90 space-y-2 bg-[#08101E]">
-          {onXemGiaoDienNguoiDung && (
-            <button
-              type="button"
-              onClick={onXemGiaoDienNguoiDung}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer"
-            >
-              <ExternalLink size={14} className="text-sky-400 shrink-0" />
-              <span>Xem giao diện Người dùng</span>
-            </button>
-          )}
-          {onDangXuat && (
-            <button
-              type="button"
-              onClick={onDangXuat}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-300 hover:text-white bg-rose-500/15 hover:bg-rose-600 border border-rose-500/30 hover:border-rose-600 transition cursor-pointer"
-            >
-              <LogOut size={14} className="shrink-0" />
-              <span>Đăng xuất</span>
-            </button>
-          )}
+        {/* Chân Sidebar tối giản */}
+        <div className="px-5 py-3.5 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
+          <span>CVify Studio</span>
+          <span className="inline-flex items-center gap-1.5 text-[#5EEAD4] font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF]" />
+            Online
+          </span>
         </div>
       </aside>
 
       {/* ================================================================= */}
-      {/* VÙNG NỘI DUNG QUẢN TRỊ CHÍNH (BENTO CONTRAST LAYOUT)              */}
+      {/* VÙNG NỘI DUNG QUẢN TRỊ CHÍNH                                      */}
       {/* ================================================================= */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Topbar Admin */}
-        <header className="sticky top-0 z-20 bg-white border-b border-slate-200/90 px-6 h-16 flex items-center justify-between gap-4 shadow-2xs">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="w-2 h-6 rounded-full bg-[#1B499F] shrink-0" />
-            <h1 className="text-base sm:text-lg font-extrabold text-slate-900 truncate">
-              {tieuDeTrang[tab]}
-            </h1>
-          </div>
+        {/* Topbar Admin phẳng (Avatar + Dropdown nằm góc trên phải như Hình 2) */}
+        <header className="sticky top-0 z-20 bg-white border-b border-slate-200 px-6 h-14 flex items-center justify-between gap-4">
+          <h1 className="text-[15px] font-bold text-slate-900 tracking-tight truncate">
+            {tieuDeTrang[tab]}
+          </h1>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => taiToanBoDuLieu()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer"
             >
-              <RefreshCw size={13} className={dangTai ? 'animate-spin text-sky-300' : ''} />
-              <span>Đồng bộ dữ liệu</span>
+              <RefreshCw size={13} className={dangTai ? 'animate-spin text-[#1B499F]' : 'text-slate-500'} />
+              <span className="hidden sm:inline">Đồng bộ dữ liệu</span>
             </button>
 
-            <div className="hidden md:flex items-center gap-2.5 pl-3 border-l border-slate-200">
-              <div className="text-right leading-tight">
-                <p className="text-xs font-bold text-slate-900">{nguoiDung?.ten || 'Quản trị viên'}</p>
-                <p className="text-[10.5px] text-slate-500">{nguoiDung?.email || 'admin'}</p>
-              </div>
+            <button
+              type="button"
+              onClick={() => {
+                setLocTrangThaiBai('cho_duyet');
+                setTab('duyet-bai');
+              }}
+              title="Bài cộng đồng chờ duyệt"
+              className="relative w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <Bell size={16} strokeWidth={1.85} />
+              {(thongKe?.baiChoDuyet ?? 0) > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#E05A3A] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  {thongKe?.baiChoDuyet}
+                </span>
+              )}
+            </button>
+
+            {/* Dropdown Tài khoản Admin (di chuyển từ Hình 3 lên góc trên phải như Hình 2) */}
+            <div ref={menuAdminRef} className="relative pl-2.5 border-l border-slate-200">
+              <button
+                type="button"
+                onClick={() => setMoMenuAdmin((prev) => !prev)}
+                className="flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+              >
+                <div className="w-7 h-7 rounded-full bg-[#1B499F] text-white font-semibold text-[11px] flex items-center justify-center shrink-0">
+                  {(nguoiDung?.ten || 'A').charAt(0).toUpperCase()}
+                </div>
+                <span className="hidden sm:inline text-xs font-semibold text-slate-800 max-w-[140px] truncate">
+                  {nguoiDung?.ten || 'Quản trị viên'}
+                </span>
+                <ChevronDown
+                  size={13}
+                  className={`text-slate-400 transition-transform ${moMenuAdmin ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {moMenuAdmin && (
+                <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl border border-slate-200 shadow-[0_10px_28px_rgba(15,23,42,0.12)] py-1.5 z-50">
+                  <div className="px-3.5 py-2 border-b border-slate-100">
+                    <p className="text-xs font-semibold text-slate-900 truncate">
+                      {nguoiDung?.ten || 'Quản trị viên'}
+                    </p>
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                      {nguoiDung?.email || 'admin'}
+                    </p>
+                  </div>
+
+                  <div className="p-1 space-y-0.5">
+                    {onXemGiaoDienNguoiDung && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMoMenuAdmin(false);
+                          onXemGiaoDienNguoiDung();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer text-left"
+                      >
+                        <ExternalLink size={14} className="text-slate-400 shrink-0" />
+                        <span>Về trang người dùng</span>
+                      </button>
+                    )}
+                    {onDangXuat && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMoMenuAdmin(false);
+                          onDangXuat();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
+                      >
+                        <LogOut size={14} className="shrink-0" />
+                        <span>Đăng xuất</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </header>
 
         <main className="p-6 max-w-6xl w-full mx-auto space-y-6">
           {/* =============================================================== */}
-          {/* VIEW 1: TỔNG QUAN (DASHBOARD BENTO NỔI BẬT)                     */}
+          {/* VIEW 1: TỔNG QUAN                                               */}
           {/* =============================================================== */}
           {tab === 'tong-quan' && (
-            <div className="space-y-6 animate-fade-in">
-              {/* Banner trạng thái điều hành nhanh tạo điểm nhấn màu sắc rõ rệt */}
-              <div className="rounded-2xl bg-gradient-to-r from-[#0F2347] via-[#1B499F] to-[#1E3A8A] text-white p-5 sm:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-sky-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Hệ thống MySQL &amp; Dịch vụ đang hoạt động ổn định
-                  </span>
-                  <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">
-                    Xin chào {nguoiDung?.ten || 'Quản trị viên'}, hôm nay hệ thống có{' '}
-                    <span className="text-amber-300 underline decoration-amber-300/40 underline-offset-4">
-                      {thongKe?.nguoiDungOnline ?? 0} tài khoản trực tuyến
-                    </span>
-                  </h2>
-                  <p className="text-xs text-blue-100/90">
-                    Theo dõi xếp hạng hồ sơ, kiểm duyệt bài cộng đồng và phát hành mẫu CV mới ngay tại một nơi.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setTab('mau-cv')}
-                    className="px-3.5 py-2 rounded-xl bg-white text-[#0F2347] hover:bg-blue-50 text-xs font-extrabold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
-                  >
-                    <Upload size={13} />
-                    <span>Tải mẫu CV mới</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTab('thong-bao')}
-                    className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5"
-                  >
-                    <Bell size={13} />
-                    <span>Gửi thông báo</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* 4 Thẻ KPI phân tách 4 tông màu ngữ nghĩa rõ ràng, không bị một màu */}
+            <div className="space-y-5 animate-fade-in">
+              {/* 4 Thẻ KPI phẳng với 4 màu ngữ nghĩa sắc nét (theo phong cách Hình 2 + Brand CVify) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   {
-                    label: 'Tổng Người dùng',
+                    label: 'Tổng người dùng',
                     val: thongKe?.tongNguoiDung ?? 0,
                     sub: `${thongKe?.nguoiDungOnline ?? 0} đang trực tuyến`,
                     icon: Users,
-                    cardCls: 'bg-white border-blue-200 hover:border-blue-400',
-                    iconCls: 'bg-[#1D4ED8] text-white shadow-[0_6px_14px_rgba(29,78,216,0.28)]',
-                    valCls: 'text-[#1E3A8A]',
-                    pillCls: 'bg-blue-50 text-[#1D4ED8]',
+                    topBorder: 'border-t-[#1B499F]',
+                    valCls: 'text-[#1B499F]',
+                    iconCls: 'text-[#1B499F]',
                     onClick: () => setTab('nguoi-dung'),
                   },
                   {
-                    label: 'Bài chờ Admin duyệt',
+                    label: 'Bài chờ duyệt',
                     val: thongKe?.baiChoDuyet ?? 0,
-                    sub: `${thongKe?.baiDaDuyet ?? 0} bài đã duyệt hiển thị`,
+                    sub: `${thongKe?.baiDaDuyet ?? 0} bài đã hiển thị`,
                     icon: MessageSquare,
-                    cardCls: 'bg-white border-amber-200 hover:border-amber-400',
-                    iconCls: 'bg-amber-500 text-white shadow-[0_6px_14px_rgba(245,158,11,0.28)]',
-                    valCls: 'text-amber-700',
-                    pillCls: 'bg-amber-50 text-amber-800',
+                    topBorder: 'border-t-[#E05A3A]',
+                    valCls: 'text-[#E05A3A]',
+                    iconCls: 'text-[#E05A3A]',
                     onClick: () => {
                       setLocTrangThaiBai('cho_duyet');
                       setTab('duyet-bai');
@@ -703,23 +720,21 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                   {
                     label: 'Hồ sơ CV đã tạo',
                     val: thongKe?.tongCV ?? 0,
-                    sub: 'Lưu trữ đồng bộ MySQL',
+                    sub: 'Đồng bộ trên MySQL',
                     icon: FileText,
-                    cardCls: 'bg-white border-emerald-200 hover:border-emerald-400',
-                    iconCls: 'bg-[#15803D] text-white shadow-[0_6px_14px_rgba(21,128,61,0.28)]',
-                    valCls: 'text-[#166534]',
-                    pillCls: 'bg-emerald-50 text-[#15803D]',
+                    topBorder: 'border-t-[#0F9D88]',
+                    valCls: 'text-[#0F9D88]',
+                    iconCls: 'text-[#0F9D88]',
                     onClick: () => setTab('nguoi-dung'),
                   },
                   {
-                    label: 'Mẫu CV Hệ thống',
+                    label: 'Mẫu CV hệ thống',
                     val: thongKe?.tongMauCV ?? 0,
-                    sub: `${thongKe?.tongThongBao ?? 0} thông báo phát hành`,
+                    sub: `${thongKe?.tongThongBao ?? 0} thông báo đã gửi`,
                     icon: LayoutTemplate,
-                    cardCls: 'bg-white border-indigo-200 hover:border-indigo-400',
-                    iconCls: 'bg-indigo-600 text-white shadow-[0_6px_14px_rgba(79,70,229,0.28)]',
-                    valCls: 'text-indigo-900',
-                    pillCls: 'bg-indigo-50 text-indigo-700',
+                    topBorder: 'border-t-[#0284C7]',
+                    valCls: 'text-[#0284C7]',
+                    iconCls: 'text-[#0284C7]',
                     onClick: () => setTab('mau-cv'),
                   },
                 ].map((c) => {
@@ -729,30 +744,62 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                       key={c.label}
                       type="button"
                       onClick={c.onClick}
-                      className={`text-left rounded-2xl border ${c.cardCls} p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col justify-between`}
+                      className={`text-left rounded-lg border border-slate-200 border-t-[3px] ${c.topBorder} hover:border-slate-300 bg-white px-5 py-4 transition-colors cursor-pointer flex items-center justify-between gap-3`}
                     >
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-bold text-slate-600">{c.label}</span>
-                        <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${c.iconCls}`}>
-                          <Icon size={18} />
-                        </span>
-                      </div>
-                      <div>
-                        <p className={`text-3xl font-black tabular-nums tracking-tight ${c.valCls}`}>
+                      <div className="min-w-0">
+                        <p className={`text-3xl font-bold tabular-nums tracking-tight leading-none ${c.valCls}`}>
                           {c.val}
                         </p>
-                        <span className={`inline-block mt-2 text-[10.5px] font-bold px-2.5 py-0.5 rounded-md ${c.pillCls}`}>
+                        <p className="text-xs font-semibold text-slate-700 mt-2">
+                          {c.label}
+                        </p>
+                        <p className="text-[11px] text-slate-400 mt-0.5 truncate">
                           {c.sub}
-                        </span>
+                        </p>
                       </div>
+                      <Icon size={30} strokeWidth={1.5} className={`shrink-0 opacity-85 ${c.iconCls}`} />
                     </button>
                   );
                 })}
               </div>
 
+              {/* Dải thao tác nhanh gọn gàng */}
+              <div className="rounded-lg bg-white border border-slate-200 border-l-4 border-l-[#1B499F] px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900">
+                    Xin chào {nguoiDung?.ten || 'Quản trị viên'} — hiện có{' '}
+                    <span className="text-[#0F9D88] tabular-nums">
+                      {thongKe?.nguoiDungOnline ?? 0} tài khoản trực tuyến
+                    </span>
+                  </h2>
+                  <p className="text-[11.5px] text-slate-500 mt-0.5">
+                    Quản lý người dùng, duyệt bài viết cộng đồng và cập nhật mẫu CV mới trên hệ thống.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setTab('mau-cv')}
+                    className="px-3.5 py-2 rounded-lg bg-[#1B499F] hover:bg-[#14387C] text-white text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <Upload size={13} />
+                    <span>Tải mẫu CV mới</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('thong-bao')}
+                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <Bell size={13} className="text-slate-500" />
+                    <span>Gửi thông báo</span>
+                  </button>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Danh sách nhanh người dùng đang online */}
-                <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
@@ -761,7 +808,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     <button
                       type="button"
                       onClick={() => setTab('nguoi-dung')}
-                      className="text-xs font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#1B499F] hover:underline cursor-pointer"
                     >
                       Xem tất cả
                     </button>
@@ -779,7 +826,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                         .map((u) => (
                           <div
                             key={u.id}
-                            className="flex items-center justify-between p-3 rounded-xl bg-emerald-50/40 border border-emerald-200/70"
+                            className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="w-8 h-8 rounded-lg bg-[#15803D] text-white font-extrabold text-xs flex items-center justify-center shrink-0">
@@ -791,7 +838,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                               </div>
                             </div>
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D] bg-white border border-emerald-200 px-2.5 py-1 rounded-full shrink-0 shadow-2xs">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                               Đang hoạt động
                             </span>
                           </div>
@@ -801,7 +848,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                 </div>
 
                 {/* Danh sách nhanh bài chờ duyệt */}
-                <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
@@ -813,7 +860,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                         setLocTrangThaiBai('cho_duyet');
                         setTab('duyet-bai');
                       }}
-                      className="text-xs font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#1B499F] hover:underline cursor-pointer"
                     >
                       Đi tới duyệt bài
                     </button>
@@ -834,7 +881,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                         .map((b) => (
                           <div
                             key={b.id}
-                            className="p-3 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2"
+                            className="p-3 rounded-xl bg-slate-50 border border-slate-200 border-l-2 border-l-amber-500 space-y-2"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <p className="text-xs font-bold text-slate-900 truncate">
@@ -857,22 +904,22 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
               </div>
 
               {/* BẢNG XẾP HẠNG CV ĐÁNH GIÁ CAO NHẤT */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
-                <div className="px-5 py-4 bg-gradient-to-r from-amber-50 via-orange-50/40 to-white border-b border-amber-200/70 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-amber-500 text-white shadow-xs flex items-center justify-center shrink-0">
-                      <Trophy size={18} />
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                      <Trophy size={16} />
                     </span>
                     <div>
-                      <h2 className="text-sm font-extrabold text-slate-900">
-                        Bảng Xếp Hạng CV Đánh Giá Cao Nhất
+                      <h2 className="text-sm font-bold text-slate-900">
+                        Bảng xếp hạng CV đánh giá cao nhất
                       </h2>
-                      <p className="text-[11px] text-slate-600">
-                        Xếp hạng các hồ sơ CV theo điểm đánh giá sao và ghim trưng bày ra Trang Chủ / Kho Mẫu.
+                      <p className="text-[11px] text-slate-500">
+                        Xếp hạng các hồ sơ CV theo điểm đánh giá sao và ghim trưng bày ra Trang chủ / Kho mẫu.
                       </p>
                     </div>
                   </div>
-                  <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 border border-amber-300 tabular-nums">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 tabular-nums">
                     Top {danhSachTopCV.length} hồ sơ
                   </span>
                 </div>
@@ -925,7 +972,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                                 dinhDang={item.dinh_dang_cv}
                                 tieuDeFallback={item.tieu_de_cv}
                                 size="sm"
-                                className="group-hover:scale-[1.03] transition shadow-xs"
+                                className="transition shadow-xs"
                               />
                             </div>
 
@@ -947,7 +994,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                                 <p className="text-xs font-extrabold text-slate-900 truncate mt-1.5">
                                   {item.tieu_de_cv}
                                 </p>
-                                <p className="text-[11px] text-[#1D4ED8] font-semibold truncate">{viTri}</p>
+                                <p className="text-[11px] text-[#1B499F] font-semibold truncate">{viTri}</p>
                                 <p className="text-[10.5px] text-slate-500 truncate mt-0.5">
                                   Tác giả: <strong className="text-slate-700">{item.tac_gia}</strong>
                                 </p>
@@ -957,7 +1004,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setCvDangXemAdmin(item)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#1D4ED8] text-slate-800 text-[11px] font-bold cursor-pointer transition"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#1B499F] text-slate-800 text-[11px] font-bold cursor-pointer transition"
                                 >
                                   <Eye size={11} />
                                   Xem
@@ -968,7 +1015,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
                                     item.duoc_trung_bay_mau
                                       ? 'bg-[#15803D] hover:bg-emerald-800 text-white'
-                                      : 'bg-[#1D4ED8] hover:bg-blue-800 text-white'
+                                      : 'bg-[#1B499F] hover:bg-[#14387C] text-white'
                                   }`}
                                 >
                                   {item.duoc_trung_bay_mau ? 'Đã ghim Kho Mẫu' : '+ Đưa vào Kho Mẫu'}
@@ -984,17 +1031,17 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
               </div>
 
               {/* BẢNG XẾP HẠNG MẪU CV NHIỀU NGƯỜI SỬ DỤNG NHẤT */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
-                <div className="px-5 py-4 bg-gradient-to-r from-blue-50 via-indigo-50/40 to-white border-b border-blue-200/70 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-[#1D4ED8] text-white shadow-xs flex items-center justify-center shrink-0">
-                      <Flame size={18} />
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-lg bg-[#EEF3FB] border border-[#C7D7F4] text-[#1B499F] flex items-center justify-center shrink-0">
+                      <Flame size={16} />
                     </span>
                     <div>
-                      <h2 className="text-sm font-extrabold text-slate-900">
-                        Bảng Xếp Hạng Mẫu CV Được Sử Dụng Nhiều Nhất
+                      <h2 className="text-sm font-bold text-slate-900">
+                        Bảng xếp hạng mẫu CV được sử dụng nhiều nhất
                       </h2>
-                      <p className="text-[11px] text-slate-600">
+                      <p className="text-[11px] text-slate-500">
                         Thống kê các mẫu CV được ứng viên lựa chọn nhiều nhất trên toàn hệ thống.
                       </p>
                     </div>
@@ -1021,7 +1068,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                       return (
                         <div
                           key={mau.id}
-                          className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3.5 flex gap-3.5 hover:border-blue-400 hover:bg-white hover:shadow-sm transition"
+                          className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex gap-3.5 hover:border-blue-400 hover:bg-white hover:shadow-sm transition"
                         >
                           <div className="w-20 shrink-0 relative">
                             <span
@@ -1046,7 +1093,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                           </div>
                           <div className="flex-1 min-w-0 flex flex-col justify-between">
                             <div>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#1D4ED8] text-[10.5px] font-extrabold tabular-nums">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#1B499F] text-[10.5px] font-extrabold tabular-nums">
                                 <Users size={10} />
                                 {luot} lượt dùng
                               </span>
@@ -1079,8 +1126,8 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
           {/* VIEW 2: QUẢN LÝ NGƯỜI DÙNG & TRẠNG THÁI HOẠT ĐỘNG               */}
           {/* =============================================================== */}
           {tab === 'nguoi-dung' && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden animate-fade-in">
-              <div className="p-4 sm:p-5 bg-gradient-to-r from-blue-50/80 via-slate-50 to-white border-b border-slate-200/90 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden animate-fade-in">
+              <div className="p-4 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <div className="relative flex-1 min-w-[220px] max-w-sm">
                   <Search
                     size={14}
@@ -1091,7 +1138,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     value={tuKhoaUser}
                     onChange={(e) => setTuKhoaUser(e.target.value)}
                     placeholder="Tìm theo tên hoặc email người dùng..."
-                    className="w-full text-xs bg-white border border-slate-300 focus:border-[#1D4ED8] rounded-xl pl-8 pr-7 py-2.5 focus:outline-none shadow-2xs"
+                    className="w-full text-xs bg-white border border-slate-300 focus:border-[#1B499F] rounded-xl pl-8 pr-7 py-2.5 focus:outline-none shadow-2xs"
                   />
                   {tuKhoaUser && (
                     <button
@@ -1127,7 +1174,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-900 text-slate-100 text-[11px] font-bold uppercase tracking-wider">
+                    <tr className="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider">
                       <th className="py-3 px-4">Người dùng</th>
                       <th className="py-3 px-4">Vai trò</th>
                       <th className="py-3 px-4 text-center">Số CV</th>
@@ -1147,7 +1194,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                         <tr key={u.id} className="hover:bg-blue-50/40 transition">
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-2xs">
+                              <div className="w-8 h-8 rounded-lg bg-[#1B499F] text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-2xs">
                                 {(u.ho_ten || 'U').charAt(0).toUpperCase()}
                               </div>
                               <div className="min-w-0">
@@ -1168,14 +1215,14 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-center">
-                            <span className="inline-flex items-center justify-center min-w-7 px-2 py-0.5 rounded-md bg-blue-50 text-[#1D4ED8] font-extrabold tabular-nums">
+                            <span className="inline-flex items-center justify-center min-w-7 px-2 py-0.5 rounded-md bg-blue-50 text-[#1B499F] font-extrabold tabular-nums">
                               {u.so_luong_cv}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
                             {u.dang_hoat_dong ? (
                               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="w-2 h-2 rounded-full bg-emerald-500" />
                                 Đang hoạt động
                               </span>
                             ) : (
@@ -1199,47 +1246,63 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
           {/* =============================================================== */}
           {tab === 'duyet-bai' && (
             <div className="space-y-4 animate-fade-in">
-              {/* Bộ lọc trạng thái bài viết */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    { id: 'tat-ca' as const, nhan: `Tất cả (${danhSachBai.length})` },
-                    {
-                      id: 'cho_duyet' as const,
-                      nhan: `Chờ duyệt (${danhSachBai.filter((b) => b.trang_thai === 'cho_duyet').length})`,
-                    },
-                    {
-                      id: 'da_duyet' as const,
-                      nhan: `Đã duyệt (${danhSachBai.filter((b) => b.trang_thai === 'da_duyet').length})`,
-                    },
-                    {
-                      id: 'tu_choi' as const,
-                      nhan: `Đã từ chối (${danhSachBai.filter((b) => b.trang_thai === 'tu_choi').length})`,
-                    },
-                  ].map((opt) => (
+              {/* Bộ lọc trạng thái dạng underline tab phẳng */}
+              <div className="border-b border-slate-200 flex items-center gap-6 overflow-x-auto">
+                {[
+                  { id: 'tat-ca' as const, nhan: `Tất cả`, count: danhSachBai.length },
+                  {
+                    id: 'cho_duyet' as const,
+                    nhan: `Chờ duyệt`,
+                    count: danhSachBai.filter((b) => b.trang_thai === 'cho_duyet').length,
+                  },
+                  {
+                    id: 'da_duyet' as const,
+                    nhan: `Đã duyệt`,
+                    count: danhSachBai.filter((b) => b.trang_thai === 'da_duyet').length,
+                  },
+                  {
+                    id: 'tu_choi' as const,
+                    nhan: `Đã từ chối`,
+                    count: danhSachBai.filter((b) => b.trang_thai === 'tu_choi').length,
+                  },
+                ].map((opt) => {
+                  const active = locTrangThaiBai === opt.id;
+                  return (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => setLocTrangThaiBai(opt.id)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                        locTrangThaiBai === opt.id
-                          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-xs'
-                          : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                      className={`relative pb-2.5 text-[13px] whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                        active
+                          ? 'text-[#1B499F] font-semibold'
+                          : 'text-slate-500 hover:text-slate-900 font-medium'
                       }`}
                     >
-                      {opt.nhan}
+                      <span>{opt.nhan}</span>
+                      <span
+                        className={`text-[11px] px-1.5 py-0.5 rounded tabular-nums ${
+                          active
+                            ? 'bg-[#EEF3FB] text-[#1B499F]'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {opt.count}
+                      </span>
+                      {active && (
+                        <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#1B499F]" />
+                      )}
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
 
               {dangTai ? (
-                <div className="py-16 bg-white rounded-2xl border border-slate-200 flex items-center justify-center gap-2 text-xs text-slate-500">
-                  <Loader2 size={18} className="animate-spin text-[#1a91f0]" />
+                <div className="py-16 bg-white rounded-xl border border-slate-200 flex items-center justify-center gap-2 text-xs text-slate-500">
+                  <Loader2 size={16} className="animate-spin text-[#1B499F]" />
                   <span>Đang tải danh sách bài đăng...</span>
                 </div>
               ) : baiDangLoc.length === 0 ? (
-                <div className="py-14 bg-white rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">
+                <div className="py-14 bg-white rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">
                   Chưa có bài đăng nào ở trạng thái này.
                 </div>
               ) : (
@@ -1249,14 +1312,14 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     return (
                       <div
                         key={bai.id}
-                        className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3"
+                        className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <p className="text-xs font-extrabold text-slate-900">
+                            <p className="text-[13px] font-semibold text-slate-900">
                               {bai.nguoi_dung?.ho_ten || 'Thành viên'}{' '}
-                              <span className="font-normal text-slate-400">
-                                ({bai.nguoi_dung?.email})
+                              <span className="font-normal text-slate-400 text-xs">
+                                · {bai.nguoi_dung?.email}
                               </span>
                             </p>
                             <p className="text-[11px] text-slate-400 inline-flex items-center gap-1 mt-0.5">
@@ -1267,16 +1330,16 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
 
                           <div className="flex flex-wrap items-center gap-2">
                             {scores && (
-                              <span className="text-[10.5px] font-semibold bg-slate-50 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">
+                              <span className="text-[11px] font-medium bg-slate-50 border border-slate-200 text-slate-600 px-2 py-0.5 rounded-md tabular-nums">
                                 Độ phù hợp:{' '}
-                                <strong className="text-emerald-600">
+                                <strong className="text-slate-900">
                                   {Math.round((scores.is_career_related || 0) * 100)}%
                                 </strong>
                               </span>
                             )}
 
                             <span
-                              className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
                                 bai.trang_thai === 'cho_duyet'
                                   ? 'bg-amber-50 text-amber-700 border-amber-200'
                                   : bai.trang_thai === 'da_duyet'
@@ -1293,7 +1356,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                           </div>
                         </div>
 
-                        <p className="text-xs sm:text-sm text-slate-700 whitespace-pre-line bg-slate-50/80 p-3.5 rounded-xl border border-slate-100 leading-relaxed">
+                        <p className="text-[13px] text-slate-700 whitespace-pre-line pl-3 border-l-2 border-slate-200 leading-relaxed">
                           {bai.noi_dung}
                         </p>
 
@@ -1379,15 +1442,15 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
               <form
                 onSubmit={handleTaoMauCV}
-                className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs h-fit"
+                className="lg:col-span-5 bg-white rounded-xl border border-slate-200 overflow-hidden h-fit"
               >
-                <div className="px-5 py-4 bg-gradient-to-r from-[#0F2347] to-[#1D4ED8] text-white flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                    <Upload size={16} />
+                <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-lg bg-[#EEF3FB] border border-[#C7D7F4] text-[#1B499F] flex items-center justify-center shrink-0">
+                    <Upload size={15} />
                   </span>
                   <div>
-                    <h2 className="text-sm font-extrabold">Tải lên Mẫu CV Mới</h2>
-                    <p className="text-[11px] text-blue-100">Hỗ trợ file PDF hoặc ảnh xem trước sắc nét</p>
+                    <h2 className="text-sm font-bold text-slate-900">Tải lên mẫu CV mới</h2>
+                    <p className="text-[11px] text-slate-500">Hỗ trợ file PDF hoặc ảnh xem trước sắc nét</p>
                   </div>
                 </div>
                 <div className="p-5 space-y-3.5">
@@ -1400,7 +1463,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     value={tenMau}
                     onChange={(e) => setTenMau(e.target.value)}
                     placeholder="VD: Mẫu Thiết Kế Đồ Họa Hiện Đại"
-                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1a91f0] rounded-xl px-3 py-2 focus:outline-none"
+                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1B499F] rounded-xl px-3 py-2 focus:outline-none"
                   />
                 </div>
 
@@ -1414,7 +1477,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     value={viTriUngTuyen}
                     onChange={(e) => setViTriUngTuyen(e.target.value)}
                     placeholder="VD: Thiết kế đồ họa, Nhân sự HR, Lập trình viên..."
-                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1a91f0] rounded-xl px-3 py-2 focus:outline-none"
+                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1B499F] rounded-xl px-3 py-2 focus:outline-none"
                   />
                 </div>
 
@@ -1424,7 +1487,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     <select
                       value={loaiPhongCach}
                       onChange={(e) => setLoaiPhongCach(e.target.value as any)}
-                      className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1a91f0]"
+                      className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1B499F]"
                     >
                       <option value="don-gian">Đơn giản</option>
                       <option value="an-tuong">Ấn tượng</option>
@@ -1436,7 +1499,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     <select
                       value={ngonNgu}
                       onChange={(e) => setNgonNgu(e.target.value as any)}
-                      className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1a91f0]"
+                      className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1B499F]"
                     >
                       <option value="vi">VI • Tiếng Việt</option>
                       <option value="en">EN • Tiếng Anh</option>
@@ -1452,7 +1515,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     <select
                       value={kieuCot}
                       onChange={(e) => setKieuCot(e.target.value as any)}
-                      className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1a91f0]"
+                      className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1B499F]"
                     >
                       <option value="1-cot">1 Cột ATS</option>
                       <option value="2-cot">2 Cột (35-65)</option>
@@ -1478,7 +1541,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Ảnh hoặc File PDF mẫu CV (PDF / JPG / PNG)
                   </label>
-                  <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-200 hover:border-[#1a91f0] rounded-xl bg-slate-50 cursor-pointer transition text-center">
+                  <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-200 hover:border-[#1B499F] rounded-xl bg-slate-50 cursor-pointer transition text-center">
                     <input
                       type="file"
                       accept="image/*,.pdf,application/pdf"
@@ -1487,7 +1550,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                       className="hidden"
                     />
                     {dangChuyenPDF ? (
-                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#1a91f0] py-4">
+                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#1B499F] py-4">
                         <Loader2 size={15} className="animate-spin" />
                         Đang tự động chụp trang 1 của file PDF...
                       </span>
@@ -1522,14 +1585,14 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     value={moTaMau}
                     onChange={(e) => setMoTaMau(e.target.value)}
                     placeholder="Mô tả ưu điểm và đối tượng phù hợp..."
-                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1a91f0] rounded-xl px-3 py-2 focus:outline-none"
+                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1B499F] rounded-xl px-3 py-2 focus:outline-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={dangTaoMau}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#1B499F] hover:bg-[#14387C] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {dangTaoMau ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
                   <span>{dangTaoMau ? 'Đang tải lên...' : 'Tải lên & Thông báo người dùng'}</span>
@@ -1537,7 +1600,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                 </div>
               </form>
 
-              <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3.5">
+              <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
                   <h2 className="text-sm font-extrabold text-slate-900">
                     Mẫu CV đã tải lên từ Admin ({danhSachMau.length})
@@ -1556,7 +1619,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                         onClick={() => setLocPhongCachAdmin(opt.id)}
                         className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold border transition cursor-pointer ${
                           locPhongCachAdmin === opt.id
-                            ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                            ? 'bg-[#1B499F] text-white border-[#1B499F]'
                             : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                         }`}
                       >
@@ -1622,7 +1685,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                               </p>
                               <p className="text-[10.5px] text-slate-500 mt-0.5">
                                 {nhanLoai} • {String(m.ngon_ngu || 'vi').toUpperCase()} •{' '}
-                                <strong className="text-[#1a91f0]">{luot} lượt chọn</strong>
+                                <strong className="text-[#1B499F]">{luot} lượt chọn</strong>
                               </p>
                             </div>
                             <button
@@ -1649,15 +1712,15 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
               <form
                 onSubmit={handleGuiThongBao}
-                className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs h-fit"
+                className="lg:col-span-5 bg-white rounded-xl border border-slate-200 overflow-hidden h-fit"
               >
-                <div className="px-5 py-4 bg-gradient-to-r from-[#0F2347] to-indigo-700 text-white flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                    <Bell size={16} />
+                <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-lg bg-[#EEF3FB] border border-[#C7D7F4] text-[#1B499F] flex items-center justify-center shrink-0">
+                    <Bell size={15} />
                   </span>
                   <div>
-                    <h2 className="text-sm font-extrabold">Gửi Thông báo đến Người dùng</h2>
-                    <p className="text-[11px] text-indigo-100">Đồng bộ lên Chuông hệ thống &amp; Gmail</p>
+                    <h2 className="text-sm font-bold text-slate-900">Gửi thông báo đến người dùng</h2>
+                    <p className="text-[11px] text-slate-500">Đồng bộ lên Chuông hệ thống &amp; Gmail</p>
                   </div>
                 </div>
                 <div className="p-5 space-y-3.5">
@@ -1669,7 +1732,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                   <select
                     value={loaiThongBaoForm}
                     onChange={(e) => setLoaiThongBaoForm(e.target.value as any)}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1a91f0]"
+                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1B499F]"
                   >
                     <option value="tinh-nang">Tính năng mới hỗ trợ tạo CV</option>
                     <option value="mau-cv">Cập nhật Mẫu CV mới</option>
@@ -1687,7 +1750,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     value={tieuDeTB}
                     onChange={(e) => setTieuDeTB(e.target.value)}
                     placeholder="VD: Ra mắt tính năng dịch CV 8 ngôn ngữ tự động!"
-                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1a91f0] rounded-xl px-3 py-2 focus:outline-none"
+                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1B499F] rounded-xl px-3 py-2 focus:outline-none"
                   />
                 </div>
 
@@ -1701,7 +1764,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                     value={noiDungTB}
                     onChange={(e) => setNoiDungTB(e.target.value)}
                     placeholder="Mô tả tính năng mới để thông báo lên Chuông và Gmail của toàn bộ người dùng..."
-                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1a91f0] rounded-xl px-3 py-2 focus:outline-none"
+                    className="w-full text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1B499F] rounded-xl px-3 py-2 focus:outline-none"
                   />
                 </div>
 
@@ -1712,7 +1775,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                   <select
                     value={hanhDongTB}
                     onChange={(e) => setHanhDongTB(e.target.value as any)}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1a91f0]"
+                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#1B499F]"
                   >
                     <option value="mo-trinh-thiet-ke">Mở Trình Thiết Kế CV (dùng khi báo tính năng tạo CV mới)</option>
                     <option value="mo-kho-mau">Mở Kho Mẫu CV (dùng khi báo có mẫu CV mới)</option>
@@ -1723,7 +1786,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                 <button
                   type="submit"
                   disabled={dangGuiTB}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#1B499F] hover:bg-[#14387C] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {dangGuiTB ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                   <span>{dangGuiTB ? 'Đang phát hành...' : 'Gửi lên Chuông & Gmail người dùng'}</span>
@@ -1731,7 +1794,7 @@ export const TrangQuanTriAdmin: React.FC<TrangQuanTriAdminProps> = ({
                 </div>
               </form>
 
-              <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3">
+              <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-3">
                 <h2 className="text-sm font-extrabold text-slate-900 pb-2.5 border-b border-slate-100">
                   Lịch sử Thông báo đã gửi ({danhSachTB.length})
                 </h2>

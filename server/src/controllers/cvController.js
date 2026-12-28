@@ -2,8 +2,53 @@
 import prisma from '../config/db.js';
 import { layGioVietNam } from './authController.js';
 import { parseExternalCVText } from '../utils/cvParser.js';
+import {
+  isCloudinaryConfigured,
+  uploadBufferToCloudinary,
+} from '../config/cloudinary.js';
 import { PDFParse } from 'pdf-parse';
 import mammoth from 'mammoth';
+
+// Tải ảnh đại diện (Avatar / CV) trực tiếp lên Cloudinary
+export const uploadAnhDaiDien = async (req, res) => {
+  try {
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({
+        thanh_cong: false,
+        thong_bao: 'Vui lòng chọn tệp ảnh để tải lên!',
+      });
+    }
+    if (!isCloudinaryConfigured()) {
+      const mime = req.file.mimetype || 'image/jpeg';
+      return res.json({
+        thanh_cong: true,
+        url: `data:${mime};base64,${req.file.buffer.toString('base64')}`,
+        nguon: 'base64-local',
+      });
+    }
+    const result = await uploadBufferToCloudinary(
+      req.file.buffer,
+      'cvify/avatars',
+      {
+        transformation: [
+          { width: 600, height: 600, crop: 'limit', quality: 'auto', fetch_format: 'auto' },
+        ],
+      }
+    );
+    return res.json({
+      thanh_cong: true,
+      url: result.secure_url,
+      public_id: result.public_id,
+      nguon: 'cloudinary',
+    });
+  } catch (err) {
+    console.error('Lỗi upload ảnh đại diện lên Cloudinary:', err);
+    return res.status(500).json({
+      thanh_cong: false,
+      thong_bao: 'Không thể tải ảnh lên Cloudinary. Vui lòng thử lại.',
+    });
+  }
+};
 
 // Dữ liệu mẫu khởi tạo cho một bản CV mới
 const DEFAULT_DINH_DANG = {

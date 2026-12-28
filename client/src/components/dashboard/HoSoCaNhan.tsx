@@ -19,6 +19,7 @@ import {
 import { useKhoLuuTruCV } from '../../store';
 import { CVMiniPreview } from '../common/CVMiniPreview';
 
+import { apiUrl } from '../../config/api';
 export interface HoSoCaNhanProps {
   nguoiDung?: {
     id?: string | number;
@@ -153,7 +154,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
     const coDuLieuLocal = Boolean(docHoSoLocal()?.thong_tin_ca_nhan?.chucVu || docHoSoLocal()?.hoc_van?.length);
     if (token && !coDuLieuLocal) {
       axios
-        .get('http://localhost:5000/api/cv/ho-so-goc', {
+        .get(apiUrl('/api/cv/ho-so-goc'), {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((res) => {
@@ -253,7 +254,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
     const token = sessionStorage.getItem('token');
     if (token) {
       try {
-        await axios.put('http://localhost:5000/api/cv/ho-so-goc', duLieuHoSo, {
+        await axios.put(apiUrl('/api/cv/ho-so-goc'), duLieuHoSo, {
           headers: { Authorization: `Bearer ${token}` },
         });
       } catch {
@@ -360,7 +361,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
         try {
           const stateMoiNhat = useKhoLuuTruCV.getState().cv;
           const res = await axios.post(
-            'http://localhost:5000/api/cv',
+            apiUrl('/api/cv'),
             {
               tieu_de_cv: tieuDeMoi,
               cong_khai: false,
@@ -429,7 +430,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-6 animate-fade-in">
       {/* Toast thông báo lưu thành công */}
       {thongBaoLuu && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#15803D] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold animate-fade-in">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-[#15803D] text-white px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(15,23,42,0.12)] text-xs font-semibold animate-fade-in">
           <CheckCircle2 size={16} />
           <span>{thongBaoLuu}</span>
         </div>
@@ -547,7 +548,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                 value={hoTen}
                 onChange={(e) => setHoTen(e.target.value)}
                 placeholder="VD: Nguyễn Văn A"
-                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/20 focus:border-[#1a91f0] transition"
+                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/20 focus:border-[#1B499F] transition"
               />
             </div>
 
@@ -560,7 +561,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                 value={chucVu}
                 onChange={(e) => setChucVu(e.target.value)}
                 placeholder="VD: Nhân viên Kinh doanh, Lập trình viên..."
-                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/20 focus:border-[#1a91f0] transition"
+                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/20 focus:border-[#1B499F] transition"
               />
             </div>
 
@@ -573,7 +574,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="email@example.com"
-                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/20 focus:border-[#1a91f0] transition"
+                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/20 focus:border-[#1B499F] transition"
               />
             </div>
 
@@ -586,7 +587,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                 value={soDienThoai}
                 onChange={(e) => setSoDienThoai(e.target.value)}
                 placeholder="VD: 0912 345 678"
-                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/20 focus:border-[#1a91f0] transition"
+                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/20 focus:border-[#1B499F] transition"
               />
             </div>
 
@@ -599,7 +600,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                 value={diaChi}
                 onChange={(e) => setDiaChi(e.target.value)}
                 placeholder="VD: Quận 1, TP. Hồ Chí Minh"
-                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/20 focus:border-[#1a91f0] transition"
+                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/20 focus:border-[#1B499F] transition"
               />
             </div>
 
@@ -612,7 +613,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
                 placeholder="VD: linkedin.com/in/ten-ban hoặc github.com/..."
-                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/20 focus:border-[#1a91f0] transition"
+                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/20 focus:border-[#1B499F] transition"
               />
             </div>
           </div>
@@ -626,7 +627,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
               onChange={(e) => setBio(e.target.value)}
               rows={3}
               placeholder="Mô tả ngắn gọn về bản thân, mục tiêu nghề nghiệp..."
-              className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1a91f0]/20 focus:border-[#1a91f0] transition resize-none leading-relaxed"
+              className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B499F]/20 focus:border-[#1B499F] transition resize-none leading-relaxed"
             />
           </div>
         </div>
@@ -635,14 +636,14 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs">
           <div className="flex items-center justify-between pb-2 mb-4 border-b border-slate-100">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <GraduationCap size={16} className="text-[#1a91f0]" />
+              <GraduationCap size={16} className="text-[#1B499F]" />
               <span>Học Vấn & Bằng Cấp</span>
             </h2>
 
             <button
               type="button"
               onClick={handleThemHocVan}
-              className="flex items-center gap-1 text-xs font-bold text-[#1a91f0] hover:text-[#004182] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
+              className="flex items-center gap-1 text-xs font-bold text-[#1B499F] hover:text-[#14387C] bg-[#EEF3FB] hover:bg-[#DCE7F8] px-3 py-1.5 rounded-lg transition cursor-pointer"
             >
               <Plus size={14} />
               <span>Thêm Học Vấn</span>
@@ -655,7 +656,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                 <button
                   type="button"
                   onClick={handleThemHocVan}
-                  className="text-xs font-bold text-[#1a91f0] hover:text-[#004182] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                  className="text-xs font-bold text-[#1B499F] hover:text-[#14387C] bg-[#EEF3FB] hover:bg-[#DCE7F8] px-3 py-1.5 rounded-lg transition cursor-pointer"
                 >
                   + Thêm trường học đầu tiên
                 </button>
@@ -692,7 +693,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                           );
                         }}
                         placeholder="VD: Đại học Hutech"
-                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1a91f0]"
+                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B499F]"
                       />
                     </div>
                     <div>
@@ -711,7 +712,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                           );
                         }}
                         placeholder="VD: Công nghệ phần mềm"
-                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1a91f0]"
+                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B499F]"
                       />
                     </div>
                     <div>
@@ -730,7 +731,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                           );
                         }}
                         placeholder="VD: 2022 - 2026"
-                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1a91f0]"
+                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B499F]"
                       />
                     </div>
                     <div>
@@ -749,7 +750,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                           );
                         }}
                         placeholder="VD: 3.4/4.0"
-                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1a91f0]"
+                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B499F]"
                       />
                     </div>
                   </div>
@@ -763,14 +764,14 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs">
           <div className="flex items-center justify-between pb-2 mb-4 border-b border-slate-100">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Briefcase size={16} className="text-[#1a91f0]" />
+              <Briefcase size={16} className="text-[#1B499F]" />
               <span>Kinh Nghiệm Làm Việc</span>
             </h2>
 
             <button
               type="button"
               onClick={handleThemKinhNghiem}
-              className="flex items-center gap-1 text-xs font-bold text-[#1a91f0] hover:text-[#004182] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
+              className="flex items-center gap-1 text-xs font-bold text-[#1B499F] hover:text-[#14387C] bg-[#EEF3FB] hover:bg-[#DCE7F8] px-3 py-1.5 rounded-lg transition cursor-pointer"
             >
               <Plus size={14} />
               <span>Thêm Kinh Nghiệm</span>
@@ -783,7 +784,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                 <button
                   type="button"
                   onClick={handleThemKinhNghiem}
-                  className="text-xs font-bold text-[#1a91f0] hover:text-[#004182] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                  className="text-xs font-bold text-[#1B499F] hover:text-[#14387C] bg-[#EEF3FB] hover:bg-[#DCE7F8] px-3 py-1.5 rounded-lg transition cursor-pointer"
                 >
                   + Thêm kinh nghiệm đầu tiên
                 </button>
@@ -820,7 +821,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                           );
                         }}
                         placeholder="VD: Frontend Developer"
-                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1a91f0]"
+                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B499F]"
                       />
                     </div>
                     <div>
@@ -839,7 +840,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                           );
                         }}
                         placeholder="VD: FPT Software"
-                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1a91f0]"
+                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B499F]"
                       />
                     </div>
                     <div>
@@ -858,7 +859,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                           );
                         }}
                         placeholder="VD: 2023 - Hiện tại"
-                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1a91f0]"
+                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B499F]"
                       />
                     </div>
                   </div>
@@ -879,7 +880,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
                       }}
                       placeholder="Mô tả tóm tắt nhiệm vụ và thành tựu nổi bật..."
                       rows={2}
-                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg resize-none focus:outline-none focus:border-[#1a91f0]"
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg resize-none focus:outline-none focus:border-[#1B499F]"
                     />
                   </div>
                 </div>
@@ -891,7 +892,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
         {/* Khối 4: Kỹ năng chuyên môn */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
-            <Award size={16} className="text-[#1a91f0]" />
+            <Award size={16} className="text-[#1B499F]" />
             <span>Kỹ Năng Nổi Bật</span>
           </h2>
 
@@ -900,7 +901,7 @@ export const HoSoCaNhan: React.FC<HoSoCaNhanProps> = ({
               {kyNang.map((k) => (
                 <span
                   key={k}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-50 text-[#1a91f0] rounded-full text-xs font-semibold border border-blue-200"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#EEF3FB] text-[#1B499F] rounded-full text-xs font-semibold border border-[#C7D7F4]"
                 >
                   <span>{k}</span>
                   <button

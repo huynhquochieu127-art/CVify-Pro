@@ -289,50 +289,50 @@ export const ModalChonCheDoDungMau: React.FC<ModalChonCheDoDungMauProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/45 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 relative space-y-5"
+        className="bg-white rounded-2xl shadow-[0_14px_40px_rgba(15,23,42,0.12)] border border-slate-200 max-w-md w-full p-6 relative space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer transition"
+          className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-colors"
           aria-label="Đóng"
         >
-          <X size={18} />
+          <X size={17} strokeWidth={1.75} />
         </button>
 
-        <div>
-          <span className="inline-block text-[11px] font-bold text-[#1a91f0] bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 rounded-full mb-2">
+        <div className="pr-6">
+          <span className="inline-block text-[11px] font-semibold text-[#1B499F] bg-[#EEF3FB] border border-[#CFDDF4] px-2.5 py-0.5 rounded mb-2">
             Mẫu CV: {mauChon.ten}
           </span>
-          <h3 className="text-lg font-extrabold text-slate-900">
+          <h3 className="text-base font-semibold text-slate-900">
             Bạn muốn bắt đầu với mẫu này như thế nào?
           </h3>
           <p className="text-xs text-slate-500 mt-1">
-            Chọn giữ nguyên nội dung gợi ý của mẫu để chỉnh sửa nhanh hoặc bắt đầu với trang trống.
+            Chọn giữ nguyên nội dung gợi ý của mẫu để sửa nhanh hoặc bắt đầu với trang trống.
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {/* Option 1: Dùng nội dung của mẫu CV */}
           <button
             type="button"
             onClick={() => onXacNhan(mauChon, 'giu-noi-dung-mau')}
-            className="w-full p-4 rounded-2xl border-2 border-[#1a91f0] bg-blue-50/40 hover:bg-blue-50 text-left transition cursor-pointer group flex items-start gap-3.5"
+            className="w-full p-4 rounded-xl border border-[#1B499F] bg-[#EEF3FB]/50 hover:bg-[#EEF3FB] text-left transition-colors cursor-pointer group flex items-start gap-3"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#1a91f0] text-white flex items-center justify-center shrink-0">
-              <FileText size={18} />
+            <div className="w-9 h-9 rounded-lg bg-[#1B499F] text-white flex items-center justify-center shrink-0">
+              <FileText size={17} strokeWidth={1.75} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-extrabold text-slate-900">
+                <p className="text-sm font-semibold text-slate-900">
                   Giữ nội dung CV mẫu để sửa nhanh
                 </p>
-                <ArrowRight size={15} className="text-[#1a91f0] group-hover:translate-x-0.5 transition shrink-0" />
+                <ArrowRight size={14} className="text-[#1B499F] shrink-0" />
               </div>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                 Hiển thị đầy đủ mục tiêu, học vấn, kinh nghiệm và kỹ năng mẫu có sẵn để bạn tham khảo và thay bằng thông tin của mình.
