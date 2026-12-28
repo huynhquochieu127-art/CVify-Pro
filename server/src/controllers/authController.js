@@ -109,6 +109,13 @@ export const xacThucVaDangKy = async (req, res) => {
     const emailChuanHoa = email.trim().toLowerCase();
     const otpNhap = ma_otp.toString().trim();
 
+    if (!emailChuanHoa.endsWith('@gmail.com')) {
+      return res.status(400).json({
+        thanh_cong: false,
+        thong_bao: 'Hệ thống chỉ hỗ trợ đăng ký bằng tài khoản Gmail (@gmail.com) thật!',
+      });
+    }
+
     // 1. Kiểm tra mã OTP trong bộ nhớ tạm
     const duLieuOtp = otpStore.get(emailChuanHoa);
 

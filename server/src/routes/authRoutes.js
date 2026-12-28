@@ -4,7 +4,6 @@ import {
   guiOtpDangKy,
   xacThucVaDangKy,
   dangNhapGoogle,
-  dangKy,
   dangNhap,
   capNhatHoatDong,
   danhDauNgoaiTuyen,
@@ -25,9 +24,15 @@ router.post('/xac-thuc-va-dang-ky', xacThucVaDangKy);
 // POST /api/auth/google-login
 router.post('/google-login', dangNhapGoogle);
 
-// 4. Các API đăng ký & đăng nhập truyền thống
+// 4. Khóa đăng ký trực tiếp không qua OTP (bắt buộc xác thực Gmail thật bằng OTP hoặc Google Login)
 // POST /api/auth/dang-ky
-router.post('/dang-ky', dangKy);
+router.post('/dang-ky', (req, res) => {
+  return res.status(403).json({
+    thanh_cong: false,
+    thong_bao:
+      'Vui lòng xác thực mã OTP gửi về Gmail thật để hoàn tất đăng ký (hoặc đăng nhập bằng Google). Vui lòng nhấn Ctrl + F5 để tải phiên bản mới nhất!',
+  });
+});
 
 // POST /api/auth/dang-nhap
 router.post('/dang-nhap', dangNhap);
