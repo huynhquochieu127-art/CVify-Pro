@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-// Khởi tạo Transporter với dịch vụ Gmail (gắn timeout ngắn để tránh treo vô tận trên Render Free)
+// Khởi tạo Transporter SMTP dự phòng (dùng khi chạy localhost chưa có Brevo API)
 export const transporter = nodemailer.createTransport({
   service: 'gmail',
   connectionTimeout: 5000,
@@ -17,19 +17,76 @@ export const transporter = nodemailer.createTransport({
 });
 
 /**
+ * Gửi email ưu tiên qua Brevo HTTP API (cổng HTTPS 443 - không bị Render Free chặn).
+ * Tự động dự phòng về Gmail SMTP khi không có BREVO_API_KEY (ví dụ: localhost).
+ */
+async function sendEmail({ toEmail, subject, html, fromName = 'CVify Pro' }) {
+  const brevoApiKey = process.env.BREVO_API_KEY?.trim();
+  const senderEmail =
+    process.env.BREVO_SENDER_EMAIL?.trim() || process.env.EMAIL_USER?.trim();
+
+  if (brevoApiKey) {
+    if (!senderEmail) {
+      throw new Error('Thiếu BREVO_SENDER_EMAIL (email đã xác thực trên Brevo).');
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'api-key': brevoApiKey,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: fromName, email: senderEmail },
+          to: [{ email: toEmail }],
+          subject,
+          htmlContent: html,
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`Brevo API lỗi (${response.status}): ${errText}`);
+      }
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    throw new Error('Máy chủ chưa cấu hình BREVO_API_KEY hoặc EMAIL_USER / EMAIL_PASS.');
+  }
+
+  return transporter.sendMail({
+    from: `"${fromName}" <${process.env.EMAIL_USER}>`,
+    to: toEmail,
+    subject,
+    html,
+  });
+}
+
+export function isMailConfigured() {
+  return Boolean(
+    (process.env.BREVO_API_KEY?.trim() &&
+      (process.env.BREVO_SENDER_EMAIL?.trim() || process.env.EMAIL_USER?.trim())) ||
+      (process.env.EMAIL_USER?.trim() && process.env.EMAIL_PASS?.trim())
+  );
+}
+
+/**
  * Hàm gửi email chứa mã OTP đăng ký với giao diện HTML chuyên nghiệp
  * @param {string} toEmail - Địa chỉ Gmail người nhận
  * @param {string} otp - Mã OTP 6 chữ số
  */
 export const guiMailOTP = async (toEmail, otp) => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    throw new Error('Máy chủ chưa cấu hình thông tin gửi email (EMAIL_USER / EMAIL_PASS).');
-  }
-  const mailOptions = {
-    from: `"CVify Pro Support" <${process.env.EMAIL_USER || 'no-reply@cvifypro.com'}>`,
-    to: toEmail,
-    subject: '[CVify Pro] Mã xác thực đăng ký tài khoản của bạn',
-    html: `
+  const subject = '[CVify Pro] Mã xác thực đăng ký tài khoản của bạn';
+  const html = `
       <!DOCTYPE html>
       <html lang="vi">
       <head>
@@ -81,27 +138,28 @@ export const guiMailOTP = async (toEmail, otp) => {
         </div>
       </body>
       </html>
-    `,
-  };
+  `;
 
-  return transporter.sendMail(mailOptions);
+  return sendEmail({
+    toEmail,
+    subject,
+    html,
+    fromName: 'CVify Pro Support',
+  });
 };
 
 /**
  * Hàm gửi email thông báo từ Quản trị viên CVify Pro (duyệt bài / thông báo hệ thống)
  */
 export const guiMailThongBao = async ({ toEmail, tieuDe, noiDung, nhanTrangThai = '' }) => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !toEmail) return null;
+  if (!isMailConfigured() || !toEmail) return null;
 
   const badgeHtml = nhanTrangThai
     ? `<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#eff6ff;color:#1a91f0;font-size:12px;font-weight:700;margin-bottom:14px;">${nhanTrangThai}</div>`
     : '';
 
-  const mailOptions = {
-    from: `"CVify Pro Admin" <${process.env.EMAIL_USER}>`,
-    to: toEmail,
-    subject: `[CVify Pro] ${tieuDe}`,
-    html: `
+  const subject = `[CVify Pro] ${tieuDe}`;
+  const html = `
       <!DOCTYPE html>
       <html lang="vi">
       <head><meta charset="UTF-8" /></head>
@@ -122,10 +180,14 @@ export const guiMailThongBao = async ({ toEmail, tieuDe, noiDung, nhanTrangThai 
         </div>
       </body>
       </html>
-    `,
-  };
+  `;
 
-  return transporter.sendMail(mailOptions);
+  return sendEmail({
+    toEmail,
+    subject,
+    html,
+    fromName: 'CVify Pro Admin',
+  });
 };
 
 /**
@@ -138,7 +200,7 @@ export const guiMailViecLamPhuHop = async ({
   viTriMucTieu = '',
   danhSachViec = [],
 }) => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !toEmail || !danhSachViec.length) {
+  if (!isMailConfigured() || !toEmail || !danhSachViec.length) {
     return null;
   }
 
@@ -168,11 +230,8 @@ export const guiMailViecLamPhuHop = async ({
     })
     .join('');
 
-  const mailOptions = {
-    from: `"CVify Pro Tuyển Dụng" <${process.env.EMAIL_USER}>`,
-    to: toEmail,
-    subject: `[CVify Pro] Có ${danhSachViec.length} tin tuyển dụng mới phù hợp với ${tenCV}`,
-    html: `
+  const subject = `[CVify Pro] Có ${danhSachViec.length} tin tuyển dụng mới phù hợp với ${tenCV}`;
+  const html = `
       <!DOCTYPE html>
       <html lang="vi">
       <head><meta charset="UTF-8" /></head>
@@ -195,10 +254,14 @@ export const guiMailViecLamPhuHop = async ({
         </div>
       </body>
       </html>
-    `,
-  };
+  `;
 
-  return transporter.sendMail(mailOptions);
+  return sendEmail({
+    toEmail,
+    subject,
+    html,
+    fromName: 'CVify Pro Tuyển Dụng',
+  });
 };
 
 export default transporter;
