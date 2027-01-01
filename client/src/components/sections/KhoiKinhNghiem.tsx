@@ -208,6 +208,14 @@ export const KhoiKinhNghiem: React.FC<KhoiKinhNghiemProps> = ({ trang }) => {
     return trang === 1 ? cv.kinhNghiem : [];
   }, [cv.kinhNghiem, trang, cv.dinhDang?.phanBoTrangItem, soTrangCV, soCot]);
 
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 4,
+      },
+    })
+  );
+
   // Nếu trang này không có công việc nào thì ẩn khối này đi
   if (itemsHienThi.length === 0) {
     return null;
@@ -217,14 +225,6 @@ export const KhoiKinhNghiem: React.FC<KhoiKinhNghiemProps> = ({ trang }) => {
   const tieuDeHienThi = laTrang2
     ? 'Kinh Nghiệm Làm Việc (tiếp)'
     : 'Kinh Nghiệm Làm Việc';
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 4,
-      },
-    })
-  );
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;

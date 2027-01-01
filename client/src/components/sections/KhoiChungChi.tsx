@@ -153,6 +153,14 @@ export const KhoiChungChi: React.FC<KhoiChungChiProps> = ({ trang }) => {
     cv.dinhDang.mauChuDao ||
     '#1a91f0';
 
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 4,
+      },
+    })
+  );
+
   // Xác định xem mục Chứng chỉ nên hiển thị ở Trang 1 hay Trang 2
   const trangChiDinh =
     cv.dinhDang?.phanBoTrangKhoi?.['chung-chi'] ||
@@ -161,14 +169,6 @@ export const KhoiChungChi: React.FC<KhoiChungChiProps> = ({ trang }) => {
   if (trang && trang !== trangChiDinh) {
     return null;
   }
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 4,
-      },
-    })
-  );
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;

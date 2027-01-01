@@ -113,14 +113,6 @@ export const KhoiKyNang: React.FC<KhoiKyNangProps> = ({ trang }) => {
     cv.dinhDang.mauChuDao ||
     '#1a91f0';
 
-  const trangChiDinh =
-    cv.dinhDang?.phanBoTrangKhoi?.['ky-nang'] ||
-    (cv.dinhDang?.ngatTrangKhoi?.['ky-nang'] ? 2 : 1);
-
-  if (trang && trang !== trangChiDinh) {
-    return null;
-  }
-
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -128,6 +120,14 @@ export const KhoiKyNang: React.FC<KhoiKyNangProps> = ({ trang }) => {
       },
     })
   );
+
+  const trangChiDinh =
+    cv.dinhDang?.phanBoTrangKhoi?.['ky-nang'] ||
+    (cv.dinhDang?.ngatTrangKhoi?.['ky-nang'] ? 2 : 1);
+
+  if (trang && trang !== trangChiDinh) {
+    return null;
+  }
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
